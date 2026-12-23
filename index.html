@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03080f">
+<link rel="icon" href="data:,">
+<title>宇泰高科云谷 · 李国强工作台 · 00 首页</title>
+<meta name="description" content="宇泰李国强工作台今日指挥舱：只读观察，不自动控制；把 PEMS 只读快照与决策建议收在一个画面里，今天只让董事长拍板一件事。">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:#02070d;color:#eff6fc;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit}
+  .world{position:absolute;left:50%;top:50%;width:1600px;height:1000px;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center center;overflow:hidden;background:#03080f}
+  .scene{position:absolute;inset:0;background:url("assets/decision/hero.webp") center/cover no-repeat;filter:saturate(.95) contrast(1.05) brightness(.9)}
+  .scene-shade{position:absolute;inset:0;background:
+    linear-gradient(90deg,rgba(2,7,13,.98) 0%,rgba(2,8,15,.95) 23%,rgba(2,8,14,.78) 36%,rgba(2,8,14,.3) 54%,rgba(2,8,14,.22) 76%,rgba(2,8,14,.58) 100%),
+    linear-gradient(180deg,rgba(2,7,13,.9) 0%,rgba(2,8,14,.12) 17%,rgba(2,8,14,0) 58%,rgba(2,8,14,.9) 100%)}
+  .scene-grid{position:absolute;inset:0;opacity:.15;background-image:linear-gradient(rgba(127,200,255,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(127,200,255,.25) 1px,transparent 1px);background-size:80px 80px;mask-image:radial-gradient(ellipse at 55% 50%,#000,transparent 76%);-webkit-mask-image:radial-gradient(ellipse at 55% 50%,#000,transparent 76%)}
+  .topline{position:absolute;left:0;right:0;top:0;height:1px;z-index:30;background:linear-gradient(90deg,transparent,#ffb35c 20%,#7fe7ff 62%,transparent)}
+
+  header{position:absolute;left:0;right:0;top:0;height:70px;display:flex;align-items:center;padding:0 44px;z-index:25;border-bottom:1px solid rgba(127,200,255,.12);background:linear-gradient(180deg,rgba(2,7,13,.92),rgba(2,7,13,.4))}
+  .brand{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:800;letter-spacing:.18em;white-space:nowrap}
+  .brand .mark{width:21px;height:21px;background:linear-gradient(145deg,#ffcf96,#ff9b3d);clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);box-shadow:0 0 20px rgba(255,159,66,.55)}
+  .brand em{font-style:normal;font-size:10px;letter-spacing:.2em;padding:3px 8px;border:1px solid rgba(127,231,255,.38);border-radius:20px;color:#a9eeff;background:rgba(127,231,255,.07)}
+  nav{display:flex;align-items:center;gap:20px;margin-left:36px;font-size:12.5px;color:#8299ae;letter-spacing:.03em}
+  nav a{position:relative;padding:8px 0;transition:color .2s}
+  nav a:hover{color:#e6f4ff}
+  nav a.on{color:#fff;font-weight:700}
+  nav a.on:after{content:"";position:absolute;left:0;right:0;bottom:-20px;height:2px;background:linear-gradient(90deg,#ffb35c,#7fe7ff);box-shadow:0 0 12px rgba(255,179,92,.7)}
+  .meta{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:12px;color:#8ca4b9;letter-spacing:.05em}
+  .meta .safe{display:flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid rgba(95,242,194,.25);border-radius:20px;color:#9af3d7;background:rgba(95,242,194,.07);font-size:11px;white-space:nowrap}
+  .meta .safe i{width:6px;height:6px;border-radius:50%;background:#5ff2c2;box-shadow:0 0 9px #5ff2c2}
+  .meta .divider{width:1px;height:18px;background:rgba(127,200,255,.18)}
+  .meta b{color:#e4f3fd;font-weight:600}
+
+  /* LEFT COMMAND */
+  .left{position:absolute;left:46px;top:100px;width:430px;z-index:15}
+  .eyebrow{font-size:9px;letter-spacing:.17em;color:#6b8aa3;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:9px;white-space:nowrap}
+  .eyebrow:before{content:"";width:24px;height:1px;background:#477d9e}
+  .profile{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+  .avatar{width:68px;height:68px;border-radius:50%;overflow:hidden;position:relative;flex:none;background:linear-gradient(145deg,#16324b,#07121e);border:1px solid rgba(255,179,92,.55);box-shadow:0 0 0 4px rgba(255,179,92,.07),0 0 28px rgba(255,159,66,.2)}
+  .avatar img{position:absolute;left:50%;top:-7px;transform:translateX(-50%);width:92px;filter:contrast(1.03) brightness(.96)}
+  .pname{font-size:20px;font-weight:800;letter-spacing:.05em}
+  .prole{font-size:11px;color:#88a3b8;margin-top:6px;letter-spacing:.07em}
+  .left h1{font-size:60px;line-height:1.16;letter-spacing:-.02em;font-weight:800;margin-bottom:16px;text-shadow:0 4px 32px rgba(0,0,0,.65)}
+  .left h1 em{font-style:normal;color:#ffbd73;text-shadow:0 0 36px rgba(255,159,66,.3)}
+  .left > p{font-size:13px;line-height:1.85;color:#91a9bd;letter-spacing:.04em;margin-bottom:22px}
+  .decision{position:relative;padding:22px 22px 20px;border-radius:16px;overflow:hidden;background:linear-gradient(150deg,rgba(39,29,17,.86),rgba(5,17,29,.9) 58%,rgba(5,15,26,.9));border:1px solid rgba(255,179,92,.35);box-shadow:0 26px 68px rgba(0,0,0,.5),0 0 48px rgba(255,145,62,.09),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(16px)}
+  .decision:before{content:"01";position:absolute;right:14px;bottom:-30px;font-size:128px;font-weight:900;line-height:1;color:rgba(255,179,92,.055);letter-spacing:-.08em;pointer-events:none}
+  .d-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;position:relative;z-index:2}
+  .d-top .k{font-size:10px;font-weight:800;letter-spacing:.18em;color:#ffbf78}
+  .pill{font-size:10px;font-weight:700;letter-spacing:.07em;padding:4px 9px;border-radius:20px;background:rgba(255,179,92,.14);border:1px solid rgba(255,179,92,.42);color:#ffd2a0;white-space:nowrap}
+  .pill.done{background:rgba(95,242,194,.1);border-color:rgba(95,242,194,.35);color:#9af3d7}
+  .decision h2{font-size:25px;line-height:1.35;font-weight:800;letter-spacing:.01em;margin-bottom:8px;position:relative;z-index:2}
+  .decision .desc{font-size:11.5px;line-height:1.7;color:#93aabd;letter-spacing:.02em;position:relative;z-index:2}
+  .opts{display:flex;gap:7px;margin:15px 0 13px;position:relative;z-index:2}
+  .opt{flex:1;text-align:center;padding:8px 2px;border-radius:8px;border:1px solid rgba(127,200,255,.15);background:rgba(127,200,255,.035);font-size:10px;color:#9fbdd2;white-space:nowrap;letter-spacing:.01em;cursor:pointer;font-family:inherit;transition:.2s;line-height:1.2}
+  .opt:hover{border-color:rgba(127,231,255,.4);color:#e8f6ff}
+  .opt.rec{border-color:rgba(255,179,92,.5);background:rgba(255,179,92,.13);color:#ffd6a7;font-weight:700}
+  .opt.on{border-color:#ffc37b;background:linear-gradient(120deg,rgba(255,179,92,.25),rgba(255,145,62,.12));color:#fff;font-weight:800;box-shadow:0 0 0 2px rgba(255,179,92,.12)}
+  .dfoot{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#7794aa;padding-top:12px;border-top:1px solid rgba(127,200,255,.12);margin-bottom:14px;position:relative;z-index:2}
+  .dfoot b{color:#b7d6eb;font-weight:600}
+  .go{width:100%;border-radius:10px;padding:12px 14px;font-family:inherit;font-size:13px;font-weight:800;letter-spacing:.06em;color:#1a0e03;background:linear-gradient(96deg,#ffc37b,#ff973f);box-shadow:0 12px 28px rgba(255,145,62,.28);display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2;text-decoration:none;transition:.2s}
+  .go:hover{filter:brightness(1.07)}
+  .go span{font-size:10px;font-weight:700;opacity:.68;letter-spacing:.12em}
+  .windows{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+  .win{padding-top:11px;border-top:1px solid rgba(127,200,255,.2)}
+  .win small{display:block;font-size:10px;color:#7896ad;letter-spacing:.08em;margin-bottom:6px}
+  .win b{font-size:23px;font-weight:800;letter-spacing:-.02em;color:#eef8ff;font-variant-numeric:tabular-nums;line-height:1}
+  .win b i{font-style:normal;font-size:10px;color:#7fe7ff;font-weight:700;letter-spacing:.06em;margin-left:3px}
+  .win.warn b{color:#ffc987}
+  .win.good b{color:#8ff4d4}
+
+  /* SCENE UI */
+  .scene-label{position:absolute;left:504px;top:96px;z-index:12;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:30px;background:rgba(3,11,19,.62);border:1px solid rgba(127,200,255,.2);backdrop-filter:blur(12px);font-size:10px;letter-spacing:.12em;color:#b8d9ec;font-weight:700;white-space:nowrap}
+  .scene-label i{width:6px;height:6px;border-radius:50%;background:#5ff2c2;box-shadow:0 0 10px #5ff2c2}
+  .scene-label span{color:#6e93ad;font-weight:500;letter-spacing:.06em}
+
+  .links{position:absolute;inset:0;width:1600px;height:1000px;z-index:9;pointer-events:none}
+  .hotspot{position:absolute;z-index:14}
+  .pin{position:relative;width:16px;height:16px;border-radius:50%;border:1px solid rgba(127,231,255,.85);background:rgba(6,24,38,.8);box-shadow:0 0 0 6px rgba(127,231,255,.09),0 0 24px rgba(127,231,255,.75)}
+  .pin:before{content:"";position:absolute;inset:4px;border-radius:50%;background:#9feeff;box-shadow:0 0 9px #7fe7ff}
+  .pin:after{content:"";position:absolute;left:50%;top:17px;width:1px;height:26px;background:linear-gradient(rgba(127,231,255,.9),transparent)}
+  .hs-card{position:absolute;left:20px;top:-10px;min-width:168px;padding:11px 14px;border-radius:11px;background:linear-gradient(150deg,rgba(6,20,32,.86),rgba(4,13,23,.8));border:1px solid rgba(127,200,255,.24);backdrop-filter:blur(14px);box-shadow:0 14px 38px rgba(0,0,0,.45)}
+  .hs-card small{display:block;font-size:9px;letter-spacing:.1em;color:#7fa1b9;margin-bottom:4px;font-weight:700;white-space:nowrap}
+  .hs-card b{display:block;font-size:19px;line-height:1.1;font-weight:800;color:#effaff;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .hs-card b i{font-style:normal;font-size:10px;color:#7fe7ff;margin-left:3px;letter-spacing:.05em;font-weight:700}
+  .hs-card em{display:block;font-style:normal;font-size:10px;color:#8ea8bc;margin-top:5px;white-space:nowrap}
+  .hs-card.gold{border-color:rgba(255,179,92,.42);background:linear-gradient(150deg,rgba(39,28,16,.86),rgba(5,16,27,.82))}
+  .hs-card.gold small{color:#ffbf78}.hs-card.gold b i{color:#ffc987}
+  .flip .hs-card{left:auto;right:20px}
+  .h1{left:618px;top:415px}.h2{left:893px;top:372px}.h3{left:1078px;top:684px}
+
+  .strip{position:absolute;left:486px;right:436px;bottom:34px;height:108px;z-index:16;border-radius:16px;background:linear-gradient(145deg,rgba(7,22,35,.83),rgba(3,12,21,.8));border:1px solid rgba(127,200,255,.2);backdrop-filter:blur(16px);box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05);display:flex;align-items:center;padding:0 18px}
+  .strip .cell{padding:0 14px;border-right:1px solid rgba(127,200,255,.13);flex:none}
+  .strip .cell:first-child{padding-left:0}
+  .strip .cell small{display:block;font-size:9.5px;letter-spacing:.1em;color:#7593aa;margin-bottom:6px;white-space:nowrap}
+  .strip .cell b{font-size:23px;font-weight:800;color:#f0f9ff;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+  .strip .cell b i{font-style:normal;font-size:10px;color:#7fe7ff;margin-left:3px;letter-spacing:.05em}
+  .strip .cell b.muted{font-size:19px;color:#8ff4d4}
+  .spark{flex:1;min-width:0;padding:0 12px}
+  .spark svg{display:block;width:100%;height:50px}
+  .spark .sl{display:flex;justify-content:space-between;font-size:8.5px;color:#5e8099;letter-spacing:.06em;margin-top:2px}
+  .spark .sl b{color:#7fe7ff;font-weight:600}
+
+  /* RIGHT AI WATCH */
+  .right{position:absolute;right:34px;top:96px;width:368px;z-index:18}
+  .ai-panel{position:relative;border-radius:18px;padding:22px 22px 17px;background:linear-gradient(155deg,rgba(7,22,35,.88),rgba(3,11,20,.82));border:1px solid rgba(127,200,255,.2);box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(18px)}
+  .ai-panel:before{content:"";position:absolute;left:22px;right:22px;top:0;height:1px;background:linear-gradient(90deg,transparent,#7fe7ff,#ffb35c,transparent);opacity:.85}
+  .rhead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+  .rhead h3{font-size:19px;font-weight:800;letter-spacing:.04em}
+  .rhead em{font-style:normal;font-size:9px;letter-spacing:.2em;color:#6b8aa3;font-weight:700}
+  .online{display:flex;align-items:center;gap:8px;font-size:10.5px;color:#89a5bb;padding-bottom:15px;border-bottom:1px solid rgba(127,200,255,.12);margin-bottom:14px}
+  .online i{width:6px;height:6px;border-radius:50%;background:#5ff2c2;box-shadow:0 0 10px #5ff2c2}
+  .feed{display:flex;flex-direction:column;gap:10px}
+  .item{position:relative;padding:14px 15px;border-radius:13px;background:rgba(9,25,40,.66);border:1px solid rgba(127,200,255,.11)}
+  .item.hot{background:linear-gradient(145deg,rgba(47,32,16,.68),rgba(10,24,38,.84));border-color:rgba(255,179,92,.35);box-shadow:0 0 38px rgba(255,145,62,.09)}
+  .it{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .tag{font-size:9.5px;font-weight:800;letter-spacing:.08em;padding:4px 8px;border-radius:20px;background:rgba(127,231,255,.09);color:#9feaff;border:1px solid rgba(127,231,255,.22);white-space:nowrap}
+  .tag.gold{background:rgba(255,179,92,.14);color:#ffd09a;border-color:rgba(255,179,92,.38)}
+  .tag.green{background:rgba(95,242,194,.08);color:#8ff4d4;border-color:rgba(95,242,194,.24)}
+  .it time{font-size:9.5px;color:#648098;letter-spacing:.07em}
+  .item h4{font-size:14.5px;line-height:1.45;font-weight:700;letter-spacing:.015em;color:#eff7fe;margin-bottom:5px}
+  .item p{font-size:11px;line-height:1.7;color:#8ea7bc;letter-spacing:.02em}
+  .ev{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:9.5px;color:#70a6c5;letter-spacing:.02em}
+  .ev:before{content:"";width:4px;height:4px;background:#7fe7ff;border-radius:50%;box-shadow:0 0 7px #7fe7ff;flex:none}
+  .acts{display:flex;gap:8px;margin-top:12px}
+  .btn{font-family:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border-radius:8px;border:1px solid rgba(127,200,255,.2);background:rgba(127,200,255,.06);color:#bfe2f7;font-size:11px;padding:8px 12px;font-weight:600;letter-spacing:.04em;transition:.2s;line-height:1.2}
+  .btn:hover{background:rgba(127,200,255,.12);border-color:rgba(127,200,255,.4);color:#fff}
+  .btn.primary{border:0;background:linear-gradient(95deg,#ffbf76,#ff963e);color:#1b0f04;font-weight:800;box-shadow:0 8px 20px rgba(255,145,62,.25)}
+  .btn.primary:hover{filter:brightness(1.07);color:#1b0f04}
+  .ai-note{font-size:10px;line-height:1.65;color:#677f95;letter-spacing:.035em;padding:14px 2px 0}
+  .concept-tag{position:absolute;right:38px;bottom:16px;z-index:20;font-size:9px;letter-spacing:.18em;color:#58758d;font-weight:700;text-align:right;line-height:1.6}
+  .concept-tag b{color:#c69762}
+  .toast{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:60;padding:10px 18px;border-radius:30px;background:rgba(6,22,34,.95);border:1px solid rgba(95,242,194,.36);color:#c9f7e8;font-size:12px;letter-spacing:.04em;opacity:0;pointer-events:none;transition:opacity .25s}
+  .toast.show{opacity:1}
+
+  @media (max-width:900px){
+    html,body{overflow:auto;height:auto;min-height:100%}
+    .world{position:relative;left:auto;top:auto;transform:none;width:100%;height:auto;overflow:visible;padding-bottom:40px}
+    header{position:relative;height:auto;min-height:64px;padding:14px 20px;gap:14px;flex-wrap:wrap}
+    nav{margin-left:0;gap:15px;flex-wrap:wrap;font-size:12px}
+    nav a.on:after{bottom:-6px}
+    .meta{margin-left:0;width:100%;justify-content:space-between}
+    .left{position:relative;left:auto;top:auto;width:auto;padding:24px 22px 0}
+    .left h1{font-size:48px}
+    .scene-label{position:relative;left:auto;top:auto;display:inline-flex;margin:14px 0 0 22px}
+    .links,.strip{display:none}
+    .h1,.h2,.h3{display:none}
+    .right{position:relative;right:auto;top:auto;width:auto;padding:24px 18px 0}
+    .concept-tag{display:none}
+    .opts{display:grid;grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+<div class="world" id="world">
+  <div class="scene"></div><div class="scene-shade"></div><div class="scene-grid"></div><div class="topline"></div>
+
+  <header>
+    <div class="brand"><span class="mark"></span>宇泰高科云谷 <em>董事长工作台</em></div>
+    <nav>
+      <a class="on" href="index.html">00 首页</a>
+      <a href="brief.html">01 晨报</a>
+      <a href="observe.html">02 观察台</a>
+      <a href="yanpan.html">03 研判室</a>
+      <a href="ai-test.html">04 AI测试</a>
+      <a href="strategy.html">05 战略决策</a>
+      <a href="decision.html">06 决策建议</a>
+    </nav>
+    <div class="meta">
+      <span class="safe"><i></i>只读观察 · 不自动控制</span><span class="divider"></span>
+      <span id="topDate"><b>今天</b></span>
+    </div>
+  </header>
+
+  <aside class="left">
+    <div class="eyebrow">宇泰高科云谷 · 董事长指挥台</div>
+    <div class="profile">
+      <div class="avatar"><img src="assets/people/li-guoqiang-cutout.webp" alt="李国强"></div>
+      <div><div class="pname">李国强</div><div class="prole">董事长 · 宇泰高科</div></div>
+    </div>
+    <h1>今天，<br>只让您拍板<br><em>一件事。</em></h1>
+    <p>把复杂留给自己，把一个清楚的决定交给您。<br>系统只给证据与选项，决定权始终在您手里。</p>
+
+    <div class="decision" id="decision">
+      <div class="d-top"><span class="k">01 · 今日唯一决策</span><span class="pill" id="dbstate">待拍板</span></div>
+      <h2>批准一次 3 天<br>数据口径核查</h2>
+      <p class="desc">不是修设备，是把「数对不对、谁去核」先定下来；4 个疑点打包成 1 件核查。</p>
+      <div class="opts" role="group" aria-label="今日唯一决策选项">
+        <button class="opt rec" type="button" data-choice="A" data-label="采纳核查" aria-pressed="false">A 采纳核查</button>
+        <button class="opt" type="button" data-choice="B" data-label="暂缓 7 天" aria-pressed="false">B 暂缓 7 天</button>
+        <button class="opt" type="button" data-choice="C" data-label="只核口径" aria-pressed="false">C 只核口径</button>
+        <button class="opt" type="button" data-choice="D" data-label="驳回" aria-pressed="false">D 驳回</button>
+      </div>
+      <div class="dfoot"><span>时限 · <b>3 个工作日</b></span><span>主责 · <b>运维 / 弱电</b></span></div>
+      <a class="go" id="decisionGo" href="decision.html">查看完整证据 <span>DECISION BRIEF →</span></a>
+    </div>
+
+    <div class="windows">
+      <div class="win warn"><small>待核疑点</small><b>04<i>处</i></b></div>
+      <div class="win"><small>配电房离线</small><b>11<i>/ 91 只</i></b></div>
+      <div class="win good"><small>执行方式</small><b style="font-size:20px">人拍板</b></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="scene-label"><i></i>DIGITAL TWIN · 只读快照 <span id="snapTime">2026-12-23 19:48</span> · 云谷园区</div>
+
+    <svg class="links" viewBox="0 0 1600 1000" fill="none" aria-hidden="true">
+      <path d="M634 447 C790 590 980 360 1188 186" stroke="rgba(127,231,255,.25)" stroke-width="1.1" stroke-dasharray="2 8"/>
+      <path d="M909 398 C1000 390 1090 300 1200 250" stroke="rgba(127,231,255,.25)" stroke-width="1.1" stroke-dasharray="2 8"/>
+      <path d="M1094 706 C1140 660 1178 520 1210 460" stroke="rgba(255,179,92,.28)" stroke-width="1.1" stroke-dasharray="2 8"/>
+    </svg>
+
+    <div class="hotspot h1">
+      <div class="pin"></div>
+      <div class="hs-card"><small>A 栋 8F · 办公 5 块分表</small><b>12.67 <i>kW</i></b><em>单位修正后 · 原始 12,668</em></div>
+    </div>
+    <div class="hotspot h2">
+      <div class="pin"></div>
+      <div class="hs-card gold"><small>8F 微模块 · UPS/IT 侧</small><b>5.09 <i>kW</i></b><em>PUE 1.65 · 非全园区口径</em></div>
+    </div>
+    <div class="hotspot h3 flip">
+      <div class="pin"></div>
+      <div class="hs-card"><small>1F 配电房 · 1P01 进线</small><b>162.4 <i>kW</i></b><em>11 / 91 只电表离线</em></div>
+    </div>
+
+    <div class="strip">
+      <div class="cell"><small>8F 微模块</small><b id="dcPower">5.09 <i>kW</i></b></div>
+      <div class="cell"><small>1F 进线</small><b id="prPower">162.4 <i>kW</i></b></div>
+      <div class="spark">
+        <svg id="sparkSvg" viewBox="0 0 250 52" preserveAspectRatio="none" role="img" aria-label="8F 微模块 24 小时功率曲线">
+          <defs>
+            <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe7ff" stop-opacity=".34"/><stop offset="1" stop-color="#7fe7ff" stop-opacity="0"/></linearGradient>
+            <linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2e89c9"/><stop offset=".6" stop-color="#7fe7ff"/><stop offset="1" stop-color="#ffb35c"/></linearGradient>
+          </defs>
+        </svg>
+        <div class="sl" id="sparkLabels"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+      </div>
+      <div class="cell"><small>设备在线</small><b id="onlineText" style="font-size:21px">24 <i>/ 24</i></b></div>
+      <div class="cell"><small>数据质量</small><b id="dqText" style="font-size:21px;color:#ffc987">07 <i>项</i></b></div>
+    </div>
+  </main>
+
+  <aside class="right">
+    <div class="ai-panel">
+      <div class="rhead"><h3>值班幕僚</h3><em>YUTAI WATCH</em></div>
+      <div class="online"><i></i>只读观察 · 只报异常 · 只提选项</div>
+      <div class="feed" id="feed">
+        <article class="item hot">
+          <div class="it"><span class="tag gold">待拍板 · 01</span><time>只读</time></div>
+          <h4>批准一次 3 天数据口径核查</h4>
+          <p>4 个疑点打包成 1 件核查；先核数和口径，不需现场停送电。</p>
+          <span class="ev">证据 · PEMS 只读快照 + 离线记录</span>
+          <div class="acts"><a class="btn primary" href="#decision">进入拍板 →</a><a class="btn" href="decision.html">看完整证据</a></div>
+        </article>
+        <article class="item">
+          <div class="it"><span class="tag">仅观察 · 02</span><time>只读</time></div>
+          <h4>办公 5 块分表单位标错</h4>
+          <p>接口标 kW，实际按 W 换算；原始合计 12,668，应为约 12.67 kW。</p>
+          <span class="ev">数据质量 · 高</span>
+          <div class="acts"><a class="btn" href="observe.html">看观察台 →</a></div>
+        </article>
+        <article class="item">
+          <div class="it"><span class="tag green">口径边界 · 03</span><time>只读</time></div>
+          <h4>8F 总览 5.09 kW 只覆盖微模块</h4>
+          <p>不是全园区总能耗；直接拿去做节能判断会偏。</p>
+          <span class="ev">数据质量 · 范围边界</span>
+          <div class="acts"><a class="btn" href="observe.html">查看快照口径 →</a></div>
+        </article>
+      </div>
+      <div class="ai-note">提醒与报警严格分开；不替代正式告警系统，<br>不判断风险已排除。所有设备动作只经人确认。</div>
+    </div>
+  </aside>
+
+  <div class="concept-tag">今日指挥舱 · 只读观察 · 不控制设备<br><b>数据来自 PEMS 只读快照</b></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pad = n => String(n).padStart(2, '0');
+  const DECISION_KEY = 'yt_decision_YT-PEMS-001_v1';
+
+  function fit(){
+    const w = window.innerWidth, h = window.innerHeight;
+    if (w <= 900) { document.documentElement.style.setProperty('--s', '1'); return; }
+    document.documentElement.style.setProperty('--s', String(Math.min(w / 1600, h / 1000)));
+  }
+  window.addEventListener('resize', fit); fit();
+
+  // 最近一次已核对的 PEMS 只读快照（fetch 失败时的内置兜底；成功时由 data/snapshot.json 覆盖）
+  const FALLBACK = {
+    meta: {captured_at: '2026-12-23 19:48:38', source: 'PEMS 只读快照（普通成员视角）'},
+    summary: {total_power: 5.09, it_power: 3.09, pue: 1.65, total_devices: 24, online_devices: 24, unack_alarms: 1, system_status: '告警'},
+    energy: {
+      datacenter: {total_power_kw: 5.09, it_power_kw: 3.09, pue: 1.65, meter_pf: 0.695, meter_24h: {times: ['19:50','02:00','08:00','14:00','19:45'], values: [4.36,4.77,4.40,5.62,5.09], min: 4.16, max: 6.72, avg: 4.773, last: 5.624}},
+      power_room: {p_total_kw: 162.4, devices_total: 91, devices_online: 80, devices_offline: 11},
+      office: {corrected_kw: 12.668, raw_sum_value: 12668, unit_issue: true}
+    },
+    data_quality: [1,2,3,4,5,6,7]
+  };
+  let snap = FALLBACK;
+
+  function fmt(n, d){ const v = Number(n); return isFinite(v) ? v.toFixed(d == null ? 2 : d) : '—'; }
+  function fmtClock(ts){
+    const m = String(ts || '').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/);
+    return m ? (m[2] + '-' + m[3] + ' ' + m[4]) : String(ts || '');
+  }
+  function fmtDateTime(ts){
+    const d = new Date(ts);
+    return d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function showToast(msg){
+    const el = $('#toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(window.__ytToast); window.__ytToast = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function renderHeader(){
+    const d = new Date(), wd = ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+    $('#topDate').innerHTML = '<b>' + d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()) + '</b> ' + wd + ' · ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function sparkline(values, labels){
+    const svg = $('#sparkSvg');
+    const defs = svg.querySelector('defs').outerHTML;
+    const vals = (values || []).map(Number).filter(v => isFinite(v));
+    if (vals.length < 2) { return; }
+    const w = 250, h = 52, top = 6, bottom = 46;
+    const min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    const span = (max - min) || 1;
+    const pts = vals.map((v, i) => {
+      const x = (i / (vals.length - 1)) * w;
+      const y = bottom - ((v - min) / span) * (bottom - top);
+      return [x, y];
+    });
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    const area = line + ' L ' + w + ' ' + h + ' L 0 ' + h + ' Z';
+    const last = pts[pts.length - 1];
+    svg.innerHTML = defs +
+      '<path d="' + area + '" fill="url(#fill)"/>' +
+      '<path d="' + line + '" stroke="url(#line)" stroke-width="1.8" fill="none"/>' +
+      '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="3.2" fill="#ffb35c"/>' +
+      '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="7" fill="none" stroke="rgba(255,179,92,.45)"/>';
+    const times = labels && labels.length ? labels : [];
+    if (times.length) {
+      const picks = [0, Math.floor((times.length - 1) * 0.5), times.length - 1];
+      $('#sparkLabels').innerHTML = picks.map((i, j) => '<span>' + (j === picks.length - 1 ? '<b>' + esc(times[i]) + '</b>' : esc(times[i])) + '</span>').join('');
+    }
+  }
+
+  function renderSnapshot(){
+    const meta = snap.meta || {}, sum = snap.summary || {}, e = snap.energy || {};
+    const dc = e.datacenter || {}, pr = e.power_room || {}, off = e.office || {};
+    $('#snapTime').textContent = fmtClock(meta.captured_at || '');
+    const dcP = Number(dc.total_power_kw != null ? dc.total_power_kw : sum.total_power);
+    const prP = Number(pr.p_total_kw);
+    const offKw = Number(off.corrected_kw);
+    $('#dcPower').innerHTML = fmt(dcP, 2) + ' <i>kW</i>';
+    $('#prPower').innerHTML = fmt(prP, 1) + ' <i>kW</i>';
+    $('#onlineText').innerHTML = (sum.online_devices != null ? sum.online_devices : 24) + ' <i>/ ' + (sum.total_devices != null ? sum.total_devices : 24) + '</i>';
+    const dq = Array.isArray(snap.data_quality) ? snap.data_quality.length : 7;
+    $('#dqText').innerHTML = String(dq).padStart(2, '0') + ' <i>项</i>';
+    const raw = off.raw_sum_value != null ? Number(off.raw_sum_value).toLocaleString('en-US') : '12,668';
+    const hcards = $$('.hs-card');
+    if (hcards[0]) hcards[0].innerHTML = '<small>A 栋 8F · 办公 5 块分表</small><b>' + fmt(offKw, 2) + ' <i>kW</i></b><em>单位修正后 · 原始 ' + raw + '</em>';
+    if (hcards[1]) hcards[1].innerHTML = '<small>8F 微模块 · UPS/IT 侧</small><b>' + fmt(dcP, 2) + ' <i>kW</i></b><em>PUE ' + fmt(dc.pue != null ? dc.pue : sum.pue, 2) + ' · 非全园区口径</em>';
+    if (hcards[2]) hcards[2].innerHTML = '<small>1F 配电房 · 1P01 进线</small><b>' + fmt(prP, 1) + ' <i>kW</i></b><em>' + esc((pr.devices_offline != null ? pr.devices_offline : 11) + ' / ' + (pr.devices_total != null ? pr.devices_total : 91) + ' 只电表离线') + '</em>';
+    // Also keep left summary honest if snapshot values differ
+    const wins = $$('.win b');
+    if (wins[1]) wins[1].innerHTML = (pr.devices_offline != null ? pr.devices_offline : 11) + '<i>/ ' + (pr.devices_total != null ? pr.devices_total : 91) + ' 只</i>';
+    const m = dc.meter_24h || {};
+    sparkline(m.values, m.times);
+    // second right card copy uses real raw/corrected values
+    const item2 = $$('#feed .item')[1];
+    if (item2) {
+      const p = item2.querySelector('p');
+      if (p) p.textContent = '接口标 kW，实际按 W 换算；原始合计 ' + raw + '，应为约 ' + fmt(offKw, 2) + ' kW。';
+    }
+    const item3 = $$('#feed .item')[2];
+    if (item3) {
+      const h4 = item3.querySelector('h4'); const p = item3.querySelector('p');
+      if (h4) h4.textContent = '8F 总览 ' + fmt(dcP, 2) + ' kW 只覆盖微模块';
+      if (p) p.textContent = '不是全园区总能耗；1F 配电房 1P01 进线约 ' + fmt(prP, 1) + ' kW。直接拿去做节能判断会偏。';
+    }
+  }
+
+  // Decision choices — same record schema/key as decision.html
+  function readRecord(){
+    try { return JSON.parse(localStorage.getItem(DECISION_KEY) || 'null'); } catch(e) { return null; }
+  }
+  function saveRecord(record){ try { localStorage.setItem(DECISION_KEY, JSON.stringify(record)); } catch(e) {} }
+  function renderDecision(record){
+    const btns = $$('.opts .opt');
+    btns.forEach(btn => {
+      const on = record ? btn.dataset.choice === record.choice : false;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const pill = $('#dbstate'), go = $('#decisionGo');
+    const item1 = $('#feed .item');
+    if (record) {
+      pill.textContent = '已拍板 · ' + record.label;
+      pill.classList.add('done');
+      go.innerHTML = '已拍板 · 去 06 看完整回执 <span>DECISION BRIEF →</span>';
+      if (item1) {
+        item1.querySelector('.tag').textContent = '已拍板 · 01';
+        item1.querySelector('.tag').className = 'tag green';
+        item1.querySelector('time').textContent = fmtDateTime(record.at).slice(11);
+        item1.querySelector('h4').textContent = '您已拍板：' + record.choice + ' · ' + record.label;
+        item1.querySelector('p').textContent = '已在本机留痕；06 决策建议页同步显示；不自动控制设备、不自动改阈值。';
+        item1.querySelector('.acts').innerHTML = '<a class="btn primary" href="decision.html">去 06 看回执 →</a><button class="btn" type="button" id="resetChoice">重新选择</button>';
+      }
+    } else {
+      pill.textContent = '待拍板';
+      pill.classList.remove('done');
+      go.innerHTML = '查看完整证据 <span>DECISION BRIEF →</span>';
+      if (item1) {
+        item1.querySelector('.tag').textContent = '待拍板 · 01';
+        item1.querySelector('.tag').className = 'tag gold';
+        item1.querySelector('time').textContent = '只读';
+        item1.querySelector('h4').textContent = '批准一次 3 天数据口径核查';
+        item1.querySelector('p').textContent = '4 个疑点打包成 1 件核查；先核数和口径，不需现场停送电。';
+        item1.querySelector('.acts').innerHTML = '<a class="btn primary" href="#decision">进入拍板 →</a><a class="btn" href="decision.html">看完整证据</a>';
+      }
+    }
+  }
+
+  document.addEventListener('click', function(e){
+    const opt = e.target.closest('.opts .opt');
+    if (opt) {
+      const record = {choice: opt.dataset.choice, label: opt.dataset.label, at: Date.now()};
+      saveRecord(record);
+      renderDecision(record);
+      showToast('已在本机记录拍板：' + record.choice + ' · ' + record.label + '（不自动控制设备）');
+      return;
+    }
+    if (e.target.closest('#resetChoice')) {
+      try { localStorage.removeItem(DECISION_KEY); } catch(err) {}
+      renderDecision(null);
+      showToast('已清除本机拍板记录，可重新选择');
+    }
+  });
+
+  window.addEventListener('storage', function(e){
+    if (e.key === DECISION_KEY) renderDecision(readRecord());
+  });
+
+  renderHeader();
+  renderDecision(readRecord());
+  renderSnapshot();
+
+  fetch('data/snapshot.json', {cache: 'no-store'}).then(r => {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(d => {
+    if (d && d.energy) { snap = d; renderSnapshot(); }
+  }).catch(() => { /* 保留内置兜底 */ });
+
+  setInterval(renderHeader, 60000);
+})();
+</script>
+</body>
+</html>

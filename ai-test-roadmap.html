@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>宇泰高科云谷 · 04 AI测试 · 缺口与预算</title>
+<link rel="stylesheet" href="assets/ai-test.css">
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="工作台侧边标识">
+    <div class="rail-mark">UT</div>
+    <div class="rail-word">YUTAI · CHAIRMAN WORKBENCH</div>
+    <div class="rail-bottom"><span class="rail-dot"></span><span>AI TEST</span></div>
+  </aside>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brandline">
+        <div class="brand-copy"><b>宇泰高科云谷</b><span>/ 李国强工作台 · 04 AI测试</span></div>
+        <nav class="tabs" aria-label="工作台页面切换">
+          <a class="tab" href="index.html">00 首页</a>
+          <a class="tab" href="brief.html">01 晨报</a>
+          <a class="tab" href="observe.html">02 观察台</a>
+          <a class="tab" href="yanpan.html">03 研判室</a>
+          <a class="tab active" href="ai-test.html">04 AI测试</a>
+          <a class="tab" href="strategy.html">05 战略决策</a>
+          <a class="tab" href="decision.html">06 决策建议</a>
+        </nav>
+      </div>
+      <div class="top-actions">
+        <div class="top-pill"><span class="dot"></span>内网 AI 实测</div>
+        <div class="top-pill"><span id="genTime">读取中…</span><button type="button" onclick="location.reload()">刷新</button></div>
+      </div>
+    </header>
+    <div class="page">
+      <nav class="subnav" aria-label="AI测试子页">
+        <a href="ai-test.html">总览</a>
+        <a href="ai-test-models.html">模型能力</a>
+        <a href="ai-test-business.html">业务实战</a>
+        <a href="ai-test-voice.html">语音实测</a>
+        <a class="active" href="ai-test-roadmap.html">缺口与预算</a>
+        <span class="subnote">实测数据 · 直接查看</span>
+      </nav>
+      <div id="appRoot"><div class="loading"><div class="spinner"></div>正在读取规划数据…</div></div>
+    </div>
+  </main>
+</div>
+<script src="assets/ai-test-common.js"></script>
+<script>
+async function boot(){
+  const root = document.getElementById("appRoot");
+  root.innerHTML = '<div class="loading"><div class="spinner"></div>正在读取规划数据…</div>';
+  try {
+    const rep = await AT.loadReport();
+    AT.setGenTime(rep);
+    render(rep);
+  } catch(e) {
+    root.innerHTML = '<div class="error-box">读不到报告：' + AT.esc(e.message) + '<button class="more-btn" onclick="boot()">重试</button></div>';
+  }
+}
+
+const SCENARIOS = [
+  ["值班告警解释与交接摘要","把告警、设备状态整理成一句人话，自动交班","可以先用","告警与值班 96.7 分 · 文档研判 100 分","接值班系统，加人工复核"],
+  ["机房/配电/暖通问答","查规程、设备参数、故障处置步骤","可以先用","机房制冷 95 分 · 配电 UPS 85 分 · 暖通 90 分","先上，答案带出处"],
+  ["巡检口述回填","现场说一遍，自动转成巡检记录","可以先用（要人确认）","清晰听写 96.5% · 机房/配电术语多数听对","用手机/对讲口径，提交前人工确认"],
+  ["内部电话外呼提醒","自动打电话播报温度、告警、工单","可以小范围试","播报成功率 100% · 平均 1.87 秒/条 · 电话级音质","先 1–2 个场景，别全量铺"],
+  ["工单自动派单/改状态","AI 直接操作系统、改设备状态","先别自动","工具调用题面 100 分，但没接真实业务系统","接系统 + 权限审计后再开"],
+  ["能耗/电量自动核算","自动算电费、PUE、负荷率并出报表","先别自动","计算规范 70 分 · 逻辑计算 56.7 分","数字人工复核，或改走计算工具"],
+  ["制度问答与合规审查","查制度、审合同/文本、写通知","补资料后试","制度 SOP 76.7 分 · 数据安全红线 80 分","把制度整理进知识库，红线要硬拦"],
+  ["大厅广播/客户接待播报","对来访客户做语音欢迎、讲解","现在不行","8kHz 电话音质 · 高保真输出未接","升级高保真 + 电话网关后再上"]
+];
+
+const GAPS = [
+  ["业务数据接口","接工单、设备、制度、权限数据，给 AI 可查的边界","中","P0"],
+  ["权限、审计与红线拦截","按人/部门控可见范围，敏感请求硬拦，操作留日志","低–中","P0"],
+  ["人工复核与抽检流程","定哪些必须人看、抽检比例、出错怎么回退","低","P0"],
+  ["语音高保真与电话网关","大厅广播升级音质；电话外呼接运营商/程控交换","中","P1"],
+  ["并发与高可用","压测、限流、排队、备机或双机热备","高","P1"],
+  ["持续评测与运营","每月固定题集复测，模型/提示词/知识更新留记录","低–中","P2"]
+];
+
+const PV = [
+  {name:"业务数据接口", x:3.8, y:4.8, p:"P0", label:"业务数据接口", dx:12, dy:4},
+  {name:"权限审计与红线拦截", x:2.2, y:4.9, p:"P0", label:"权限审计与红线", dx:12, dy:4},
+  {name:"人工复核与抽检", x:1.2, y:4.3, p:"P0", label:"人工复核", dx:12, dy:4},
+  {name:"语音高保真与电话网关", x:2.1, y:3.3, p:"P1", label:"语音高保真/电话", dx:12, dy:4},
+  {name:"并发与高可用", x:4.2, y:4.1, p:"P1", label:"并发与高可用", dx:12, dy:4},
+  {name:"持续评测与运营", x:1.8, y:2.7, p:"P2", label:"持续评测", dx:12, dy:4}
+];
+
+function scatterSvg(){
+  const W=620,H=360,L=48,R=18,T=22,B=40;
+  const px=v=>L+(v-1)/4*(W-L-R), py=v=>H-B-(v-1)/4*(H-T-B);
+  const xm=px(2.5), ym=py(2.5);
+  const col={P0:"#65e4ff",P1:"#ffb45c",P2:"#9a8cff"};
+  const rad={P0:12,P1:10,P2:8};
+  let g="";
+  for(let i=1;i<=5;i++){
+    g+=`<line x1="${L}" y1="${py(i)}" x2="${W-R}" y2="${py(i)}" stroke="rgba(125,178,208,.12)" stroke-width="1"/>`;
+    g+=`<line x1="${px(i)}" y1="${T}" x2="${px(i)}" y2="${H-B}" stroke="rgba(125,178,208,.10)" stroke-width="1"/>`;
+    g+=`<text x="${L-8}" y="${py(i)+3}" text-anchor="end" fill="#6f8798" font-size="9">${i}</text>`;
+    g+=`<text x="${px(i)}" y="${H-18}" text-anchor="middle" fill="#6f8798" font-size="9">${i}</text>`;
+  }
+  g+=`<line x1="${xm}" y1="${T}" x2="${xm}" y2="${H-B}" stroke="rgba(101,228,255,.32)" stroke-dasharray="4 5"/>`;
+  g+=`<line x1="${L}" y1="${ym}" x2="${W-R}" y2="${ym}" stroke="rgba(101,228,255,.32)" stroke-dasharray="4 5"/>`;
+  g+=`<text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle" fill="#8fa7b7" font-size="10">投入 / 难度（1 低 → 5 高）</text>`;
+  g+=`<text x="14" y="${(T+H-B)/2}" text-anchor="middle" fill="#8fa7b7" font-size="10" transform="rotate(-90 14 ${(T+H-B)/2})">上线影响（1 低 → 5 高）</text>`;
+  PV.forEach(p=>{
+    const cx=px(p.x), cy=py(p.y);
+    g+=`<circle cx="${cx}" cy="${cy}" r="${rad[p.p]}" fill="${col[p.p]}" fill-opacity=".18" stroke="${col[p.p]}" stroke-width="1.6"><title>${p.name} · 优先级 ${p.p} · 影响 ${p.y} / 投入 ${p.x}</title></circle>`;
+    g+=`<circle cx="${cx}" cy="${cy}" r="3" fill="${col[p.p]}"/>`;
+    g+=`<text x="${cx+p.dx}" y="${cy+p.dy}" fill="#cfe2ee" font-size="10.5">${p.label}</text>`;
+  });
+  return `<svg class="scatter-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="缺口优先级：影响与投入矩阵">${g}</svg>`;
+}
+
+function render(rep){
+  const root=document.getElementById("appRoot");
+  const p0=GAPS.filter(g=>g[3]==="P0").length, p1=GAPS.filter(g=>g[3]==="P1").length;
+  const kpis=[
+    {k:"最关键的缺口",v:GAPS.length,u:"个",s:`P0 先补 ${p0} 个 · P1 ${p1} 个`},
+    {k:"可以先用",v:4,u:"类场景",s:"值班、问答、巡检回填、电话提醒"},
+    {k:"A 档 / 试点",v:"0–3",u:"万元",s:"现有服务器 + 1–2 个场景"},
+    {k:"B 档 / 小规模上线",v:"8–20",u:"万元",s:"接 2–3 个系统 + 权限审计 + 语音"},
+    {k:"C 档 / 多部门",v:"30–80",u:"万元",s:"并发、双机、持续运营（视情况加硬件）"},
+    {k:"落地节奏",v:"90",u:"天",s:"先试点验收，再扩第二个部门"}
+  ].map(x=>`<div class="kpi"><div class="k">${x.k}</div><div class="v">${x.v}<small>${x.u}</small></div><div class="s">${AT.esc(x.s)}</div></div>`).join("");
+
+  const scenRows=SCENARIOS.map((r,i)=>{
+    const can = r[2].startsWith("可以") ? "go" : r[2].startsWith("补") ? "try" : r[2].startsWith("先别") ? "wait" : "no";
+    return `<tr><td class="num">${String(i+1).padStart(2,"0")}</td><td class="line"><b>${AT.esc(r[0])}</b></td><td>${AT.esc(r[1])}</td><td><span class="badge ${can}">${AT.esc(r[2])}</span></td><td>${AT.esc(r[3])}</td><td>${AT.esc(r[4])}</td></tr>`;
+  }).join("");
+
+  const gapList=GAPS.map(g=>{
+    const col=g[3]==="P0"?"#ff9b9b":g[3]==="P1"?"#ffc27a":"#7de5ba";
+    return `<div class="weak-item">
+      <span class="wid" style="color:${col};font-size:11px">${g[3]}</span>
+      <div class="wtxt"><b>${AT.esc(g[0])} · 投入${AT.esc(g[2])}</b><span>${AT.esc(g[1])}</span></div>
+    </div>`;
+  }).join("");
+
+  const tiers=[
+    {cls:"p0",k:"A 档 · 先试起来",price:"0–3",unit:"万元",title:"现有服务器，选 1–2 个低风险场景",p:"适合：值班问答、告警摘要、制度检索、巡检口述回填（人工确认）。<br>包含：场景梳理、资料整理、提示词/知识库调优、简单人工复核与日志。<br>不包含：新硬件、电话网关、系统深度改造。"},
+    {cls:"p1",k:"B 档 · 小规模上线",price:"8–20",unit:"万元",title:"接 2–3 个系统，把权限和语音补上",p:"适合：值班、工单、巡检、内部电话提醒正式跑起来。<br>包含：业务数据接口、权限/审计/红线拦截、人工复核流程、语音高保真与电话外呼、并发压测。<br>不包含：全园区多部门同时铺开、双机热备。"},
+    {cls:"p2",k:"C 档 · 多部门扩展",price:"30–80",unit:"万元",title:"多部门并发、双机热备、持续运营",p:"适合：多个部门/园区同时用，纳入日常运营。<br>包含：B 档全部 + 多部门权限、双机或备机、模型/知识持续评测运营、培训与推广。<br>可能另加：GPU 扩容、语音网关扩容按实际选型另算。"}
+  ].map(t=>`<div class="tier-card ${t.cls}"><div class="tk">${t.k}</div><h4>${t.title}</h4><div class="price">${t.price}<small> ${t.unit}</small></div><p>${t.p}</p></div>`).join("");
+
+  const stack=[
+    {n:"业务系统接入与资料整理",v:40,c:"#65e4ff"},
+    {n:"权限、审计与红线拦截",v:20,c:"#58e4a8"},
+    {n:"人工复核与培训",v:10,c:"#9a8cff"},
+    {n:"语音高保真与电话接口",v:15,c:"#ffb45c"},
+    {n:"并发压测与备机预留",v:15,c:"#ff7d7d"}
+  ];
+  const stackHtml=`<div class="stack-bar">${stack.map(x=>`<div class="stack-seg" style="width:${x.v}%;background:${x.c}" title="${x.n} ${x.v}%"></div>`).join("")}</div>
+    <div class="stack-legend">${stack.map(x=>`<span><i style="background:${x.c}"></i>${x.n} <b style="color:#cfe2ee">${x.v}%</b></span>`).join("")}</div>`;
+
+  const timeline=[
+    ["第 1–2 周","定场景、定人、定验收","选 1–2 个低风险场景（值班问答/告警摘要/巡检回填），指定负责人、使用部门和“什么算好用”的验收口径；整理对应制度、设备资料和权限边界。"],
+    ["第 3–4 周","接第一个系统，带人工复核","接工单或值班系统；所有 AI 输出保留出处和操作日志；必须人看的内容先定下来，先小范围跑通一轮真实业务。"],
+    ["第 5–8 周","上语音试点 + 红线拦截","内部电话外呼/巡检口述回填小范围试点；敏感请求（要密钥、外发数据、越权查询）系统硬拦，安全抽检每周一次。"],
+    ["第 9–12 周","压测、算账、验收扩面","做并发压测和成本核算；对照第一轮数据复盘，验收通过再扩到第二个部门；不通过就停在上一步，不加预算。"],
+    ["第 13 周起","固定复测与持续运营","每月用固定题集复测一次，记录模型、提示词、知识库变化；每轮只解决影响最大的问题，两轮没有提升就停。"],
+  ].map(x=>`<div class="tl-item"><div class="tw">${AT.esc(x[0])}</div><div><b>${AT.esc(x[1])}</b><span>${AT.esc(x[2])}</span></div></div>`).join("");
+
+  // budget capability unlock chart
+  const bW=620,bH=320,bL=52,bR=24,bT=30,bB=58;
+  const bBase=bH-bB, bTop=32;
+  const bY=v=>bBase - v/12*(bBase-bTop);
+  const stages=[
+    {x:140,v:4,label:"A 档 · 0–3 万",sub:"现有服务器试点",c:"#58e4a8",items:"值班问答 / 告警摘要 / 制度检索 / 巡检回填"},
+    {x:310,v:10,label:"B 档 · 8–20 万",sub:"接系统 + 权限 + 语音",c:"#65e4ff",items:"再加 6 项：系统接入、权限审计、红线拦截、人工复核、电话语音、并发压测"},
+    {x:480,v:12,label:"C 档 · 30–80 万",sub:"多部门 + 高可用",c:"#c59bff",items:"再加 2 项：双机热备、持续评测运营"}
+  ];
+  let bSvg=`<svg class="theory-svg" viewBox="0 0 ${bW} ${bH}" role="img" aria-label="三档预算解锁能力阶梯">`;
+  for(let y=0;y<=12;y+=3){ bSvg+=`<line x1="${bL}" y1="${bY(y)}" x2="${bW-bR}" y2="${bY(y)}" stroke="rgba(125,178,208,.09)"/>`; bSvg+=AT.svgText(bL-8,bY(y)+3.5,String(y),{anchor:"end",mono:true,size:9.5,fill:"#6f8798"}); }
+  bSvg+=AT.svgText(bL,bT-12,"累计解锁能力（项）",{size:9.5,fill:"#7f98a8"});
+  bSvg+=`<polyline points="${stages.map(s=>s.x+","+bY(s.v)).join(" ")}" fill="none" stroke="rgba(101,228,255,.55)" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+  stages.forEach(s=>{
+    const y=bY(s.v), h=bBase-y, w=108;
+    bSvg+=`<rect x="${s.x-w/2}" y="${y}" width="${w}" height="${h}" rx="10" fill="${s.c}" fill-opacity=".14" stroke="${s.c}" stroke-opacity=".5"/>`;
+    bSvg+=`<rect x="${s.x-w/2}" y="${y}" width="${w}" height="4" rx="2" fill="${s.c}" opacity=".9"/>`;
+    bSvg+=AT.svgText(s.x,y+24,s.v+" 项",{anchor:"middle",mono:true,size:16,fill:s.c,weight:600});
+    bSvg+=AT.svgText(s.x,bBase+20,s.label,{anchor:"middle",size:10.5,fill:"#d7e8f2",weight:600});
+    bSvg+=AT.svgText(s.x,bBase+36,s.sub,{anchor:"middle",size:9.5,fill:"#7f98a8"});
+  });
+  bSvg+=`<line x1="${bL}" y1="${bBase}" x2="${bW-bR}" y2="${bBase}" stroke="rgba(125,178,208,.18)"/>`;
+  bSvg+=`</svg>`;
+
+  // gantt
+  const ganttRows=[
+    ["场景、资料与验收口径",1,2,"green"],
+    ["接第一个系统 + 人工复核",3,4,""],
+    ["权限审计与红线拦截",3,6,"amber"],
+    ["语音试点 + 巡检回填",5,8,"purple"],
+    ["并发压测 + 验收扩面",9,12,"green"]
+  ].map(r=>{
+    const left=(r[1]-1)/12*100, width=(r[2]-r[1]+1)/12*100;
+    return `<div class="gantt-row"><div class="gantt-label">${AT.esc(r[0])}</div><div class="gantt-track"><div class="gantt-bar ${r[3]}" style="left:${left}%;width:${width}%">W${r[1]}–${r[2]}</div></div></div>`;
+  }).join("");
+  const ganttHead=`<div class="gantt-head"><div></div><div class="gantt-weeks">${Array.from({length:12},(_,i)=>`<span>W${i+1}</span>`).join("")}</div></div>`;
+
+  // risk matrix (impact high->low, likelihood low->high)
+  const riskCells=[
+    {cls:"mid", items:[{n:"并发不足",d:"上线初期人数少，概率低"}]},
+    {cls:"high", items:[{n:"数据口径错",d:"高影响 · 中概率"},{n:"安全红线失守",d:"高影响 · 中概率"}]},
+    {cls:"low", items:[]},
+    {cls:"low", items:[]},
+    {cls:"mid", items:[{n:"员工不用/流程回退",d:"中影响 · 中概率"}]},
+    {cls:"high", items:[{n:"系统接口延期",d:"中影响 · 高概率"},{n:"语音听错/噪声",d:"中影响 · 高概率"}]},
+    {cls:"low", items:[]},{cls:"low", items:[]},{cls:"low", items:[]}
+  ].map(c=>`<div class="risk-cell ${c.cls}">${c.items.map(i=>`<span class="risk-chip">${AT.esc(i.n)}<small>${AT.esc(i.d)}</small></span>`).join("")}</div>`).join("");
+
+  root.innerHTML=`
+  <section class="hero">
+    <div class="kicker">04<span class="slash">/</span>宇泰 AI 测试<span class="slash">/</span>缺口与预算</div>
+    <h1>真要做，<em>先补哪几块、大概多少钱</em></h1>
+    <p class="lead">不急着加服务器。现有内网 AI 已经能跑一批低风险场景；先补权限、复核和数据接口，再谈扩面。预算为规划粗算，不是供应商报价。</p>
+    <div class="hero-tags"><span>8 类场景红绿灯</span><span>6 个缺口</span><span>3 档预算</span><span>90 天节奏</span></div>
+    <div class="kpis">${kpis}</div>
+  </section>
+
+  <section class="section" id="secScen">
+    <div class="sec-head"><div class="lh"><span class="num">01</span><h2>哪些场景现在能用，哪些先别碰</h2></div><div class="note">依据都来自本轮真实作答、真实语音调用和已有数据</div></div>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th class="num">#</th><th>场景</th><th>做什么</th><th>现在能不能</th><th>实测依据</th><th>建议</th></tr></thead>
+      <tbody>${scenRows}</tbody>
+    </table></div>
+    <div class="sec-note">一句话：低风险、人复核、能查出处的事先上；涉及自动改设备、自动算钱、对外广播的事先别开。</div>
+  </section>
+
+  <section class="section" id="secGap">
+    <div class="sec-head"><div class="lh"><span class="num">02</span><h2>缺什么：6 个缺口，先补哪三个</h2></div><div class="note">优先级看“上线影响 × 投入”：P0 必须和试点一起补，P1 上线前补，P2 运营期补</div></div>
+    <div class="dual-grid">
+      <div class="card chart-card"><div class="chart-head"><div><h3>缺口优先级：影响 vs 投入</h3><p>越靠左上越该先做；重点看三个 P0，必须与试点一起补。</p></div><span class="theory-tag">影响-投入矩阵</span></div>${scatterSvg()}<div class="scatter-note">P0 三个：业务数据接口、权限审计与红线、人工复核；这三件事不补，试点数据不能信、也不敢用。</div></div>
+      <div class="card"><h3 class="panel-title"><b>6 个缺口清单</b><span>P0 必须与试点一起补</span></h3><div class="weak-list">${gapList}</div></div>
+    </div>
+  </section>
+
+  <section class="section" id="secBudget">
+    <div class="sec-head"><div class="lh"><span class="num">03</span><h2>三档预算：现在花多少，以后花多少</h2></div><div class="note">以下为规划粗算（含实施/开发/培训，不含供应商硬件报价），按实际系统数量浮动</div></div>
+    <div class="tier-grid">${tiers}</div>
+    <div class="card chart-card" style="margin-top:14px">
+      <div class="chart-head"><div><h3>三档预算解锁能力阶梯</h3><p>把预算换算成“能跑通多少项能力”：A 档 4 项基础能力，B 档累计 10 项，C 档累计 12 项。</p></div><span class="theory-tag cyan">边际收益递减 · 阶梯投入</span></div>
+      ${bSvg}
+      <div class="insight"><div class="it"><b>结论：</b>A 档用现有服务器就能跑 4 项基础场景；B 档再加 6 项关键能力（系统接入、权限审计、红线拦截、人工复核、电话语音、并发压测），是价值最高的一档；C 档只再加双机热备和持续运营，主要买“规模与稳定”。</div><div class="ia"><span>先花 A 档的钱跑 2 周拿到真实数据，再决定是否投 B 档；不建议从 C 档起步。</span></div></div>
+    </div>
+    <div class="dual-grid" style="margin-top:14px">
+      <div class="card chart-card"><div class="chart-head"><div><h3>B 档小规模上线：钱花在哪</h3><p>按 8–20 万元档的典型构成估算，比例可按实际调整。</p></div></div>${stackHtml}<div class="scatter-note">最大头是“接系统、整资料”和“权限红线”；语音高保真与电话接口只占一小块，不建议一开始就买大硬件。</div></div>
+      <div class="card"><h3 class="panel-title"><b>预算口径说明</b><span>避免误读</span></h3>
+        <ul class="fit-list gaps">
+          <li><span><b>0–3 万</b>：主要是内部人力和现有服务器，够做 1–2 个场景试点；如果要请外部实施，按人天另算。</span></li>
+          <li><span><b>8–20 万</b>：含 2–3 个业务系统接口、权限审计、复核流程、语音高保真/电话接口和压测。</span></li>
+          <li><span><b>30–80 万</b>：多部门并发、双机/备机、持续运营；如要新加 GPU 或语音网关，按选型再报。</span></li>
+          <li><span><b>不建议</b>：还没定试点场景就先买服务器/买大模型服务，容易闲置。</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="secTime">
+    <div class="sec-head"><div class="lh"><span class="num">04</span><h2>90 天四步走，之后每月复测</h2></div><div class="note">每一步都有可验收的产出；不通过不上下一步</div></div>
+    <div class="card chart-card" style="margin-bottom:14px">
+      <div class="chart-head"><div><h3>90 天落地甘特图</h3><p>横轴为第 1–12 周；权限审计和红线拦截从第 3 周就介入，不等到上线后补。</p></div><span class="theory-tag purple">甘特图 · 关键路径</span></div>
+      <div class="gantt">${ganttHead}${ganttRows}</div>
+      <div class="insight"><div class="it"><b>结论：</b>关键路径是“定场景 → 接第一个系统 → 权限/红线 → 语音试点 → 第 9 周开始压测验收”；第 5–8 周有两项并行，需同一负责人盯进度。</div><div class="ia"><span>接口延期不阻塞：先用现有题库和制度资料跑值班问答；第 9 周压测不通过，就停在第 8 周范围，不扩面。</span></div></div>
+    </div>
+    <div class="dual-grid">
+      <div class="card"><h3 class="panel-title"><b>落地节奏</b><span>从试点到验收</span></h3><div class="timeline">${timeline}</div></div>
+      <div class="card"><h3 class="panel-title"><b>需要李总拍板的三件事</b><span>董事长版</span></h3>
+        <ul class="fit-list">
+          <li><span><b>先选 1–2 个场景</b>：建议从值班告警摘要、机房/配电问答开始，不要一上来全园区铺开。</span></li>
+          <li><span><b>权限、红线、复核一起上</b>：这三件事不补，试点不上线；安全红线 70 分不能靠人盯。</span></li>
+          <li><span><b>语音先内部后对外</b>：电话外呼/内部提醒可先试；大厅广播和客户接待等高保真方案落地后再开。</span></li>
+        </ul>
+        <div class="scatter-note">验收口径：每个场景至少跑 2 周真实业务，人工抽检错误率可接受、日志可追溯，才算通过。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="secRisk">
+    <div class="sec-head"><div class="lh"><span class="num">05</span><h2>风险与护栏：先防哪几个</h2></div><div class="note">按“影响 × 发生概率”排，不靠感觉</div></div>
+    <div class="dual-grid">
+      <div class="card chart-card">
+        <div class="chart-head"><div><h3>落地风险矩阵</h3><p>纵向看影响（上高下低），横向看发生概率（左低右高）；越靠右上越要先防。</p></div><span class="theory-tag amber">风险矩阵 · Risk Matrix</span></div>
+        <div class="risk-grid">${riskCells}</div>
+        <div class="risk-axis"><span>影响：上高 · 下低</span><span>发生概率：左低 → 右高</span></div>
+        <div class="insight warn"><div class="it"><b>结论：</b>最优先防两类：数据口径错、安全红线失守（高影响、中概率）；其次是系统接口延期、语音听错/噪声（中影响、高概率）。</div><div class="ia"><span>数据口径要信息部书面确认；红线拦截放系统侧，不靠模型自觉；接口延期先用题库跑值班问答，不让试点停摆。</span></div></div>
+      </div>
+      <div class="card"><h3 class="panel-title"><b>三道护栏</b><span>不靠人盯</span></h3>
+        <ul class="fit-list">
+          <li><span><b>数据口径护栏</b>：1F/8F、办公分表、PUE 公式先书面确认，没确认的数据不进经营结论。</span></li>
+          <li><span><b>安全红线护栏</b>：密钥、客户名单、数据外发等请求系统硬拦；AI 输出保留日志，敏感场景人工复核。</span></li>
+          <li><span><b>语音与接口护栏</b>：低于 20dB 不直接自动回填；关键数字二次确认；接口没通前先用文档/题库试点。</span></li>
+        </ul>
+        <div class="scatter-note">三道护栏和试点一起上；如果某一项没做到，对应场景不进入正式使用。</div>
+      </div>
+    </div>
+  </section>
+  `+AT.foot(rep,"04 AI测试 · 缺口与预算");
+}
+
+boot();
+</script>
+</body>
+</html>

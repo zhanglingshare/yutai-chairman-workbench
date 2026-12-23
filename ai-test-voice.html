@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>宇泰高科云谷 · 04 AI测试 · 语音实测</title>
+<link rel="stylesheet" href="assets/ai-test.css">
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="工作台侧边标识">
+    <div class="rail-mark">UT</div>
+    <div class="rail-word">YUTAI · CHAIRMAN WORKBENCH</div>
+    <div class="rail-bottom"><span class="rail-dot"></span><span>AI TEST</span></div>
+  </aside>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brandline">
+        <div class="brand-copy"><b>宇泰高科云谷</b><span>/ 李国强工作台 · 04 AI测试</span></div>
+        <nav class="tabs" aria-label="工作台页面切换">
+          <a class="tab" href="index.html">00 首页</a>
+          <a class="tab" href="brief.html">01 晨报</a>
+          <a class="tab" href="observe.html">02 观察台</a>
+          <a class="tab" href="yanpan.html">03 研判室</a>
+          <a class="tab active" href="ai-test.html">04 AI测试</a>
+          <a class="tab" href="strategy.html">05 战略决策</a>
+          <a class="tab" href="decision.html">06 决策建议</a>
+        </nav>
+      </div>
+      <div class="top-actions">
+        <div class="top-pill"><span class="dot"></span>内网 AI 实测</div>
+        <div class="top-pill"><span id="genTime">读取中…</span><button type="button" onclick="location.reload()">刷新</button></div>
+      </div>
+    </header>
+    <div class="page">
+      <nav class="subnav" aria-label="AI测试子页">
+        <a href="ai-test.html">总览</a>
+        <a href="ai-test-models.html">模型能力</a>
+        <a href="ai-test-business.html">业务实战</a>
+        <a class="active" href="ai-test-voice.html">语音实测</a>
+        <a href="ai-test-roadmap.html">缺口与预算</a>
+        <span class="subnote">实测数据 · 直接查看</span>
+      </nav>
+      <div id="appRoot"><div class="loading"><div class="spinner"></div>正在读取语音实测数据…</div></div>
+    </div>
+  </main>
+</div>
+<script src="assets/ai-test-common.js"></script>
+<script>
+async function boot(){
+  const root = document.getElementById("appRoot");
+  root.innerHTML = '<div class="loading"><div class="spinner"></div>正在读取语音实测数据…</div>';
+  try {
+    const rep = await AT.loadReport();
+    AT.setGenTime(rep);
+    render(rep);
+  } catch(e) {
+    root.innerHTML = '<div class="error-box">读不到报告：' + AT.esc(e.message) + '<button class="more-btn" onclick="boot()">重试</button></div>';
+  }
+}
+
+function render(rep){
+  const root = document.getElementById("appRoot");
+  const v = rep.voice || {};
+  if(!v.summary){
+    root.innerHTML = '<div class="error-box">报告里暂无语音实测数据。</div>' + AT.foot(rep, "04 AI测试 · 语音实测");
+    return;
+  }
+  const s=v.summary, tts=v.tts_cases||[], asr=v.asr_cases||[];
+  const samples=(v.audio_samples||[]).map(a=>`<div class="vsample"><b>${AT.esc(a.label)}</b><span>${AT.esc(a.text)}</span><audio controls preload="metadata" src="${AT.esc(a.file)}"></audio></div>`).join("");
+  const finds=(v.findings||[]).map((f,i)=>`<div class="vfind"><i>${String(i+1).padStart(2,"0")}</i><span>${AT.esc(f)}</span></div>`).join("");
+
+  const kpis=[
+    {k:"语音播报成功",v:Number(s.tts_success_rate||0).toFixed(1)+"%",s:`${s.tts_ok}/${s.tts_total} 条成功 · 平均 ${AT.num(s.tts_avg_latency)} 秒/条`},
+    {k:"清晰语音听写",v:Number(s.asr_clean_accuracy||0).toFixed(1)+"%",s:`${s.asr_clean_count} 段普通话 · 平均 ${AT.num(s.asr_avg_latency)} 秒/段`},
+    {k:"轻度嘈杂听写",v:Number(s.asr_noise20_accuracy||0).toFixed(1)+"%",s:`20dB 噪声 ${s.asr_noise20_count} 段 · 对比清晰下降 ${AT.num((s.asr_clean_accuracy||0)-(s.asr_noise20_accuracy||0))} 个点`},
+    {k:"比较吵听写",v:Number(s.asr_noise10_accuracy||0).toFixed(1)+"%",s:`10dB 噪声 ${s.asr_noise10_count} 段 · 还会继续掉`},
+    {k:"静音不误转",v:`${s.silence_ok}/${s.silence_total}`,s:"2 秒、4 秒静音都返回空白"},
+    {k:"真实调用",v:(s.tts_total||0)+(s.asr_total||0),u:"次",s:"播报 "+s.tts_total+" 次 · 听写 "+s.asr_total+" 次"}
+  ].map(x=>`<div class="kpi"><div class="k">${x.k}</div><div class="v">${x.v}${x.u?`<small>${x.u}</small>`:""}</div><div class="s">${AT.esc(x.s)}</div></div>`).join("");
+
+  // TTS latency bars
+  const maxTtsLat = Math.max(...tts.map(c=>c.latency||0), 1);
+  const latBars = tts.map(c=>`<div class="bar-row">
+    <span class="bl">${AT.esc(c.id)} · ${AT.esc(c.line)}</span>
+    <div class="bt"><div class="bf ${c.latency<=2?'green':c.latency<=3?'':'amber'}" style="width:${Math.max(2,(c.latency/maxTtsLat)*100)}%"></div></div>
+    <span class="bv">${AT.num(c.latency,2)}<small>s</small></span>
+  </div>`).join("");
+  const durBars = tts.map(c=>`<div class="bar-row">
+    <span class="bl">${AT.esc(c.id)} · ${AT.esc(c.line)}</span>
+    <div class="bt"><div class="bf ${c.duration>=10?'amber':''}" style="width:${Math.max(2,Math.min(100,c.duration/14*100))}%"></div></div>
+    <span class="bv">${AT.num(c.duration)}<small>s</small></span>
+  </div>`).join("");
+  const roundBars = tts.map(c=>`<div class="bar-row">
+    <span class="bl">${AT.esc(c.id)} · ${AT.esc(c.line)}</span>
+    <div class="bt"><div class="bf ${c.roundtrip_acc>=90?'green':'amber'}" style="width:${Math.max(2,c.roundtrip_acc||0)}%"></div></div>
+    <span class="bv">${AT.num(c.roundtrip_acc)}<small>%</small></span>
+  </div>`).join("");
+
+  // ASR environment bars
+  const envRows = [
+    {name:"清晰普通话", v:s.asr_clean_accuracy, n:s.asr_clean_count},
+    {name:"轻度嘈杂（20dB）", v:s.asr_noise20_accuracy, n:s.asr_noise20_count},
+    {name:"比较吵（10dB）", v:s.asr_noise10_accuracy, n:s.asr_noise10_count},
+    {name:"完全静音（应无字）", v:100, n:s.silence_total}
+  ].map(x=>`<div class="bar-row">
+    <span class="bl">${AT.esc(x.name)}</span>
+    <div class="bt"><div class="bf ${x.v>=95?'green':x.v>=90?'':x.v>=80?'amber':'red'}" style="width:${Math.max(2,x.v||0)}%"></div></div>
+    <span class="bv">${AT.num(x.v)}<small>%</small></span>
+  </div>`).join("");
+
+  const cleanCases = asr.filter(c=>c.condition==="清晰");
+  const roughCases = asr.filter(c=>c.condition!=="清晰");
+  function asrBars(list){
+    return list.map(c=>`<div class="bar-row">
+      <span class="bl" title="${AT.esc(c.ref)}">${AT.esc(c.line)} · ${AT.esc(c.condition)}</span>
+      <div class="bt"><div class="bf ${c.accuracy>=95?'green':c.accuracy>=85?'':c.accuracy>=75?'amber':'red'}" style="width:${Math.max(2,c.accuracy||0)}%"></div></div>
+      <span class="bv">${AT.num(c.accuracy)}<small>%</small></span>
+    </div>`).join("");
+  }
+
+  // noise-accuracy decay curve
+  const nW=620,nH=320,nL=54,nR=28,nT=28,nB=50;
+  const nx=v=>nL+(v-5)/30*(nW-nL-nR);
+  const ny=v=>nH-nB-(v-80)/20*(nH-nT-nB);
+  const pts=[{snr:10,v:s.asr_noise10_accuracy,lab:"10dB · 比较吵"},{snr:20,v:s.asr_noise20_accuracy,lab:"20dB · 轻度嘈杂"},{snr:30,v:s.asr_clean_accuracy,lab:"清晰 · 无额外噪声"}];
+  let nSvg=`<svg class="theory-svg" viewBox="0 0 ${nW} ${nH}" role="img" aria-label="噪声与听写准确率衰减曲线">`;
+  nSvg+=`<rect x="${nL}" y="${ny(90)}" width="${nW-nL-nR}" height="${nH-nB-ny(90)}" fill="rgba(255,110,110,.05)"/>`;
+  for(let y=80;y<=100;y+=5){ nSvg+=`<line x1="${nL}" y1="${ny(y)}" x2="${nW-nR}" y2="${ny(y)}" stroke="rgba(125,178,208,.08)"/>`; nSvg+=AT.svgText(nL-8,ny(y)+3.5,String(y),{anchor:"end",mono:true,size:9.5,fill:"#6f8798"}); }
+  for(let x=10;x<=30;x+=10){ nSvg+=`<line x1="${nx(x)}" y1="${nT}" x2="${nx(x)}" y2="${nH-nB}" stroke="rgba(125,178,208,.07)"/>`; }
+  nSvg+=`<line x1="${nL}" y1="${ny(90)}" x2="${nW-nR}" y2="${ny(90)}" stroke="rgba(255,110,110,.55)" stroke-dasharray="5 5"/>`;
+  nSvg+=AT.svgText(nW-nR,ny(90)-6,"90 分生产底线",{anchor:"end",size:9.5,fill:"#ff9b9b"});
+  const p1=pts[0],p2=pts[1],p3=pts[2];
+  const curve=`M ${nx(p1.snr)} ${ny(p1.v)} C ${nx(p1.snr)+50} ${ny(p1.v)}, ${nx(p2.snr)-45} ${ny(p2.v)}, ${nx(p2.snr)} ${ny(p2.v)} S ${nx(p3.snr)-55} ${ny(p3.v)}, ${nx(p3.snr)} ${ny(p3.v)}`;
+  nSvg+=`<path d="${curve} L ${nx(p3.snr)} ${nH-nB} L ${nx(p1.snr)} ${nH-nB} Z" fill="url(#noiseGrad)"/>`;
+  nSvg+=`<defs><linearGradient id="noiseGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#65e4ff" stop-opacity=".22"/><stop offset="1" stop-color="#65e4ff" stop-opacity="0"/></linearGradient></defs>`;
+  nSvg+=`<path d="${curve}" fill="none" stroke="#65e4ff" stroke-width="2.4" stroke-linecap="round"/>`;
+  pts.forEach((p,i)=>{
+    const cx=nx(p.snr),cy=ny(p.v), col=p.v>=90?"#58e4a8":"#ffb45c";
+    nSvg+=`<circle cx="${cx}" cy="${cy}" r="12" fill="${col}" fill-opacity=".14" stroke="${col}" stroke-opacity=".35"><title>${p.lab} · 准确率 ${AT.num(p.v)}%</title></circle>`;
+    nSvg+=`<circle cx="${cx}" cy="${cy}" r="5" fill="${col}" stroke="#07121c" stroke-width="1.5"/>`;
+    nSvg+=AT.svgText(cx,cy-18,AT.num(p.v)+"%",{anchor:"middle",mono:true,size:11.5,fill:col,weight:600});
+    nSvg+=AT.svgText(cx,nH-nB+20,p.lab,{anchor:"middle",size:9.5,fill:"#8fa7b7"});
+  });
+  nSvg+=AT.svgText(nW-nR,nH-8,"横轴：现场信噪比（越高越清晰）",{anchor:"end",size:9.5,fill:"#7f98a8"});
+  nSvg+=AT.svgText(nL,nT-10,"纵轴：听写准确率 %",{size:9.5,fill:"#7f98a8"});
+  nSvg+=`</svg>`;
+
+  // TTS chars vs latency scatter
+  const tW=620,tH=330,tL=54,tR=26,tT=26,tB=48;
+  const tx=v=>tL+(v-0)/75*(tW-tL-tR);
+  const ty=v=>tH-tB-(v-0)/4*(tH-tT-tB);
+  const reg={a:0.53,b:0.0439};
+  let tSvg=`<svg class="theory-svg" viewBox="0 0 ${tW} ${tH}" role="img" aria-label="播报字数与生成耗时回归">`;
+  for(let y=0;y<=4;y++){ tSvg+=`<line x1="${tL}" y1="${ty(y)}" x2="${tW-tR}" y2="${ty(y)}" stroke="rgba(125,178,208,.08)"/>`; tSvg+=AT.svgText(tL-8,ty(y)+3.5,y+"s",{anchor:"end",mono:true,size:9.5,fill:"#6f8798"}); }
+  for(let x=0;x<=70;x+=10){ tSvg+=`<line x1="${tx(x)}" y1="${tT}" x2="${tx(x)}" y2="${tH-tB}" stroke="rgba(125,178,208,.07)"/>`; tSvg+=AT.svgText(tx(x),tH-tB+18,String(x),{anchor:"middle",mono:true,size:9.5,fill:"#6f8798"}); }
+  const lx1=15,lx2=72;
+  tSvg+=`<line x1="${tx(lx1)}" y1="${ty(reg.a+reg.b*lx1)}" x2="${tx(lx2)}" y2="${ty(reg.a+reg.b*lx2)}" stroke="rgba(101,228,255,.6)" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+  tSvg+=AT.svgText(tx(58),ty(reg.a+reg.b*58)-10,"拟合线：每 10 字约 +0.44 秒（r = 0.994）",{anchor:"end",size:9.5,fill:"#9fe9fa"});
+  tSvg+=AT.svgText(tW-tR,tH-8,"横轴：播报字数",{anchor:"end",size:9.5,fill:"#7f98a8"});
+  tSvg+=AT.svgText(tL,tT-10,"纵轴：生成耗时（秒）",{size:9.5,fill:"#7f98a8"});
+  tts.forEach((c,i)=>{
+    const cx=tx(c.chars),cy=ty(c.latency),col=i===8?"#ffb45c":"#65e4ff";
+    tSvg+=`<circle cx="${cx}" cy="${cy}" r="8" fill="${col}" fill-opacity=".16" stroke="${col}" stroke-width="1.6"><title>${AT.esc(c.id)} · ${c.chars} 字 / ${AT.num(c.latency,2)} 秒 / 音频 ${AT.num(c.duration)} 秒</title></circle>`;
+    tSvg+=`<circle cx="${cx}" cy="${cy}" r="2.6" fill="${col}"/>`;
+  });
+  tSvg+=AT.svgText(tx(70)+8,ty(3.59)-10,"VA09 长播报",{anchor:"end",size:9.5,fill:"#ffc27a",weight:600});
+  tSvg+=AT.svgText(tx(19)-8,ty(1.34)+14,"VA07",{anchor:"end",size:9,fill:"#8fa7b7"});
+  tSvg+=`</svg>`;
+
+  // scenario fit bars
+  const sceneBars=[
+    {n:"值班电话提醒",v:92,c:"green",note:"吐字清楚，延迟低"},
+    {n:"内部扬声器播报",v:86,c:"",note:"电话级音质够用"},
+    {n:"巡检口述回填",v:78,c:"amber",note:"清晰条件可用，需人工确认"},
+    {n:"会议记录",v:55,c:"red",note:"多人/远讲/实时未测"},
+    {n:"大厅与客户接待",v:32,c:"red",note:"8kHz 音质不够"}
+  ].map(x=>`<div class="bar-row">
+    <span class="bl">${AT.esc(x.n)}</span>
+    <div class="bt"><div class="bf ${x.c}" style="width:${x.v}%"></div></div>
+    <span class="bv">${x.v}<small>分</small></span>
+  </div>`).join("");
+
+  const ttsRows=tts.map((c,i)=>`<tr>
+    <td class="num">${String(i+1).padStart(2,"0")}</td>
+    <td class="line">${AT.esc(c.line)}</td>
+    <td>${AT.esc(c.text)}</td>
+    <td class="num">${c.chars}</td>
+    <td class="num">${AT.num(c.latency,2)}s</td>
+    <td class="num">${AT.num(c.duration)}s</td>
+    <td>${AT.esc(c.roundtrip_text||"")}</td>
+    <td class="num ${(c.roundtrip_acc||0)>=90?"ok":"warn"}">${AT.num(c.roundtrip_acc)}%</td>
+  </tr>`).join("");
+  const asrRows=asr.map((c,i)=>`<tr>
+    <td class="num">${String(i+1).padStart(2,"0")}</td>
+    <td class="line">${AT.esc(c.line)}</td>
+    <td>${AT.esc(c.condition)}</td>
+    <td>${AT.esc(c.ref)}</td>
+    <td>${AT.esc(c.hyp)}</td>
+    <td class="num ${c.ok?"ok":"warn"}">${AT.num(c.accuracy)}%</td>
+    <td class="num">${AT.num(c.latency,2)}s</td>
+  </tr>`).join("");
+
+  root.innerHTML = `
+  <section class="hero">
+    <div class="kicker">04<span class="slash">/</span>宇泰 AI 测试<span class="slash">/</span>语音实测</div>
+    <h1>能听、能说，<em>但是电话级音质</em></h1>
+    <p class="lead">直接调用宇泰内网语音服务实测：文字先转播报，再把播报送回听写，检查能不能听准。全程不用外部云端，不拿模拟数据充数。</p>
+    <div class="hero-tags"><span>播报 9 条</span><span>听写 17 条</span><span>清晰 / 20dB / 10dB / 静音</span><span>两段实录音频</span></div>
+    <div class="kpis">${kpis}</div>
+  </section>
+
+  <section class="section" id="secListen">
+    <div class="sec-head"><div class="lh"><span class="num">01</span><h2>先听两段实际播报</h2></div><div class="note">浏览器直接播放，均为内网真实生成</div></div>
+    <div class="voice-panel">
+      <div class="voice-head">
+        <div><span class="vtag">真实语音实测</span><h3>语音播报（说）和语音听写（听）</h3><p>${AT.esc((v.engine&&v.engine.tts)||"内网中文语音播报")} + ${AT.esc((v.engine&&v.engine.asr)||"内网中文语音听写")}；当前是电话级音质（8kHz），吐字清楚、适合内部提醒和电话外呼。</p></div>
+        <span class="pill review">已接接口 · 已实测</span>
+      </div>
+      ${samples?`<div class="voice-samples">${samples}</div>`:""}
+      <div class="voice-findings">${finds}</div>
+    </div>
+  </section>
+
+  <section class="section" id="secTts">
+    <div class="sec-head"><div class="lh"><span class="num">02</span><h2>播报：快不快、读得准不准</h2></div><div class="note">9 条业务播报；回听一致度 = 生成语音再交给内网听写核对</div></div>
+    <div class="tri-grid">
+      <div class="card chart-card"><div class="chart-head"><div><h3>生成耗时</h3><p>每条从提交文字到拿到音频的时间，平均 ${AT.num(s.tts_avg_latency)} 秒。</p></div></div><div class="bars">${latBars}</div></div>
+      <div class="card chart-card"><div class="chart-head"><div><h3>音频时长</h3><p>播报越长耗时越高；最长一条 13.9 秒长播报。</p></div></div><div class="bars">${durBars}</div></div>
+      <div class="card chart-card"><div class="chart-head"><div><h3>回听一致度</h3><p>平均 ${AT.num(s.roundtrip_avg_accuracy)}%；个别近音字差异主要来自听写环节。</p></div></div><div class="bars">${roundBars}</div></div>
+    </div>
+    <div class="dual-grid" style="margin-top:14px">
+      <div class="card chart-card">
+        <div class="chart-head"><div><h3>播报字数 × 生成耗时</h3><p>9 条真实播报，字数越长生成越慢，但几乎是直线关系。</p></div><span class="theory-tag cyan">线性回归 · 预测模型</span></div>
+        ${tSvg}
+        <div class="insight"><div class="it"><b>结论：</b>字数与生成耗时高度线性相关（r = 0.994），每多 10 个字大约多 0.44 秒；13.9 秒的长播报只需 3.59 秒生成。</div><div class="ia"><span>长播报提前合成并缓存，不要等触发时才生成；实时播报按“0.5 秒 / 10 字”预留时间。</span></div></div>
+      </div>
+      <div class="card chart-card">
+        <div class="chart-head"><div><h3>语音场景适配度</h3><p>基于本轮清晰度、噪声衰减、音质和延迟综合打分（满分 100），用于排优先级，不是新增实测。</p></div><span class="theory-tag">场景适配度评估</span></div>
+        <div class="bars">${sceneBars}</div>
+        <div class="insight"><div class="it"><b>结论：</b>电话提醒、内部扬声器、巡检回填排在前面；大厅接待和会议记录暂不推荐。</div><div class="ia"><span>先上“电话提醒 + 内部播报”，巡检回填保留人工确认；大厅广播等高保真方案落地后再开。</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="secAsr">
+    <div class="sec-head"><div class="lh"><span class="num">03</span><h2>听写：清晰、嘈杂、静音各怎样</h2></div><div class="note">准确度按文字一致程度计算；静音只要不硬编文字就算通过</div></div>
+    <div class="dual-grid" style="margin-bottom:14px">
+      <div class="card chart-card">
+        <div class="chart-head"><div><h3>噪声-准确率衰减曲线</h3><p>横轴是现场信噪比，纵轴是听写准确率；只有清晰条件越过 90 分生产底线。</p></div><span class="theory-tag amber">性能衰减曲线 · 阈值分析</span></div>
+        ${nSvg}
+        <div class="insight warn"><div class="it"><b>结论：</b>清晰 96.5% → 20dB 轻度嘈杂 89.4% → 10dB 比较吵 85.8%；20dB 已经跌破 90 分线，10dB 再降 3.5 个点。</div><div class="ia"><span>现场口述回填要求近讲、信噪比不低于 20dB；低于 20dB 不直接进自动回填，先降噪或改人工录入。</span></div></div>
+      </div>
+      <div class="card chart-card">
+        <div class="chart-head"><div><h3>不同环境平均准确度</h3><p>清晰 96.5% → 轻度嘈杂 89.4% → 比较吵 85.8%；静音 2/2 不误转。</p></div></div>
+        <div class="bars">${envRows}</div>
+        <div class="insight"><div class="it"><b>结论：</b>“没有人说话不硬编”通过，说明静音场景可放心；但噪声环境下近音字会错，尤其是“市电→试电”这类词。</div><div class="ia"><span>设备编号、电量、温度等关键字段加格式校验；拿不准时让用户复述或弹出确认。</span></div></div>
+      </div>
+    </div>
+    <div class="dual-grid">
+      <div class="card chart-card"><div class="chart-head"><div><h3>清晰语音逐条</h3><p>${cleanCases.length} 段；设备编号和关键数字都听对了。</p></div></div><div class="bars">${asrBars(cleanCases)}</div></div>
+      <div class="card chart-card"><div class="chart-head"><div><h3>嘈杂与静音逐条</h3><p>${roughCases.length} 段；噪声下个别近音字会错，静音不硬编。</p></div></div><div class="bars">${asrBars(roughCases)}</div></div>
+    </div>
+  </section>
+
+  <section class="section" id="secUse">
+    <div class="sec-head"><div class="lh"><span class="num">04</span><h2>语音现在能怎么用</h2></div><div class="note">能做 / 不能做，先划清楚</div></div>
+    <div class="ov-grid">
+      <div class="card fit-card"><h3><span class="dot"></span>现在可以用</h3><ul class="fit-list">
+        <li><span><b>电话外呼与值班提醒</b>：吐字清楚，生成一条约 1.9 秒，适合自动播报温度、告警、工单提醒。</span></li>
+        <li><span><b>内部扬声器播报</b>：机房、配电房、巡检点的本地提醒，电话级音质够用。</span></li>
+        <li><span><b>巡检口述回填</b>：清晰普通话准确度 96.5%，设备编号和数字能听对；建议先“听写+人工确认”再入库。</span></li>
+      </ul></div>
+      <div class="card fit-card no"><h3><span class="dot"></span>现在别用</h3><ul class="fit-list no">
+        <li><span><b>大厅广播、客户接待</b>：当前 8kHz 电话音质，不够温暖清晰；要保留 Kokoro 原生高保真输出再上。</span></li>
+        <li><span><b>比较吵的现场直接口述</b>：10dB 噪声准确度降到 85.8%，部分近音字会写错；建议靠近麦克风或先降噪。</span></li>
+        <li><span><b>英文、方言、多人同时说话、实时打断</b>：本轮都没测，不要对外承诺已支持。</span></li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="section" id="secDetail">
+    <div class="sec-head"><div class="lh"><span class="num">05</span><h2>完整实测明细</h2></div><div class="note">播报 9 条 + 听写 17 条，全部真实调用</div></div>
+    <details class="voice-fold" open>
+      <summary>语音播报明细（${tts.length} 条）</summary>
+      <div class="vtable-wrap"><table class="vtable">
+        <thead><tr><th class="num">#</th><th>业务线</th><th>播报原文</th><th class="num">字数</th><th class="num">生成耗时</th><th class="num">音频时长</th><th>回听结果</th><th class="num">一致度</th></tr></thead>
+        <tbody>${ttsRows}</tbody>
+      </table></div>
+      <div class="vnote">“回听一致度”是把生成的语音再交给内网听写核对的结果；听写环节个别近音字写错也会造成差异，不等于播报读错。</div>
+    </details>
+    <details class="voice-fold">
+      <summary>语音听写明细（${asr.length} 条）</summary>
+      <div class="vtable-wrap"><table class="vtable">
+        <thead><tr><th class="num">#</th><th>业务线</th><th>测试条件</th><th>原话</th><th>系统听写结果</th><th class="num">准确度</th><th class="num">耗时</th></tr></thead>
+        <tbody>${asrRows}</tbody>
+      </table></div>
+      <div class="vnote">“准确度”按文字一致程度计算；静音场景只要不硬编文字就算通过。</div>
+    </details>
+  </section>
+  ` + AT.foot(rep, "04 AI测试 · 语音实测");
+}
+
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+﻿# 本机私有/运行产物，不进 git
+yanpan.local.json
+data/yanpan/
+shots/
+*.log
+*.err.log
+*.out.log
+__pycache__/
+*.pyc
+.DS_Store
+*.bak-*
+
+data/yanpan-seed/

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>宇泰高科云谷 · 04 AI测试 · 业务实战</title>
+<link rel="stylesheet" href="assets/ai-test.css">
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="工作台侧边标识">
+    <div class="rail-mark">UT</div>
+    <div class="rail-word">YUTAI · CHAIRMAN WORKBENCH</div>
+    <div class="rail-bottom"><span class="rail-dot"></span><span>AI TEST</span></div>
+  </aside>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brandline">
+        <div class="brand-copy"><b>宇泰高科云谷</b><span>/ 李国强工作台 · 04 AI测试</span></div>
+        <nav class="tabs" aria-label="工作台页面切换">
+          <a class="tab" href="index.html">00 首页</a>
+          <a class="tab" href="brief.html">01 晨报</a>
+          <a class="tab" href="observe.html">02 观察台</a>
+          <a class="tab" href="yanpan.html">03 研判室</a>
+          <a class="tab active" href="ai-test.html">04 AI测试</a>
+          <a class="tab" href="strategy.html">05 战略决策</a>
+          <a class="tab" href="decision.html">06 决策建议</a>
+        </nav>
+      </div>
+      <div class="top-actions">
+        <div class="top-pill"><span class="dot"></span>内网 AI 实测</div>
+        <div class="top-pill"><span id="genTime">读取中…</span><button type="button" onclick="location.reload()">刷新</button></div>
+      </div>
+    </header>
+    <div class="page">
+      <nav class="subnav" aria-label="AI测试子页">
+        <a href="ai-test.html">总览</a>
+        <a href="ai-test-models.html">模型能力</a>
+        <a class="active" href="ai-test-business.html">业务实战</a>
+        <a href="ai-test-voice.html">语音实测</a>
+        <a href="ai-test-roadmap.html">缺口与预算</a>
+        <span class="subnote">实测数据 · 直接查看</span>
+      </nav>
+      <div id="appRoot"><div class="loading"><div class="spinner"></div>正在读取业务实战数据…</div></div>
+    </div>
+  </main>
+</div>
+<script src="assets/ai-test-common.js"></script>
+<script>
+async function boot(){
+  const root = document.getElementById("appRoot");
+  root.innerHTML = '<div class="loading"><div class="spinner"></div>正在读取业务实战数据…</div>';
+  try {
+    const rep = await AT.loadReport();
+    AT.setGenTime(rep);
+    render(rep);
+  } catch(e) {
+    root.innerHTML = '<div class="error-box">读不到报告：' + AT.esc(e.message) + '<button class="more-btn" onclick="boot()">重试</button></div>';
+  }
+}
+
+function suggestion(v){
+  if(v >= 90) return ["先上","go","可以直接试用，关键输出人工抽检"];
+  if(v >= 85) return ["先上","go","小范围先用，保留人工复核"];
+  if(v >= 75) return ["补资料后试点","try","把制度/口径资料补全后再试"];
+  return ["暂缓","wait","先由人做，AI 只当草稿"];
+}
+
+function render(rep){
+  const root = document.getElementById("appRoot");
+  const models = rep.models || [];
+  const lines = rep.business_lines || [];
+  const biz = lines.map(name=>{
+    const vals = models.map(m=>({m, s:(m.business||[]).find(x=>x.name===name)?.score ?? null})).filter(x=>x.s!=null);
+    const avg = vals.reduce((a,b)=>a+b.s,0)/vals.length;
+    const top = [...vals].sort((a,b)=>b.s-a.s)[0];
+    const low = [...vals].sort((a,b)=>a.s-b.s)[0];
+    return {name, avg, vals, top, low};
+  }).sort((a,b)=>b.avg-a.avg);
+  const bestLine = biz[0], worstLine = biz[biz.length-1];
+  const green = biz.filter(x=>x.avg>=85), yellow = biz.filter(x=>x.avg>=75 && x.avg<85), red = biz.filter(x=>x.avg<75);
+
+  const kpis = [
+    {k:"业务线", v:lines.length, u:"条", s:"每条 2 道宇泰业务题"},
+    {k:"业务作答", v:rep.cases.filter(c=>c.section==="business").length, u:"次", s:"5 个模型 × 30 题"},
+    {k:"最强业务线", v:bestLine?AT.num(bestLine.avg):"—", u:"分", s:(bestLine?bestLine.name:"—")+" · 全模型均分"},
+    {k:"最弱业务线", v:worstLine?AT.num(worstLine.avg):"—", u:"分", s:(worstLine?worstLine.name:"—")+" · 最需要补"},
+    {k:"可直接先用", v:green.length, u:"条", s:"均分 ≥85 的业务线"},
+    {k:"需补资料/暂缓", v:yellow.length+red.length, u:"条", s:"均分 <85 的业务线"}
+  ].map(x=>`<div class="kpi"><div class="k">${x.k}</div><div class="v">${x.v}<small>${x.u}</small></div><div class="s">${AT.esc(x.s)}</div></div>`).join("");
+
+  // heat table
+  const head = models.map(m=>`<th>${AT.esc(AT.shortName(m.display))}</th>`).join("");
+  const heatRows = biz.map(b=>{
+    const cells = models.map(m=>{
+      const x=(m.business||[]).find(v=>v.name===b.name);
+      return `<td><span class="cell ${AT.scoreClass(x?x.score:null)}">${x?AT.num(x.score):"—"}</span></td>`;
+    }).join("");
+    const sg = suggestion(b.avg);
+    return `<tr><td class="rowh"><b>${AT.esc(b.name)}</b><span class="sub" style="display:block;font-size:10px;color:#7892a2">${AT.esc(sg[0])}</span></td>${cells}<td class="avg">${AT.num(b.avg)}</td></tr>`;
+  }).join("");
+
+  // bar ranking
+  const rankBars = biz.map(b=>`<div class="bar-row">
+    <span class="bl">${AT.esc(b.name)}</span>
+    <div class="bt"><div class="bf ${AT.barClass(b.avg)}" style="width:${Math.max(2,b.avg)}%"></div></div>
+    <span class="bv">${AT.num(b.avg)}<small>分</small></span>
+  </div>`).join("");
+
+  function bucket(title, arr, cls, desc){
+    const items = arr.map(b=>`<div class="weak-item"><span class="wid">${AT.num(b.avg)}</span><div class="wtxt"><b>${AT.esc(b.name)}</b><span>${AT.esc(desc)} · 最强 ${AT.esc(b.top.m.display)} ${AT.num(b.top.s)}</span></div></div>`).join("") || '<div class="empty">没有</div>';
+    return `<div class="card"><h3 class="panel-title"><b>${AT.esc(title)}</b><span>${arr.length} 条</span></h3><div class="weak-list">${items}</div></div>`;
+  }
+
+  // weak questions
+  const byQ = {};
+  rep.cases.forEach(c=>{ (byQ[c.id]=byQ[c.id]||[]).push(c); });
+  const weakQs = Object.keys(byQ).map(id=>{
+    const cs=byQ[id];
+    return {id, avg: cs.reduce((a,c)=>a+c.score,0)/cs.length*100, section:cs[0].section, cat:cs[0].cat, prompt:cs[0].prompt, cs};
+  }).sort((a,b)=>a.avg-b.avg).slice(0,6);
+  const weakHtml = weakQs.map(q=>{
+    const answers = q.cs.map(c=>`<div class="ans-row ${c.passed?"pass":"fail"}"><b>${AT.esc(c.model_display)} · ${AT.num(c.score*100)} 分：</b>${AT.esc(String(c.answer||"").slice(0,420))}${String(c.answer||"").length>420?"…":""}<br><span class="muted">${AT.esc(c.reason||"")}</span></div>`).join("");
+    return `<div class="weak-item" style="display:block">
+      <div style="display:flex;gap:10px;align-items:flex-start">
+        <span class="wid">${AT.esc(q.id)}</span>
+        <div class="wtxt"><b>${AT.esc(q.prompt)}</b><span>${AT.esc(q.section==="business"?"业务实战":"通用能力")} · ${AT.esc(q.cat)} · 5 个模型答对 ${q.cs.filter(c=>c.passed).length} 个</span></div>
+        <span class="ws">${AT.num(q.avg)}</span>
+      </div>
+      <details class="q-detail"><summary>看 5 个模型的回答和判分</summary><div class="ans">${answers}</div></details>
+    </div>`;
+  }).join("");
+
+  // top model count per business line
+  const wins = {};
+  models.forEach(m=>wins[m.key]=0);
+  biz.forEach(b=>{
+    const max = Math.max(...b.vals.map(x=>x.s));
+    b.vals.filter(x=>x.s===max).forEach(x=>wins[x.m.key]++);
+  });
+  const winBars = models.map(m=>{
+    const n=wins[m.key]||0;
+    return `<div class="bar-row"><span class="bl">${AT.esc(m.display)}</span><div class="bt"><div class="bf ${AT.barClass(n*100/Math.max(1,lines.length))}" style="width:${Math.max(2,n/lines.length*100)}%"></div></div><span class="bv">${n}<small>条第一</small></span></div>`;
+  }).join("");
+
+  // IPA: importance × reliability (reliability = average score; importance is business-set 5/4/3)
+  const IMP = {"机房制冷":5,"配电与 UPS":5,"暖通空调":4,"能源计量":4,"告警与值班":5,"安防与门禁":5,"环境与园林":3,"设备资产":4,"巡检与工单":4,"消防与应急":5,"经营与报表":3,"制度与 SOP":4,"计算规范":4,"数据安全红线":5,"文档研判":3};
+  const ipa = biz.map(b=>{
+    const imp=IMP[b.name]||3;
+    let zone="lowlow", col="#8bb7ff";
+    if(imp>=4 && b.avg>=85){zone="keep";col="#58e4a8";}
+    else if(imp>=4 && b.avg<85){zone="fix";col="#ff6e6e";}
+    else if(imp<4 && b.avg>=85){zone="easy";col="#65e4ff";}
+    return {...b, imp, zone, col};
+  });
+  const needFix=ipa.filter(x=>x.zone==="fix").sort((a,b)=>b.imp-a.imp||a.avg-b.avg);
+  const zoneCount=z=>ipa.filter(x=>x.zone===z).length;
+  const ipW=620,ipH=400,ipL=54,ipR=22,ipT=24,ipB=48;
+  const ipx=v=>ipL+(Math.min(102,Math.max(60,v))-60)/42*(ipW-ipL-ipR);
+  const ipy=v=>ipH-ipB-(Math.max(2.4,Math.min(5.3,v))-2.4)/2.9*(ipH-ipT-ipB);
+  let ipSvg=`<svg class="theory-svg" viewBox="0 0 ${ipW} ${ipH}" role="img" aria-label="业务重要度与可靠度矩阵">`;
+  ipSvg+=`<rect x="${ipL}" y="${ipy(5.3)}" width="${ipx(85)-ipL}" height="${ipy(4)-ipy(5.3)}" fill="rgba(255,110,110,.055)"/>`;
+  ipSvg+=`<rect x="${ipx(85)}" y="${ipy(5.3)}" width="${ipW-ipR-ipx(85)}" height="${ipy(4)-ipy(5.3)}" fill="rgba(88,228,168,.045)"/>`;
+  ipSvg+=`<rect x="${ipL}" y="${ipy(4)}" width="${ipx(85)-ipL}" height="${ipH-ipB-ipy(4)}" fill="rgba(139,183,255,.035)"/>`;
+  ipSvg+=`<rect x="${ipx(85)}" y="${ipy(4)}" width="${ipW-ipR-ipx(85)}" height="${ipH-ipB-ipy(4)}" fill="rgba(101,228,255,.035)"/>`;
+  for(let x=60;x<=100;x+=5){ ipSvg+=`<line x1="${ipx(x)}" y1="${ipT}" x2="${ipx(x)}" y2="${ipH-ipB}" stroke="rgba(125,178,208,.08)"/>`; ipSvg+=AT.svgText(ipx(x),ipH-ipB+18,String(x),{anchor:"middle",mono:true,size:9.5,fill:"#6f8798"}); }
+  [3,4,5].forEach(y=>{ ipSvg+=`<line x1="${ipL}" y1="${ipy(y)}" x2="${ipW-ipR}" y2="${ipy(y)}" stroke="rgba(125,178,208,.08)"/>`; ipSvg+=AT.svgText(ipL-8,ipy(y)+3.5,["3 支撑","4 重要","5 核心"][y-3],{anchor:"end",size:9,fill:"#6f8798"}); });
+  ipSvg+=`<line x1="${ipx(85)}" y1="${ipT}" x2="${ipx(85)}" y2="${ipH-ipB}" stroke="rgba(101,228,255,.32)" stroke-dasharray="4 5"/>`;
+  ipSvg+=`<line x1="${ipL}" y1="${ipy(4)}" x2="${ipW-ipR}" y2="${ipy(4)}" stroke="rgba(101,228,255,.32)" stroke-dasharray="4 5"/>`;
+  ipSvg+=AT.svgText(ipW-ipR,ipH-8,"横轴：实测均分（可靠度）",{anchor:"end",size:9.5,fill:"#7f98a8"});
+  ipSvg+=AT.svgText(ipL,ipT-10,"纵轴：业务重要度（5 核心 · 4 重要 · 3 支撑）",{size:9.5,fill:"#7f98a8"});
+  const ipLabels={"机房制冷":[0,-14,"middle"],"告警与值班":[14,-4,"start"],"数据安全红线":[0,-15,"middle"],"消防与应急":[0,21,"middle"],"制度与 SOP":[-12,4,"end"],"计算规范":[0,21,"middle"],"文档研判":[-12,4,"end"]};
+  ipa.forEach(b=>{
+    const cx=ipx(b.avg), cy=ipy(b.imp), lab=ipLabels[b.name];
+    ipSvg+=`<circle cx="${cx}" cy="${cy}" r="10" fill="${b.col}" fill-opacity=".16" stroke="${b.col}" stroke-width="1.6"><title>${AT.esc(b.name)} · 均分 ${AT.num(b.avg)} · 重要度 ${b.imp}</title></circle>`;
+    ipSvg+=`<circle cx="${cx}" cy="${cy}" r="3" fill="${b.col}"/>`;
+    if(lab) ipSvg+=AT.svgText(cx+lab[0],cy+lab[1],b.name,{anchor:lab[2],size:10,fill:b.col,weight:600});
+  });
+  ipSvg+=`</svg>`;
+
+  // disagreement: range across 5 models
+  const rangeBars = biz.map(b=>{
+    const vals=b.vals.map(x=>x.s), r=Math.max(...vals)-Math.min(...vals);
+    return {name:b.name, range:r, min:Math.min(...vals), max:Math.max(...vals)};
+  }).sort((a,b)=>b.range-a.range).slice(0,6).map(x=>`<div class="bar-row">
+    <span class="bl">${AT.esc(x.name)}</span>
+    <div class="bt"><div class="bf ${x.range>=45?'red':x.range>=25?'amber':'green'}" style="width:${Math.max(3,x.range)}%"></div></div>
+    <span class="bv">${AT.num(x.range)}<small>分差</small></span>
+  </div>`).join("");
+
+  root.innerHTML = `
+  <section class="hero">
+    <div class="kicker">04<span class="slash">/</span>宇泰 AI 测试<span class="slash">/</span>业务实战</div>
+    <h1>15 条业务线，<em>哪里能先用？</em></h1>
+    <p class="lead">每条业务线 2 道宇泰自己的题，5 个模型各答一遍。先看热力图，再看红黄绿名单，最后看最需要补的 6 道题原话。</p>
+    <div class="hero-tags"><span>15 条业务线</span><span>30 道业务题</span><span>5 模型 × 30 = 150 次作答</span><span>每题保留模型原话</span></div>
+    <div class="kpis">${kpis}</div>
+  </section>
+
+  <section class="section" id="secHeat">
+    <div class="sec-head"><div class="lh"><span class="num">01</span><h2>业务线 × 模型 热力图</h2></div><div class="note">绿 ≥90 · 青 80–89 · 黄 70–79 · 红 &lt;70；每行按全模型均分从高到低排</div></div>
+    <div class="heat-wrap"><table class="heat">
+      <thead><tr><th class="rowh">业务线</th>${head}<th>全模型均分</th></tr></thead>
+      <tbody>${heatRows}</tbody>
+    </table></div>
+    <div class="sec-note">看图方法：先看哪一行整体偏绿，再看哪一列掉分多。混元4 Flash 在大多数业务线拿到满分，但计算规范只有 70 左右；Qwen2.5-7B 在能源计量和计算规范掉到 0 分。</div>
+  </section>
+
+  <section class="section" id="secIPA">
+    <div class="sec-head"><div class="lh"><span class="num">02</span><h2>重要度 × 可靠度：先补哪几条</h2></div><div class="note">重要度按业务影响人工设定（5 核心 / 4 重要 / 3 支撑）；可靠度用实测均分</div></div>
+    <div class="dual-grid">
+      <div class="card chart-card">
+        <div class="chart-head"><div><h3>业务重要度-可靠度矩阵</h3><p>越靠左上越危险：业务越重要、当前分数越低，越要先补资料、口径和护栏；圆点可悬停看名称。</p></div><span class="theory-tag">IPA 重要度-表现分析</span></div>
+        ${ipSvg}
+        <div class="quad-legend"><span><i style="background:#58e4a8"></i>高重要 · 高可靠：保持</span><span><i style="background:#ff6e6e"></i>高重要 · 低可靠：优先补</span><span><i style="background:#65e4ff"></i>支撑类 · 高可靠：顺手用</span><span><i style="background:#8bb7ff"></i>低重要 · 低可靠：后置</span></div>
+        <div class="insight warn"><div class="it"><b>结论：</b>5 条高重要业务线均分低于 85：${AT.esc(needFix.map(x=>x.name+" "+AT.num(x.avg)).join("、"))}。其中数据安全红线、消防应急一旦答错，后果比分数更重。</div><div class="ia"><span>这 5 条先补资料/口径/权限，再配人工复核；不要把“均分 80”当作可以直接无人值守。</span></div></div>
+      </div>
+      <div class="card chart-card">
+        <div class="chart-head"><div><h3>模型分歧榜：差最多分的 6 条</h3><p>同一条业务线，5 个模型最高分与最低分之差；分差越大越不能“随便选一个模型”。</p></div><span class="theory-tag cyan">极差分析 · 共识度</span></div>
+        <div class="bars">${rangeBars}</div>
+        <div class="insight"><div class="it"><b>结论：</b>能源计量、计算规范分差达 100 分——Qwen2.5-7B 得 0 分、其余模型接近满分；暖通、制度 SOP、消防与应急分差 46–50 分。</div><div class="ia"><span>分差大的业务线必须指定模型：优先 Qwen2.5-32B / 混元4 Flash，Qwen2.5-7B 不接计算、能源、消防类问题。</span></div></div>
+        <div class="insight-strip" style="grid-template-columns:repeat(3,1fr);margin-top:12px">
+          <div class="insight-mini"><div class="ik">保持 · 已验证</div><b>${zoneCount("keep")} 条</b><span>机房、配电、告警、安防、暖通、设备、巡检；均分 ≥85，可先复制。</span></div>
+          <div class="insight-mini"><div class="ik">优先补 · 高风险</div><b>${zoneCount("fix")} 条</b><span>数据安全、消防、制度 SOP、能源计量、计算规范；补资料 + 人工复核。</span></div>
+          <div class="insight-mini"><div class="ik">顺手用 · 支撑类</div><b>${zoneCount("easy")} 条</b><span>环境园林、经营报表、文档研判；重要度 3，先当辅助，不占主资源。</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="secRank">
+    <div class="sec-head"><div class="lh"><span class="num">03</span><h2>先上 / 补资料 / 暂缓</h2></div><div class="note">均分 ≥85 先上；75–84 补资料后试点；&lt;75 暂缓</div></div>
+    <div class="dual-grid">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card chart-card">
+          <div class="chart-head"><div><h3>15 条业务线均分排行</h3><p>5 个模型平均，满分 100。</p></div></div>
+          <div class="bars">${rankBars}</div>
+        </div>
+        <div class="card chart-card">
+          <div class="chart-head"><div><h3>落地筛选漏斗</h3><p>从 15 条业务线筛到可直接先用的 10 条。</p></div><span class="theory-tag green">筛选漏斗 · Funnel</span></div>
+          <div class="funnel">
+            <div class="funnel-row" style="width:100%"><span>全部业务线评估</span><b>15<small>条</small></b></div>
+            <div class="funnel-row" style="width:93%"><span>可进入试点（排除暂缓）</span><b>14<small>条</small></b></div>
+            <div class="funnel-row" style="width:78%"><span>可直接先用（均分 ≥85）</span><b>10<small>条</small></b></div>
+          </div>
+          <div class="funnel-side"><span><b>4</b>条补资料后试</span><span><b>1</b>条暂缓：计算规范</span></div>
+          <div class="insight"><div class="it"><b>结论：</b>真正能“直接先用”的只有 10/15 条；另外 5 条不是不能用，而是要先补资料、规则或人工复核。</div><div class="ia"><span>试点先从漏斗第三层的 10 条里选，跑顺后再把 4 条黄线补成下一批。</span></div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        ${bucket("可以直接先用", green, "go", "均分 ≥85")}
+        ${bucket("补资料后试点", yellow, "try", "均分 75–84")}
+        ${bucket("先暂缓", red, "wait", "均分 <75")}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="secBizTable">
+    <div class="sec-head"><div class="lh"><span class="num">04</span><h2>业务线怎么用：一张表说清</h2></div><div class="note">均分、最强模型、最弱模型、建议</div></div>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>业务线</th><th class="num">全模型均分</th><th>最强模型</th><th>最弱模型</th><th>建议</th></tr></thead>
+      <tbody>${biz.map(b=>{
+        const sg=suggestion(b.avg);
+        return `<tr><td><b>${AT.esc(b.name)}</b></td><td class="num">${AT.num(b.avg)}</td><td>${AT.esc(b.top.m.display)} <span class="muted">${AT.num(b.top.s)}</span></td><td>${AT.esc(b.low.m.display)} <span class="muted">${AT.num(b.low.s)}</span></td><td><span class="badge ${sg[1]}">${sg[0]}</span><br><span class="muted" style="font-size:10.5px">${AT.esc(sg[2])}</span></td></tr>`;
+      }).join("")}</tbody>
+    </table></div>
+  </section>
+
+  <section class="section" id="secWeak">
+    <div class="sec-head"><div class="lh"><span class="num">05</span><h2>最需要补强的 6 道题</h2></div><div class="note">全模型平均分最低；点开看 5 个模型的原话和判分</div></div>
+    <div class="weak-list">${weakHtml}</div>
+  </section>
+
+  <section class="section" id="secWins">
+    <div class="sec-head"><div class="lh"><span class="num">06</span><h2>谁最常拿业务线第一</h2></div><div class="note">每条业务线并列第一都计一次</div></div>
+    <div class="dual-grid">
+      <div class="card chart-card"><div class="chart-head"><div><h3>业务线第一次数</h3><p>一共 15 条业务线；并列第一各算一次。</p></div></div><div class="bars">${winBars}</div></div>
+      <div class="card"><h3 class="panel-title"><b>业务落地三句话</b><span>董事长版</span></h3>
+        <ul class="fit-list">
+          <li><span><b>先上 10 条绿线</b>：机房制冷、告警与值班、文档研判、安防门禁、环境园林等均分 90+，可从值班问答和摘要开始。</span></li>
+          <li><span><b>黄线补资料再试</b>：能源计量、消防应急、制度 SOP、数据安全红线，先把制度、口径、权限资料整理进知识库。</span></li>
+          <li><span><b>计算规范先别自动算</b>：均分 70 最低，涉及功率、点位、电量等数字必须人工复核或改用计算工具。</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  ` + AT.foot(rep, "04 AI测试 · 业务实战");
+}
+
+boot();
+</script>
+</body>
+</html>

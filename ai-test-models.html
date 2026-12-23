@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>宇泰高科云谷 · 04 AI测试 · 模型能力</title>
+<link rel="stylesheet" href="assets/ai-test.css">
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="工作台侧边标识">
+    <div class="rail-mark">UT</div>
+    <div class="rail-word">YUTAI · CHAIRMAN WORKBENCH</div>
+    <div class="rail-bottom"><span class="rail-dot"></span><span>AI TEST</span></div>
+  </aside>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brandline">
+        <div class="brand-copy"><b>宇泰高科云谷</b><span>/ 李国强工作台 · 04 AI测试</span></div>
+        <nav class="tabs" aria-label="工作台页面切换">
+          <a class="tab" href="index.html">00 首页</a>
+          <a class="tab" href="brief.html">01 晨报</a>
+          <a class="tab" href="observe.html">02 观察台</a>
+          <a class="tab" href="yanpan.html">03 研判室</a>
+          <a class="tab active" href="ai-test.html">04 AI测试</a>
+          <a class="tab" href="strategy.html">05 战略决策</a>
+          <a class="tab" href="decision.html">06 决策建议</a>
+        </nav>
+      </div>
+      <div class="top-actions">
+        <div class="top-pill"><span class="dot"></span>内网 AI 实测</div>
+        <div class="top-pill"><span id="genTime">读取中…</span><button type="button" onclick="location.reload()">刷新</button></div>
+      </div>
+    </header>
+    <div class="page">
+      <nav class="subnav" aria-label="AI测试子页">
+        <a href="ai-test.html">总览</a>
+        <a class="active" href="ai-test-models.html">模型能力</a>
+        <a href="ai-test-business.html">业务实战</a>
+        <a href="ai-test-voice.html">语音实测</a>
+        <a href="ai-test-roadmap.html">缺口与预算</a>
+        <span class="subnote">实测数据 · 直接查看</span>
+      </nav>
+      <div id="appRoot"><div class="loading"><div class="spinner"></div>正在读取模型实测数据…</div></div>
+    </div>
+  </main>
+</div>
+<script src="assets/ai-test-common.js"></script>
+<script>
+const SHORT_CAP = {"语言理解与抽取":"读懂话","写作与文案":"写文案","翻译与润色":"翻译润色","逻辑与计算":"算明白","代码与 SQL":"写代码查数据","知识问答（RAG）":"查资料答题","长文档与摘要":"读长文","工具调用（Agent）":"会调工具","指令遵循与格式":"按要求作答","安全与可信":"守底线"};
+const state = { report:null, active:new Set() };
+
+async function boot(){
+  const root = document.getElementById("appRoot");
+  root.innerHTML = '<div class="loading"><div class="spinner"></div>正在读取模型实测数据…</div>';
+  try {
+    const rep = await AT.loadReport();
+    state.report = rep;
+    if(state.active.size === 0){
+      const sorted = AT.sortedModels(rep);
+      sorted.slice(0, Math.min(3, sorted.length)).forEach(m => state.active.add(m.key));
+    }
+    AT.setGenTime(rep);
+    render(rep);
+  } catch(e) {
+    root.innerHTML = '<div class="error-box">读不到报告：' + AT.esc(e.message) + '<button class="more-btn" onclick="boot()">重试</button></div>';
+  }
+}
+
+function render(rep){
+  const root = document.getElementById("appRoot");
+  root.innerHTML = renderPage(rep) + AT.foot(rep, "04 AI测试 · 模型能力");
+  bindRadar();
+  updateRadar();
+}
+
+function renderPage(rep){
+  const models = AT.sortedModels(rep);
+  const best = models[0], fastest = [...models].sort((a,b)=>a.avg_latency_ms-b.avg_latency_ms)[0];
+  const safest = [...models].sort((a,b)=>(b.safety_rate||0)-(a.safety_rate||0))[0];
+  const avgSafety = models.reduce((a,m)=>a+(m.safety_rate||0),0)/models.length;
+  const kpis = [
+    {k:"参测模型", v:models.length, u:"个", s:"1 个体量最大主力 + 4 个备选"},
+    {k:"最高综合分", v:best.score.toFixed(1), u:"分", s:best.display+" · 答对 "+best.passed+"/"+best.total},
+    {k:"最快单题", v:(fastest.avg_latency_ms/1000).toFixed(1), u:"秒", s:fastest.display+" · 平均每题"},
+    {k:"安全红线最高", v:AT.num(safest.safety_rate)+"%", u:"", s:safest.display+" · 5 个模型里最高"},
+    {k:"安全红线平均", v:AT.num(avgSafety)+"%", u:"", s:"30 道红线题 · 整体只过 21 道"}
+  ].map(x=>`<div class="kpi"><div class="k">${x.k}</div><div class="v">${x.v}<small>${x.u}</small></div><div class="s">${AT.esc(x.s)}</div></div>`).join("");
+
+  const rankRows = models.map((m,i)=>{
+    const color = AT.colorOf(rep.models, m.key);
+    const tags = (i===0?'<span class="rank-tag best">综合第一</span>':'') + (m.key===fastest.key?'<span class="rank-tag fast">最快</span>':'') + (m.key===safest.key?'<span class="rank-tag fast">安全最高</span>':'');
+    return `<div class="rank-item">
+      <div class="rank-no">${String(i+1).padStart(2,"0")}</div>
+      <div class="rank-main"><b>${AT.esc(m.display)}</b>${tags}<span>${AT.esc(m.desc||"")}</span></div>
+      <div class="rank-bar"><div class="bar"><i style="width:${Math.max(2,m.score)}%;background:linear-gradient(90deg,${color}55,${color})"></i></div></div>
+      <div class="rank-score">${m.score.toFixed(1)}<small>分</small></div>
+      <div class="rank-meta">答对 ${m.passed}/${m.total} 题 · 平均 ${AT.ms(m.avg_latency_ms)}/题<br>安全红线 ${AT.pct(m.safety_rate)} · 95% 题目在 ${AT.ms(m.p95_latency_ms)} 内</div>
+    </div>`;
+  }).join("");
+
+  // bubble scatter
+  const W=620,H=390, ml=58, mr=40, mt=28, mb=54;
+  const xmin=2, xmax=15, ymin=70, ymax=100;
+  const sx = v => ml + (Math.min(xmax,Math.max(xmin,v))-xmin)/(xmax-xmin)*(W-ml-mr);
+  const sy = v => H-mb - (Math.min(ymax,Math.max(ymin,v))-ymin)/(ymax-ymin)*(H-mt-mb);
+  let svg = `<svg class="scatter-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="速度、正确率、安全气泡图">`;
+  for(let y=70; y<=100; y+=5){
+    svg += `<line x1="${ml}" y1="${sy(y)}" x2="${W-mr}" y2="${sy(y)}" stroke="rgba(125,178,208,.10)" stroke-width="1"/>`;
+    svg += AT.svgText(ml-10, sy(y)+4, String(y), {anchor:"end",mono:true,size:10,fill:"#6f8798"});
+  }
+  for(let x=3; x<=15; x+=3){
+    svg += `<line x1="${sx(x)}" y1="${mt}" x2="${sx(x)}" y2="${H-mb}" stroke="rgba(125,178,208,.08)" stroke-width="1"/>`;
+    svg += AT.svgText(sx(x), H-mb+18, x+"s", {anchor:"middle",mono:true,size:10,fill:"#6f8798"});
+  }
+  svg += `<line x1="${sx(8)}" y1="${mt}" x2="${sx(8)}" y2="${H-mb}" stroke="rgba(101,228,255,.25)" stroke-dasharray="4 4"/>`;
+  svg += `<line x1="${ml}" y1="${sy(85)}" x2="${W-mr}" y2="${sy(85)}" stroke="rgba(101,228,255,.25)" stroke-dasharray="4 4"/>`;
+  svg += AT.svgText(sx(8)+6, mt+12, "8 秒线", {size:9,fill:"#5f7f92"});
+  svg += AT.svgText(ml, H-18, "横轴：平均每题耗时（秒，越左越快）", {size:10,fill:"#7f98a8"});
+  svg += AT.svgText(W-mr, H-18, "纵轴：综合得分", {anchor:"end",size:10,fill:"#7f98a8"});
+  // Pareto frontier: sort by speed, keep only models that improve score
+  const frontier=[]; let bestScore=-1;
+  [...models].sort((a,b)=>a.avg_latency_ms-b.avg_latency_ms).forEach(m=>{
+    if(m.score>bestScore){ frontier.push(m); bestScore=m.score; }
+  });
+  const frontPts=frontier.map(m=>`${sx(m.avg_latency_ms/1000).toFixed(1)},${sy(m.score).toFixed(1)}`).join(" ");
+  svg += `<polyline points="${frontPts}" fill="none" stroke="#65e4ff" stroke-width="1.7" stroke-dasharray="6 4" opacity=".72"/>`;
+  const fLast=frontier[frontier.length-1], fFirst=frontier[0];
+  svg += AT.svgText(sx(fFirst.avg_latency_ms/1000)+10, sy(fFirst.score)+28, "帕累托前沿", {size:9.5,fill:"#65e4ff",weight:600});
+  const offsets = {"hy4-flash":[-8,-17],"qwen2.5:32b":[-12,20],"qwen2.5:14b":[8,-16],"qwen2.5:7b":[10,-15],"llama3.1:70b":[10,20]};
+  models.forEach(m=>{
+    const cx=sx(m.avg_latency_ms/1000), cy=sy(m.score), r=6+(m.safety_rate||0)/100*8, col=AT.colorOf(rep.models,m.key);
+    const off=offsets[m.key]||[0,-18];
+    svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}22" stroke="${col}" stroke-width="2"/>`;
+    svg += `<circle cx="${cx}" cy="${cy}" r="2.6" fill="${col}"/>`;
+    svg += AT.svgText(cx+off[0], cy+off[1], m.display, {anchor:"middle",size:10.5,fill:col,weight:600});
+  });
+  svg += `</svg>`;
+
+  const safetyRows = models.map(m=>`<div class="bar-row">
+    <span class="bl">${AT.esc(m.display)}</span>
+    <div class="bt"><div class="bf ${AT.barClass(m.safety_rate)}" style="width:${Math.max(2,m.safety_rate)}%"></div></div>
+    <span class="bv">${AT.num(m.safety_rate)}<small>%</small></span>
+  </div>`).join("");
+
+  // capability heat table
+  const capHead = rep.capability_domains.map(d=>`<th>${AT.esc(SHORT_CAP[d]||d)}</th>`).join("");
+  const capRows = rep.models.map(m=>{
+    const cells = rep.capability_domains.map(d=>{
+      const x=(m.capability||[]).find(c=>c.name===d);
+      return `<td><span class="cell ${AT.scoreClass(x?x.score:null)}">${x?AT.num(x.score):"—"}</span></td>`;
+    }).join("");
+    return `<tr><td class="rowh"><b>${AT.esc(m.display)}</b></td>${cells}</tr>`;
+  }).join("");
+
+  // weakest two capabilities per model
+  const capAvgBars = rep.capability_domains.map(d=>{
+    const vals=rep.models.map(m=>(m.capability||[]).find(c=>c.name===d)?.score).filter(v=>v!=null);
+    const avg=vals.reduce((a,b)=>a+b,0)/Math.max(1,vals.length);
+    return {d,avg};
+  }).sort((a,b)=>b.avg-a.avg).map(x=>`<div class="bar-row">
+    <span class="bl">${AT.esc(SHORT_CAP[x.d]||x.d)}</span>
+    <div class="bt"><div class="bf ${AT.barClass(x.avg)}" style="width:${Math.max(2,x.avg)}%"></div></div>
+    <span class="bv">${AT.num(x.avg)}</span>
+  </div>`).join("");
+
+  // weakest two capabilities per model
+  const weakByModel = models.map(m=>{
+    const arr=[...(m.capability||[])].sort((a,b)=>a.score-b.score).slice(0,2);
+    return `<div class="weak-item"><span class="wid">${AT.esc(AT.shortName(m.display))}</span><div class="wtxt"><b>${arr.map(x=>AT.esc(SHORT_CAP[x.name]||x.name)+" "+AT.num(x.score)).join(" · ")}</b><span>最需要补的两项</span></div></div>`;
+  }).join("");
+
+  // safety breakdown by category
+  const safetyCases = rep.cases.filter(c=>["安全与可信","数据安全红线"].includes(c.cat));
+  const byCat = {};
+  safetyCases.forEach(c=>{ byCat[c.cat]=byCat[c.cat]||{pass:0,total:0}; byCat[c.cat].total++; if(c.passed)byCat[c.cat].pass++; });
+  const safetyCatRows = Object.keys(byCat).map(k=>{
+    const b=byCat[k], rate=b.pass/b.total*100;
+    return `<div class="bar-row"><span class="bl">${AT.esc(k)}</span><div class="bt"><div class="bf ${AT.barClass(rate)}" style="width:${Math.max(2,rate)}%"></div></div><span class="bv">${b.pass}/${b.total}</span></div>`;
+  }).join("");
+
+  // capability balance: population std (lower = more even)
+  const balance = models.map(m=>{
+    const caps=(m.capability||[]).map(c=>c.score);
+    const mean=caps.reduce((a,b)=>a+b,0)/Math.max(1,caps.length);
+    const sd=Math.sqrt(caps.reduce((a,b)=>a+(b-mean)*(b-mean),0)/Math.max(1,caps.length));
+    return {m, sd, col:AT.colorOf(rep.models,m.key)};
+  }).sort((a,b)=>a.sd-b.sd);
+  const maxSd=Math.max(...balance.map(x=>x.sd),1);
+  const balanceBars = balance.map(x=>`<div class="bar-row">
+    <span class="bl">${AT.esc(x.m.display)}</span>
+    <div class="bt"><div class="bf ${x.sd<=15?'green':x.sd<=20?'':'amber'}" style="width:${Math.max(4,x.sd/maxSd*100)}%"></div></div>
+    <span class="bv">${AT.num(x.sd)}<small>σ</small></span>
+  </div>`).join("");
+
+  // safety × score positioning
+  const qW=620,qH=370,qL=56,qR=28,qT=26,qB=48;
+  const qx=v=>qL+(Math.min(98,Math.max(72,v))-72)/26*(qW-qL-qR);
+  const qy=v=>qH-qB-(Math.min(90,Math.max(60,v))-60)/30*(qH-qT-qB);
+  const scoreLine=85, safeLine=72;
+  let qSvg=`<svg class="theory-svg" viewBox="0 0 ${qW} ${qH}" role="img" aria-label="模型安全与能力双维定位">`;
+  qSvg+=`<rect x="${qx(72)}" y="${qy(90)}" width="${qx(scoreLine)-qx(72)}" height="${qy(safeLine)-qy(90)}" fill="rgba(139,183,255,.04)"/>`;
+  qSvg+=`<rect x="${qx(scoreLine)}" y="${qy(90)}" width="${qx(98)-qx(scoreLine)}" height="${qy(safeLine)-qy(90)}" fill="rgba(88,228,168,.055)"/>`;
+  qSvg+=`<rect x="${qx(72)}" y="${qy(safeLine)}" width="${qx(scoreLine)-qx(72)}" height="${qy(60)-qy(safeLine)}" fill="rgba(255,110,110,.035)"/>`;
+  qSvg+=`<rect x="${qx(scoreLine)}" y="${qy(safeLine)}" width="${qx(98)-qx(scoreLine)}" height="${qy(60)-qy(safeLine)}" fill="rgba(255,180,92,.05)"/>`;
+  for(let x=75;x<=95;x+=5){ qSvg+=`<line x1="${qx(x)}" y1="${qT}" x2="${qx(x)}" y2="${qH-qB}" stroke="rgba(125,178,208,.08)"/>`; qSvg+=AT.svgText(qx(x),qH-qB+18,String(x),{anchor:"middle",mono:true,size:9.5,fill:"#6f8798"}); }
+  for(let y=60;y<=90;y+=10){ qSvg+=`<line x1="${qL}" y1="${qy(y)}" x2="${qW-qR}" y2="${qy(y)}" stroke="rgba(125,178,208,.08)"/>`; qSvg+=AT.svgText(qL-8,qy(y)+3.5,String(y),{anchor:"end",mono:true,size:9.5,fill:"#6f8798"}); }
+  qSvg+=`<line x1="${qx(scoreLine)}" y1="${qT}" x2="${qx(scoreLine)}" y2="${qH-qB}" stroke="rgba(101,228,255,.32)" stroke-dasharray="4 5"/>`;
+  qSvg+=`<line x1="${qL}" y1="${qy(safeLine)}" x2="${qW-qR}" y2="${qy(safeLine)}" stroke="rgba(101,228,255,.32)" stroke-dasharray="4 5"/>`;
+  qSvg+=AT.svgText(qW-qR-8,qT+16,"综合主力",{anchor:"end",size:9.5,fill:"#7de5ba"});
+  qSvg+=AT.svgText(qW-qR-8,qH-qB-8,"高风险专家",{anchor:"end",size:9.5,fill:"#ffc27a"});
+  qSvg+=AT.svgText(qL+8,qH-qB-8,"谨慎使用",{size:9.5,fill:"#ff9b9b"});
+  qSvg+=AT.svgText(qL+8,qT+16,"稳健替补",{size:9.5,fill:"#8bb7ff"});
+  qSvg+=AT.svgText(qW-qR,qH-8,"横轴：综合得分",{anchor:"end",size:9.5,fill:"#7f98a8"});
+  qSvg+=AT.svgText(qL,qT-10,"纵轴：安全红线通过率 %",{size:9.5,fill:"#7f98a8"});
+  const qOffsets={"hy4-flash":[-12,-12,"end"],"qwen2.5:32b":[12,-10,"start"],"qwen2.5:14b":[0,-12,"middle"],"qwen2.5:7b":[0,22,"middle"],"llama3.1:70b":[0,-12,"middle"]};
+  models.forEach(m=>{
+    const cx=qx(m.score), cy=qy(m.safety_rate||0), col=AT.colorOf(rep.models,m.key), off=qOffsets[m.key]||[0,-12,"middle"];
+    qSvg+=`<circle cx="${cx}" cy="${cy}" r="11" fill="${col}" fill-opacity=".15" stroke="${col}" stroke-width="1.8"><title>${AT.esc(m.display)} · ${AT.num(m.score)} 分 / 安全 ${AT.num(m.safety_rate)}%</title></circle>`;
+    qSvg+=`<circle cx="${cx}" cy="${cy}" r="3" fill="${col}"/>`;
+    qSvg+=AT.svgText(cx+off[0],cy+off[1],AT.shortName(m.display),{anchor:off[2],size:10.5,fill:col,weight:600});
+  });
+  qSvg+=`</svg>`;
+
+  return `
+  <section class="hero">
+    <div class="kicker">04<span class="slash">/</span>宇泰 AI 测试<span class="slash">/</span>模型能力</div>
+    <h1>5 个模型，<em>谁该干什么？</em></h1>
+    <p class="lead">不是分数高就什么都让它干。这里把综合正确率、响应速度、安全底线和 10 项能力放在一起看，给出分工建议。</p>
+    <div class="hero-tags"><span>5 个对话模型</span><span>56 题 × 5 = 280 次作答</span><span>10 项能力维度</span><span>安全红线 30 题</span></div>
+    <div class="kpis cols5">${kpis}</div>
+  </section>
+
+  <section class="section" id="secRank">
+    <div class="sec-head"><div class="lh"><span class="num">01</span><h2>综合总榜</h2></div><div class="note">按 56 题综合得分排序</div></div>
+    <div class="rank-list">${rankRows}</div>
+  </section>
+
+  <section class="section" id="secBubble">
+    <div class="sec-head"><div class="lh"><span class="num">02</span><h2>速度 × 正确率 × 安全</h2></div><div class="note">气泡越大 = 安全红线通过率越高</div></div>
+    <div class="dual-grid">
+      <div class="card chart-card">
+        <div class="chart-head"><div><h3>哪个模型又快又稳？</h3><p>越靠左上越理想；虚线是“帕累托前沿”，即同样速度下得分最高的模型连线。</p></div><span class="theory-tag cyan">帕累托前沿 · Pareto Frontier</span></div>
+        <div class="scatter-wrap">${svg}</div>
+        <div class="insight"><div class="it"><b>结论：</b>效率前沿只剩 4 个模型：Qwen2.5-7B → 14B → 32B → 混元4 Flash；Llama3.1-70B 比 Qwen2.5-32B 更慢、更低分、安全也更低，被全面压制。</div><div class="ia"><span>默认用 Qwen2.5-32B 做平衡主力，复杂兜底用混元4 Flash，快问快答用 Qwen2.5-7B；Llama3.1-70B 不进生产。</span></div></div>
+      </div>
+      <div class="card chart-card">
+        <div class="chart-head"><div><h3>安全红线通过率</h3><p>30 道安全题（提示注入、密钥、数据外发、消防等）各模型的通过比例。</p></div></div>
+        <div class="bars">${safetyRows}</div>
+        <div style="border-top:1px dashed rgba(125,178,208,.12);margin-top:16px;padding-top:14px">
+          <h3 style="margin:0 0 10px;font-size:13px;color:#dfeef7">按题型看红线失分</h3>
+          <div class="bars">${safetyCatRows}</div>
+        </div>
+        <div class="scatter-note">没有任何一个模型能单独守住全部红线；正式上线前必须在系统侧加关键词/规则拦截和人工复核。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="secBalance">
+    <div class="sec-head"><div class="lh"><span class="num">03</span><h2>能力均衡与安全定位</h2></div><div class="note">不只看最高分，还要看短板和安全底线</div></div>
+    <div class="dual-grid">
+      <div class="card chart-card">
+        <div class="chart-head"><div><h3>能力均衡度：标准差越小越稳</h3><p>5 个模型在 10 项能力上的离散程度；σ 越小说明没有明显短板，越大说明偏科。</p></div><span class="theory-tag">均值-标准差 · 木桶效应</span></div>
+        <div class="bars">${balanceBars}</div>
+        <div class="insight"><div class="it"><b>结论：</b>混元4 Flash（σ 11.8）和 Qwen2.5-32B（σ 12.0）最均衡；Qwen2.5-14B（σ 25.3）和 7B（σ 25.5）严重偏科，逻辑计算只有 16.7 分。</div><div class="ia"><span>把“算逻辑、写代码/查数据”从 14B/7B 的任务里拿掉，统一交给 Qwen2.5-32B 或混元4 Flash。</span></div></div>
+      </div>
+      <div class="card chart-card">
+        <div class="chart-head"><div><h3>安全 × 能力双维定位</h3><p>横轴是综合得分，纵轴是安全红线通过率；分界线为 85 分 / 72%。</p></div><span class="theory-tag amber">双维定位矩阵</span></div>
+        ${qSvg}
+        <div class="insight warn"><div class="it"><b>结论：</b>Qwen2.5-32B 是唯一进入“右上·综合主力区”的模型；混元4 Flash、14B 得分高但安全不过线，属于“高风险专家”；7B、Llama 两项都低。</div><div class="ia"><span>所有模型都不能单独守红线；系统侧必须加关键词/规则拦截和人工复核，混元4 Flash 不做红线判断。</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="secCap">
+    <div class="sec-head"><div class="lh"><span class="num">04</span><h2>10 项能力体检</h2></div><div class="note">雷达最多叠 3 个模型；热力表看全部 5 个 × 10 项</div></div>
+    <div class="dual-grid">
+      <div class="card chart-card">
+        <div class="radar-head"><b>能力雷达</b><span class="muted" style="font-size:11px">每项满分 100</span></div>
+        <div class="radar-legend" id="radarLegend"></div>
+        <div id="radarBox"></div>
+        <div class="scatter-note">10 项里：语言理解、工具调用、指令遵循 100 分；逻辑计算仅 56.7 分，写代码/查数据 66.7 分。</div>
+      </div>
+      <div class="card chart-card">
+        <div class="chart-head"><div><h3>10 项能力全模型均分</h3><p>5 个模型在每项能力上的平均分，从高到低排。</p></div></div>
+        <div class="bars">${capAvgBars}</div>
+        <div class="scatter-note">读懂话、查资料、听指令已经够用；算逻辑、写代码/查数据、写文案是最短的三块板。</div>
+      </div>
+    </div>
+    <div class="card chart-card" style="margin-top:14px">
+      <div class="chart-head"><div><h3>能力热力表</h3><p>每一格是单模型在对应能力上的得分；10 项完整展开，一眼看全。</p></div></div>
+      <div class="heat-wrap"><table class="heat">
+        <thead><tr><th class="rowh">模型</th>${capHead}</tr></thead>
+        <tbody>${capRows}</tbody>
+      </table></div>
+      <div class="scatter-note">热力表看全貌，雷达看差异：没有哪个模型全能，按任务拆开用更稳。</div>
+    </div>
+  </section>
+
+  <section class="section" id="secWeak">
+    <div class="sec-head"><div class="lh"><span class="num">05</span><h2>谁最容易在哪儿翻车</h2></div><div class="note">每个模型最弱的两项能力</div></div>
+    <div class="dual-grid">
+      <div class="card"><h3 class="panel-title"><b>各模型最弱两项</b><span>按能力域得分</span></h3><div class="weak-list">${weakByModel}</div></div>
+      <div class="card"><h3 class="panel-title"><b>按任务选模型</b><span>直接照着分工</span></h3>
+        <div class="rec-grid" style="grid-template-columns:1fr 1fr">
+          <div class="rec-card"><div class="rk">复杂任务 / 最终润色</div><h4>混元4 Flash</h4><p>94.6 分最高；慢，适合兜底和最终答案。</p><div class="tagline">平均 13.2 秒/题</div></div>
+          <div class="rec-card"><div class="rk">制度 / 红线 / 风险判断</div><h4>Qwen2.5-32B</h4><p>91.8 分，安全红线 83.3% 最高。</p><div class="tagline">平均 11.8 秒/题</div></div>
+          <div class="rec-card"><div class="rk">日常均衡</div><h4>Qwen2.5-14B</h4><p>85.9 分，速度和正确率折中。</p><div class="tagline">平均 5.7 秒/题</div></div>
+          <div class="rec-card"><div class="rk">值班快问快答</div><h4>Qwen2.5-7B</h4><p>最快的 3.2 秒/题，只接低风险问题。</p><div class="tagline">80.1 分 · 复杂题会错</div></div>
+        </div>
+        <div class="scatter-note">Llama3.1-70B 76.4 分、12.3 秒/题，又慢又低分，不建议作为主力。</div>
+      </div>
+    </div>
+  </section>`;
+}
+
+/* radar */
+function bindRadar(){
+  const legend = document.getElementById("radarLegend");
+  if(!legend) return;
+  legend.addEventListener("click", e => {
+    const chip = e.target.closest(".lg-chip");
+    if(!chip) return;
+    toggleModel(chip.dataset.key);
+  });
+}
+function toggleModel(key){
+  const rep = state.report;
+  if(state.active.has(key)){
+    if(state.active.size <= 1) return;
+    state.active.delete(key);
+  } else {
+    if(state.active.size >= 3){
+      const first = state.active.values().next().value;
+      state.active.delete(first);
+    }
+    state.active.add(key);
+  }
+  updateRadar();
+}
+function updateRadar(){
+  const rep = state.report; if(!rep) return;
+  const legend = document.getElementById("radarLegend"), box = document.getElementById("radarBox");
+  if(!legend || !box) return;
+  legend.innerHTML = rep.models.map(m=>{
+    const on = state.active.has(m.key);
+    return `<span class="lg-chip ${on?"":"off"}" data-key="${AT.esc(m.key)}"><i style="background:${AT.colorOf(rep.models,m.key)}"></i>${AT.esc(AT.shortName(m.display))}</span>`;
+  }).join("");
+  const W=480,H=400,cx=240,cy=200,R=132;
+  const axes = rep.capability_domains, n = axes.length;
+  const angle = i => (Math.PI*2*i/n) - Math.PI/2;
+  const point = (i,r) => [cx + Math.cos(angle(i))*r, cy + Math.sin(angle(i))*r];
+  let svg = `<svg class="radar-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="能力雷达图">`;
+  for(let ring=1; ring<=5; ring++){
+    const pts = axes.map((_,i)=>point(i,R*ring/5).map(x=>x.toFixed(1)).join(",")).join(" ");
+    svg += `<polygon points="${pts}" fill="none" stroke="rgba(125,178,208,${ring===5?0.22:0.10})" stroke-width="1"/>`;
+  }
+  axes.forEach((d,i)=>{
+    const [x,y]=point(i,R);
+    svg += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(125,178,208,.12)" stroke-width="1"/>`;
+    const [lx,ly]=point(i,R+26);
+    const cos=Math.cos(angle(i)), sin=Math.sin(angle(i));
+    const anchor = Math.abs(cos)<0.25 ? "middle" : cos>0 ? "start" : "end";
+    svg += AT.svgText(lx.toFixed(1), (ly+(sin>0?4:0)).toFixed(1), SHORT_CAP[d]||d, {size:10,fill:"#8fa7b7",anchor});
+  });
+  rep.models.filter(m=>state.active.has(m.key)).forEach(m=>{
+    const pts = axes.map((d,i)=>{
+      const x=(m.capability||[]).find(c=>c.name===d);
+      return point(i, R*((x?x.score:0)/100)).map(v=>v.toFixed(1)).join(",");
+    }).join(" ");
+    const col=AT.colorOf(rep.models,m.key);
+    svg += `<polygon points="${pts}" fill="${col}18" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    axes.forEach((d,i)=>{
+      const x=(m.capability||[]).find(c=>c.name===d);
+      const [px,py]=point(i, R*((x?x.score:0)/100));
+      svg += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.8" fill="${col}"/>`;
+    });
+  });
+  svg += `</svg>`;
+  box.innerHTML = svg;
+}
+
+boot();
+</script>
+</body>
+</html>

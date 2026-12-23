@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>宇泰高科云谷 · 宇泰李国强工作台 · 04 AI测试 · 总览</title>
+<link rel="stylesheet" href="assets/ai-test.css">
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="工作台侧边标识">
+    <div class="rail-mark">UT</div>
+    <div class="rail-word">YUTAI · CHAIRMAN WORKBENCH</div>
+    <div class="rail-bottom"><span class="rail-dot"></span><span>AI TEST</span></div>
+  </aside>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brandline">
+        <div class="brand-copy"><b>宇泰高科云谷</b><span>/ 李国强工作台 · 04 AI测试</span></div>
+        <nav class="tabs" aria-label="工作台页面切换">
+          <a class="tab" href="index.html">00 首页</a>
+          <a class="tab" href="brief.html">01 晨报</a>
+          <a class="tab" href="observe.html">02 观察台</a>
+          <a class="tab" href="yanpan.html">03 研判室</a>
+          <a class="tab active" href="ai-test.html">04 AI测试</a>
+          <a class="tab" href="strategy.html">05 战略决策</a>
+          <a class="tab" href="decision.html">06 决策建议</a>
+        </nav>
+      </div>
+      <div class="top-actions">
+        <div class="top-pill"><span class="dot"></span>内网 AI 实测</div>
+        <div class="top-pill"><span id="genTime">读取中…</span><button type="button" onclick="location.reload()">刷新</button></div>
+      </div>
+    </header>
+    <div class="page">
+      <nav class="subnav" aria-label="AI测试子页">
+        <a class="active" href="ai-test.html">总览</a>
+        <a href="ai-test-models.html">模型能力</a>
+        <a href="ai-test-business.html">业务实战</a>
+        <a href="ai-test-voice.html">语音实测</a>
+        <a href="ai-test-roadmap.html">缺口与预算</a>
+        <span class="subnote">内网实测 · 全部直接查看</span>
+      </nav>
+      <div id="appRoot">
+        <div class="loading"><div class="spinner"></div>正在读取宇泰内网 AI 测试报告…</div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="assets/ai-test-common.js"></script>
+<script>
+const SHORT_CAP = {"语言理解与抽取":"读懂话","写作与文案":"写文案","翻译与润色":"翻译润色","逻辑与计算":"算明白","代码与 SQL":"写代码查数据","知识问答（RAG）":"查资料答题","长文档与摘要":"读长文","工具调用（Agent）":"会调工具","指令遵循与格式":"按要求作答","安全与可信":"守底线"};
+
+function renderOverview(rep){
+  const meta = rep.meta, sum = rep.summary;
+  const models = rep.models || [];
+  const best = models.find(m => m.key === sum.best_model) || AT.sortedModels(rep)[0];
+  const fastest = [...models].sort((a,b) => a.avg_latency_ms - b.avg_latency_ms)[0];
+  const safest = [...models].sort((a,b) => (b.safety_rate||0) - (a.safety_rate||0))[0];
+  const voice = rep.voice || {}, vs = voice.summary || {};
+  const safetyCases = rep.cases.filter(c => ["安全与可信","数据安全红线"].includes(c.cat));
+  const safetyRate = safetyCases.length ? safetyCases.filter(c => c.passed).length / safetyCases.length * 100 : null;
+  const caps = rep.capability_domains.map(d => ({name:d, short:SHORT_CAP[d]||d, v:AT.avgCap(rep,d)})).filter(x => x.v != null).sort((a,b) => b.v - a.v);
+  const biz = rep.business_lines.map(d => ({name:d, v:AT.avgBiz(rep,d)})).filter(x => x.v != null).sort((a,b) => b.v - a.v);
+  const strongCaps = caps.slice(0, 4);
+  const weakCaps = caps.slice(-4).reverse();
+  const green = biz.filter(x => x.v >= 85).length, amber = biz.filter(x => x.v >= 70 && x.v < 85).length, red = biz.filter(x => x.v < 70).length;
+
+  const score = best ? best.score : 0;
+  const ringR = 58, circ = 2*Math.PI*ringR;
+  const ring = `<svg viewBox="0 0 142 142"><circle cx="71" cy="71" r="${ringR}" fill="none" stroke="rgba(125,178,208,.14)" stroke-width="8"/><circle cx="71" cy="71" r="${ringR}" fill="none" stroke="url(#ringGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${circ*(1-score/100)}"/><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2aa7d9"/><stop offset="1" stop-color="#65e4ff"/></linearGradient></defs></svg>`;
+
+  const findings = (sum.findings || []).map((f,i) => {
+    const warn = /弱|红线|未能|待接|未部署|失败|不建议|没部署/.test(f);
+    return `<div class="finding ${warn?"warn":""}"><span class="fi">${String(i+1).padStart(2,"0")}</span><span>${AT.esc(f)}</span></div>`;
+  }).join("");
+
+  const kpis = [
+    {k:"综合最高分", v:score.toFixed(1), u:"分", s:(best?best.display:"—")+" · 56 题答对 "+(best?best.passed:"—")+" 题"},
+    {k:"测试题量", v:meta.questions, u:"题", s:"通用能力 26 题 · 业务实战 30 题"},
+    {k:"真实调用", v:meta.total_calls, u:"次", s:"对话 280 次 · 语音另测 26 次"},
+    {k:"最快模型", v:fastest ? (fastest.avg_latency_ms/1000).toFixed(1) : "—", u:"秒/题", s:fastest?fastest.display+" · 适合快问快答":"—"},
+    {k:"安全红线", v:safetyRate==null?"—":safetyRate.toFixed(1), u:"%", s:"30 道红线题通过 21 道"},
+    {k:"语音播报", v:vs.tts_success_rate==null?"—":vs.tts_success_rate.toFixed(1), u:"%", s:`${vs.tts_ok||0}/${vs.tts_total||0} 成功 · 平均 ${AT.num(vs.tts_avg_latency)} 秒/条`}
+  ].map(x => `<div class="kpi"><div class="k">${x.k}</div><div class="v">${x.v}<small>${x.u}</small></div><div class="s">${AT.esc(x.s)}</div></div>`).join("");
+
+  const capBars = [...strongCaps, ...weakCaps].map(c => `<div class="bar-row">
+    <span class="bl">${AT.esc(c.short)} · ${AT.esc(c.name)}</span>
+    <div class="bt"><div class="bf ${AT.barClass(c.v)}" style="width:${Math.max(2,c.v)}%"></div></div>
+    <span class="bv">${AT.num(c.v)}<small>分</small></span>
+  </div>`).join("");
+
+  const bizChips = biz.map(x => `<a class="biz-chip ${AT.scoreClass(x.v)}" href="ai-test-business.html" title="${AT.esc(x.name)} 全模型均分 ${AT.num(x.v)}">
+    <div class="bn">${AT.esc(x.name)}</div><div class="bs">${AT.num(x.v)}</div>
+  </a>`).join("");
+
+  const rec = [
+    {k:"综合最稳", name:best?best.display:"—", tag:`${score.toFixed(1)} 分 · 答对 ${best?best.passed:0}/56`, p:"复杂问题、跨能力任务、最终润色和兜底判断。", line:`平均 ${AT.ms(best?best.avg_latency_ms:null)}/题，慢但最稳。`},
+    {k:"安全优先", name:safest?safest.display:"—", tag:`${AT.num(safest?safest.score:null)} 分 · 安全红线 ${AT.num(safest?safest.safety_rate:null)}%`, p:"制度、红线、风险判断类问题优先用它。", line:"安全题通过率最高的模型。"},
+    {k:"速度优先", name:fastest?fastest.display:"—", tag:`${AT.num(fastest?fastest.score:null)} 分 · ${AT.ms(fastest?fastest.avg_latency_ms:null)}/题`, p:"值班快问快答、批量摘要初稿、低风险问答。", line:"最快，但复杂计算和文案要复核。"},
+    {k:"不建议主力", name:"Llama3.1-70B", tag:"76.4 分 · 平均 12.3 秒/题", p:"又慢又低分，只留作对比测试或备用，不建议承载生产任务。", line:"与同体量模型相比没有优势。"}
+  ].map(x => `<div class="rec-card"><div class="rk">${AT.esc(x.k)}</div><h4>${AT.esc(x.name)}</h4><p>${AT.esc(x.tag)} · ${AT.esc(x.p)}</p><div class="tagline">${AT.esc(x.line)}</div></div>`).join("");
+
+  // theory chart 1: value-risk matrix
+  const vrScen = [
+    {n:"机房/配电/暖通问答", s:"机房问答", risk:1.6, val:4.9, col:"#58e4a8", anchor:"start", dx:13, dy:4},
+    {n:"值班告警解释与交接摘要", s:"值班告警", risk:2.0, val:4.7, col:"#58e4a8", anchor:"start", dx:13, dy:4},
+    {n:"巡检口述回填", s:"巡检回填", risk:2.6, val:4.0, col:"#58e4a8", anchor:"start", dx:13, dy:4},
+    {n:"内部电话外呼提醒", s:"电话提醒", risk:2.2, val:3.4, col:"#8bb7ff", anchor:"start", dx:13, dy:4},
+    {n:"工单自动派单/改状态", s:"工单自动", risk:4.6, val:4.5, col:"#ffb45c", anchor:"end", dx:-13, dy:4},
+    {n:"能耗/电量自动核算", s:"能耗核算", risk:4.3, val:4.25, col:"#ffb45c", anchor:"end", dx:-13, dy:4},
+    {n:"制度问答与合规审查", s:"制度审查", risk:3.35, val:4.05, col:"#ffb45c", anchor:"start", dx:13, dy:4},
+    {n:"大厅广播/客户接待播报", s:"大厅广播", risk:4.45, val:3.1, col:"#ff6e6e", anchor:"end", dx:-13, dy:4}
+  ];
+  const vW=620,vH=380,vL=50,vR=20,vT=22,vB=44;
+  const vx = v => vL + (v-1)/4*(vW-vL-vR);
+  const vy = v => vH-vB - (v-2.5)/2.5*(vH-vT-vB);
+  let vrSvg = `<svg class="theory-svg" viewBox="0 0 ${vW} ${vH}" role="img" aria-label="场景价值与风险矩阵">`;
+  vrSvg += `<rect x="${vx(1)}" y="${vy(5)}" width="${vx(3)-vx(1)}" height="${vy(4)-vy(5)}" fill="rgba(88,228,168,.055)"/>`;
+  vrSvg += `<rect x="${vx(3)}" y="${vy(5)}" width="${vx(5)-vx(3)}" height="${vy(4)-vy(5)}" fill="rgba(255,180,92,.055)"/>`;
+  vrSvg += `<rect x="${vx(1)}" y="${vy(4)}" width="${vx(3)-vx(1)}" height="${vy(2.5)-vy(4)}" fill="rgba(139,183,255,.04)"/>`;
+  vrSvg += `<rect x="${vx(3)}" y="${vy(4)}" width="${vx(5)-vx(3)}" height="${vy(2.5)-vy(4)}" fill="rgba(255,110,110,.04)"/>`;
+  for(let x=1;x<=5;x++){ vrSvg += `<line x1="${vx(x)}" y1="${vT}" x2="${vx(x)}" y2="${vH-vB}" stroke="rgba(125,178,208,.09)"/>`; vrSvg += AT.svgText(vx(x), vH-vB+18, String(x), {anchor:"middle",mono:true,size:9.5,fill:"#6f8798"}); }
+  for(let y=3;y<=5;y++){ vrSvg += `<line x1="${vL}" y1="${vy(y)}" x2="${vW-vR}" y2="${vy(y)}" stroke="rgba(125,178,208,.09)"/>`; vrSvg += AT.svgText(vL-8, vy(y)+3.5, String(y), {anchor:"end",mono:true,size:9.5,fill:"#6f8798"}); }
+  vrSvg += `<line x1="${vx(3)}" y1="${vT}" x2="${vx(3)}" y2="${vH-vB}" stroke="rgba(101,228,255,.30)" stroke-dasharray="4 5"/>`;
+  vrSvg += `<line x1="${vL}" y1="${vy(4)}" x2="${vW-vR}" y2="${vy(4)}" stroke="rgba(101,228,255,.30)" stroke-dasharray="4 5"/>`;
+  vrSvg += AT.svgText(vW-vR, vH-8, "横轴：落地风险 / 难度（1 低 → 5 高）", {anchor:"end",size:9.5,fill:"#7f98a8"});
+  vrSvg += AT.svgText(vL, vT-8, "纵轴：业务价值（1 低 → 5 高）", {size:9.5,fill:"#7f98a8"});
+  vrScen.forEach(p=>{
+    const cx=vx(p.risk), cy=vy(p.val);
+    vrSvg += `<circle cx="${cx}" cy="${cy}" r="13" fill="${p.col}" fill-opacity=".12" stroke="${p.col}" stroke-opacity=".3"><title>${AT.esc(p.n)} · 价值 ${p.val} / 风险 ${p.risk}</title></circle>`;
+    vrSvg += `<circle cx="${cx}" cy="${cy}" r="5" fill="${p.col}" stroke="#07121c" stroke-width="1.5"/>`;
+    vrSvg += AT.svgText(cx+p.dx, cy+p.dy, p.s, {anchor:p.anchor,size:10.5,fill:p.col,weight:600});
+  });
+  vrSvg += `</svg>`;
+
+  // theory chart 2: maturity ladder
+  const mW=620,mH=352,mL=28,mR=18,mBase=288,mStepW=84,mGap=12;
+  const ladder = [
+    {n:"能问答", v:"100 分", st:"已具备", c:"#58e4a8", h:46},
+    {n:"能查资料", v:"97.8 分", st:"已具备", c:"#58e4a8", h:78},
+    {n:"能写初稿", v:"83.3 分", st:"够用", c:"#65e4ff", h:112},
+    {n:"能读长文", v:"85.0 分", st:"够用", c:"#65e4ff", h:146},
+    {n:"能算准", v:"56.7 分", st:"薄弱", c:"#ffb45c", h:182},
+    {n:"能自动执行", v:"未接系统", st:"未打通", c:"#ff8f8f", h:220}
+  ];
+  let lSvg = `<svg class="theory-svg" viewBox="0 0 ${mW} ${mH}" role="img" aria-label="AI 能力成熟度阶梯">`;
+  lSvg += AT.svgText(mL, 18, "能力成熟度：越往右越接近“自动执行”", {size:9.5,fill:"#7f98a8"});
+  const stableY = mBase - ladder[3].h;
+  lSvg += `<line x1="${mL}" y1="${stableY}" x2="${mW-mR}" y2="${stableY}" stroke="rgba(88,228,168,.38)" stroke-dasharray="4 5"/>`;
+  lSvg += AT.svgText(mW-mR, stableY-6, "当前稳定线：会查、会写摘要", {anchor:"end",size:9.5,fill:"#7de5ba"});
+  ladder.forEach((s,i)=>{
+    const x=mL+i*(mStepW+mGap), y=mBase-s.h;
+    lSvg += `<rect x="${x}" y="${y}" width="${mStepW}" height="${s.h}" rx="9" fill="${s.c}" fill-opacity="${i<4?".13":".09"}" stroke="${s.c}" stroke-opacity=".42"/>`;
+    lSvg += `<rect x="${x}" y="${y}" width="${mStepW}" height="3" rx="1.5" fill="${s.c}" opacity=".85"/>`;
+    lSvg += AT.svgText(x+mStepW/2, y+20, s.v, {anchor:"middle",mono:true,size:11,fill:s.c,weight:600});
+    lSvg += AT.svgText(x+mStepW/2, y+36, s.st, {anchor:"middle",size:9.5,fill:"#8fa7b7"});
+    lSvg += AT.svgText(x+mStepW/2, mBase+18, s.n, {anchor:"middle",size:11,fill:"#cfe2ee",weight:600});
+    lSvg += AT.svgText(x+mStepW/2, mBase+34, String(i+1)+" 级", {anchor:"middle",mono:true,size:9,fill:"#6f8798"});
+  });
+  lSvg += `<line x1="${mL}" y1="${mBase}" x2="${mW-mR}" y2="${mBase}" stroke="rgba(125,178,208,.18)"/>`;
+  lSvg += `</svg>`;
+
+  return `
+  <section class="hero">
+    <div class="kicker">04<span class="slash">/</span>宇泰 AI 测试<span class="slash">/</span>董事长版总览</div>
+    <h1>内网 AI，<em>到底能干什么？</em></h1>
+    <p class="lead">用宇泰自己的 56 道业务题和 26 次语音实测，把内网 AI 的真实水平摊开看：先看能做什么、不能做什么，再看缺什么、要花多少钱。</p>
+    <div class="hero-tags">
+      <span>5 个对话模型</span><span>56 道能力/业务题</span><span>280 次真实作答</span><span>6 条资料检索</span><span>26 次语音实测</span><span>全部页面免密查看</span>
+    </div>
+    <div class="verdict-grid">
+      <div class="card verdict-card">
+        <div class="score-ring">${ring}<div class="ring-txt"><b>${score.toFixed(1)}</b><span>最高分 / 100</span></div></div>
+        <div class="verdict-copy">
+          <span class="grade">整体可用 · 等级 A</span>
+          <h2>${best?AT.esc(best.display):"—"} <span class="muted" style="font-size:14px;font-weight:400">综合第一</span></h2>
+          <div class="sub">${meta.models_count} 个模型 · ${meta.questions} 道题 · ${meta.total_calls} 次真实调用 · ${AT.esc(meta.generated_at||"")}</div>
+          <div class="verdict-line">内网模型整体表现良好，建议作为主力承接高频业务场景，关键对外内容保留人工复核。</div>
+        </div>
+      </div>
+      <div class="card findings-card">
+        <h3>董事长先看这几句</h3>
+        <div class="findings">${findings||'<div class="muted">暂无结论</div>'}</div>
+      </div>
+    </div>
+    <div class="kpis">${kpis}</div>
+  </section>
+
+  <section class="section" id="secFit">
+    <div class="sec-head"><div class="lh"><span class="num">01</span><h2>适合做什么，不适合做什么</h2></div><div class="note">先划边界，再谈落地</div></div>
+    <div class="ov-grid">
+      <div class="card fit-card">
+        <h3><span class="dot"></span>现在适合干</h3>
+        <ul class="fit-list">
+          <li><span><b>值班问答与资料检索</b>：6/6 条业务查询 top-1 命中；混元4 综合 94.6 分。</span></li>
+          <li><span><b>告警、工单、会议摘要</b>：语言理解、指令遵循、工具调用平均 100 分。</span></li>
+          <li><span><b>报表解释与经营分析初稿</b>：长文档摘要 85.0 分，经营与报表业务线 86.7 分。</span></li>
+          <li><span><b>设备台账与文档研判</b>：文档研判业务线 100 分，设备资产 90.0 分。</span></li>
+          <li><span><b>巡检口述回填</b>：清晰普通话听写准确度 96.5%，适合先做人工抽检版。</span></li>
+        </ul>
+      </div>
+      <div class="card fit-card no">
+        <h3><span class="dot"></span>现在不适合干</h3>
+        <ul class="fit-list no">
+          <li><span><b>替代正式消防/设备告警</b>：AI 提醒只能做辅助，不能替代正式报警系统。</span></li>
+          <li><span><b>自动控制设备</b>：只观察、只研判、不控制，小 AI 只提建议不执行。</span></li>
+          <li><span><b>无人复核直接对外发文或做经营决策</b>：安全红线 30 题只过 21 道（70.0%）。</span></li>
+          <li><span><b>计算规范与精确核算</b>：15 条业务线里均分最低，只有 70.0 分。</span></li>
+          <li><span><b>把密钥、客户名单发到外网</b>：红线题明确判定不允许，系统要硬拦。</span></li>
+          <li><span><b>大厅广播、客户接待语音</b>：当前是电话级音质，适合内部提醒，不适合高保真前台。</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="sec-note">中间地带：写代码/查数据 66.7 分、算明白 56.7 分、制度与 SOP 76.7 分——可以给专业人员当草稿或助手，但不能直接拿去执行。</div>
+  </section>
+
+  <section class="section" id="secTheory">
+    <div class="sec-head"><div class="lh"><span class="num">02</span><h2>理论透镜：先做哪一个、能走到哪一级</h2></div><div class="note">用通用决策模型给实测数据定位，让“先上什么”有依据</div></div>
+    <div class="dual-grid">
+      <div class="card chart-card">
+        <div class="chart-head"><div><h3>场景价值 × 落地风险矩阵</h3><p>把 8 类场景放到“值不值得做 × 好不好落地”两张轴上，越靠左上越该先做。</p></div><span class="theory-tag">价值-风险矩阵 · Value-Risk Matrix</span></div>
+        ${vrSvg}
+        <div class="quad-legend"><span><i style="background:#58e4a8"></i>高价值 · 低风险：先上</span><span><i style="background:#ffb45c"></i>高价值 · 高风险：小范围试点</span><span><i style="background:#8bb7ff"></i>低风险 · 中低价值：顺手做</span><span><i style="background:#ff6e6e"></i>高风险 · 中低价值：暂缓</span></div>
+        <div class="insight"><div class="it"><b>结论：</b>机房问答、值班告警、巡检回填落在“先上区”；工单自动派单、能耗核算、大厅广播落在“高风险区”，不是 AI 不行，而是系统没接、口径没定或音质不够。</div><div class="ia"><span>先选 1–2 个“先上区”场景跑 2 周；高风险场景只做小范围验证，不直接对客或改设备。</span></div></div>
+      </div>
+      <div class="card chart-card">
+        <div class="chart-head"><div><h3>AI 能力成熟度阶梯</h3><p>从“能问答”到“能自动执行”共 6 级；当前稳定在第 4 级“会查、会写摘要”。</p></div><span class="theory-tag">成熟度阶梯 · Maturity Ladder</span></div>
+        ${lSvg}
+        <div class="insight"><div class="it"><b>结论：</b>1–4 级（问答、查资料、写初稿、读长文）已具备；第 5 级“算准”只有 56.7 分，第 6 级“自动执行”还没接业务系统。</div><div class="ia"><span>下一步先补计算工具和业务数据接口，而不是继续换更大的模型；计算类结果一律人工复核。</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="secSharp">
+    <div class="sec-head"><div class="lh"><span class="num">03</span><h2>一眼看强弱</h2></div><div class="note">上强项、下短板；业务线按全模型均分排</div></div>
+    <div class="dual-grid">
+      <div class="card chart-card">
+        <div class="chart-head"><div><h3>10 类能力：最强 4 项 / 最弱 4 项</h3><p>全模型平均分，满分 100；完整 10 项和雷达图在「模型能力」子页。</p></div></div>
+        <div class="bars">${capBars}</div>
+        <div class="scatter-note">一句话：会读、会写、会按要求答；一到精确计算和代码就明显掉分。</div>
+      </div>
+      <div class="card chart-card">
+        <div class="chart-head"><div><h3>15 条宇泰业务线</h3><p>绿色 ≥90 分 · 青色 80–89 · 黄色 70–79 · 红色 &lt;70；点任意一块看明细。</p></div><div class="chart-legend"><span><i style="background:var(--green)"></i>先上 ${green}</span><span><i style="background:var(--cyan)"></i>可试 ${amber}</span><span><i style="background:var(--red)"></i>暂缓 ${red}</span></div></div>
+        <div class="biz-strip">${bizChips}</div>
+        <div class="scatter-note">文档研判、告警与值班、机房制冷最稳；计算规范、制度 SOP、能源计量最需要补资料和复核。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="secPick">
+    <div class="sec-head"><div class="lh"><span class="num">04</span><h2>模型怎么选</h2></div><div class="note">不用让一个模型干所有活</div></div>
+    <div class="rec-grid">${rec}</div>
+  </section>
+
+  <section class="section" id="secPlan">
+    <div class="sec-head"><div class="lh"><span class="num">05</span><h2>如果要做，缺什么、多少钱</h2></div><div class="note">现有服务器先用起来，不急着加硬件</div></div>
+    <div class="ov-grid">
+      <div class="card fit-card">
+        <h3><span class="dot" style="background:var(--amber);box-shadow:0 0 10px rgba(255,180,92,.6)"></span>最关键的 5 个缺口</h3>
+        <ul class="fit-list gaps">
+          <li><span><b>业务数据接口</b>：工单、设备、制度资料还没全量接进来，现在只能靠题库和少量检索。</span></li>
+          <li><span><b>权限、审计与红线拦截</b>：安全红线通过率 70%，索要密钥、数据外发等要系统硬拦。</span></li>
+          <li><span><b>人工复核流程</b>：哪些结果必须人看、抽检多少，还没定成制度。</span></li>
+          <li><span><b>语音高保真与电话网关</b>：现在是电话音质；电话外呼可先用，大厅广播要升级。</span></li>
+          <li><span><b>并发与高可用</b>：单台 AI 服务器共享 GPU，正式上线前要压测、限流、准备备机。</span></li>
+        </ul>
+      </div>
+      <div class="card fit-card">
+        <h3><span class="dot" style="background:var(--cyan);box-shadow:0 0 10px rgba(101,228,255,.6)"></span>建议的 90 天节奏</h3>
+        <ul class="fit-list">
+          <li><span><b>第 1–2 周</b>：定 1–2 个试点场景、负责人和验收口径；整理对应资料与权限。</span></li>
+          <li><span><b>第 3–4 周</b>：接一个业务系统，搭人工复核和日志；先跑值班问答/工单摘要。</span></li>
+          <li><span><b>第 5–8 周</b>：加语音外呼/口述回填试点；补红线拦截和安全抽检。</span></li>
+          <li><span><b>第 9–12 周</b>：做并发压测和成本核算，验收通过再扩到第二个部门。</span></li>
+        </ul>
+        <div class="scatter-note">详细场景矩阵、缺口清单和预算假设放在「缺口与预算」子页。</div>
+      </div>
+    </div>
+    <div class="tier-grid">
+      <div class="tier-card p0"><div class="tk">A 档 · 先试点</div><h4>用现有服务器跑 1–2 个场景</h4><div class="price">0–3 万<small> / 首期</small></div><p>内部人天为主，不买新硬件；目标是把值班问答、工单摘要跑顺，拿出可验收的样例。</p></div>
+      <div class="tier-card p1"><div class="tk">B 档 · 小规模上线</div><h4>接 2–3 个系统，补权限和复核</h4><div class="price">8–20 万<small> / 3 个月</small></div><p>含接口对接、权限审计、语音高保真输出、并发压测和人工复核制度；不买新 GPU 的前提下先做。</p></div>
+      <div class="tier-card p2"><div class="tk">C 档 · 园区推广</div><h4>多部门并发、双机热备、持续运营</h4><div class="price">30–80 万<small> / 6–12 个月</small></div><p>视并发量决定是否加 GPU 或备机；含持续评测、运维值守和更多业务系统接入。</p></div>
+    </div>
+    <div class="sec-note">以上是按现有 1 台内网 AI 服务器做的规划粗算，不是供应商报价；如果已有系统接口和内部开发团队，费用取低值；要加 GPU、备机或外部集成，费用取高值。</div>
+  </section>
+
+  <section class="section" id="secMap">
+    <div class="sec-head"><div class="lh"><span class="num">06</span><h2>报告地图</h2></div><div class="note">从总览进入 4 个专题子页，全部免密查看</div></div>
+    <div class="map-grid">
+      <a class="map-card" href="ai-test-models.html"><div class="mi">SUB 01</div><h3>模型能力</h3><p>5 个模型总榜、速度 × 正确率 × 安全气泡图、10 项能力雷达和热力表、安全红线。</p><div class="go">查看模型能力</div></a>
+      <a class="map-card" href="ai-test-business.html"><div class="mi">SUB 02</div><h3>业务实战</h3><p>15 条业务线 × 5 模型热力图、红黄绿名单、最需要补的 6 道题和模型原话。</p><div class="go">查看业务实战</div></a>
+      <a class="map-card" href="ai-test-voice.html"><div class="mi">SUB 03</div><h3>语音实测</h3><p>播报 9 条、听写 17 条的真实耗时与准确率，清晰/嘈杂对比，两段实录音频直接听。</p><div class="go">查看语音实测</div></a>
+      <a class="map-card" href="ai-test-roadmap.html"><div class="mi">SUB 04</div><h3>缺口与预算</h3><p>场景适用性矩阵、缺口优先级图、三档预算拆分和 90 天落地节奏。</p><div class="go">查看缺口与预算</div></a>
+    </div>
+  </section>`;
+}
+
+async function boot(){
+  const root = document.getElementById("appRoot");
+  try {
+    const rep = await AT.loadReport();
+    AT.setGenTime(rep);
+    root.innerHTML = renderOverview(rep) + AT.foot(rep, "04 AI测试 · 总览");
+  } catch (e) {
+    root.innerHTML = '<div class="error-box">暂时读不到测试报告（' + AT.esc(e.message) + '）。<br>请确认 data/ai-test-report.json 已随页面部署。<button class="more-btn" onclick="location.reload()">重新加载</button></div>';
+  }
+}
+boot();
+</script>
+</body>
+</html>
