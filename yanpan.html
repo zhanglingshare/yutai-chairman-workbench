@@ -435,8 +435,10 @@ a{color:inherit}
 </style>
 <script src="assets/runtime-config.js" defer></script>
 <script src="assets/runtime.js" defer></script>
+<link rel="stylesheet" href="assets/win11.css">
+<script src="assets/win11-shell.js" defer></script>
 </head>
-<body>
+<body class="w11-page">
 
 <!-- ============ 锁屏：无密码只能看到这一屏 ============ -->
 <div id="lock" class="lock">
@@ -447,7 +449,7 @@ a{color:inherit}
     </div>
     <h1>研 判 室</h1>
     <div class="en">STRATEGIC INTELLIGENCE ROOM</div>
-    <p class="desc">上传<b>商业报告 / 决策材料</b>，由 <b>AI 研判助手</b>读完后给出一页纸研判：核心数字 · 趋势与结构 · 优劣势机会威胁 · 行动建议。分三档：一般级看基础研判，高级级加看竞争五力、业务四象限、多方案打分、跨学科视角、关系网，专家级（情景推演、谁最要命、因果链假设）需定制建模。<b>每条结论都能回原文核对</b>。<br>本页含公司内部资料，凭密码进入；没密码只能看到这段说明。</p>
+    <p class="desc">上传<b>商业报告 / 决策材料</b>，由 <b>AI 研判助手</b>读完后给出一页纸研判：核心数字 · 趋势与结构 · 优劣势、机会与威胁 · 行动建议。分三档：一般级看基础研判，高级级加看竞争五力、业务四象限、多方案打分、跨学科视角、关系网，专家级（情景推演、谁最要命、因果链假设）需定制建模。<b>每条结论都能回原文核对</b>。<br>本页含公司内部资料，凭密码进入；没密码只能看到这段说明。</p>
     <form id="lockForm" autocomplete="off">
       <div class="lk-field">
         <input id="pw" type="password" placeholder="访问密码" autocomplete="current-password" maxlength="64">

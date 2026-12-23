@@ -598,8 +598,10 @@ button{font:inherit;cursor:pointer}
 </style>
 <script src="assets/runtime-config.js" defer></script>
 <script src="assets/runtime.js" defer></script>
+<link rel="stylesheet" href="assets/win11.css">
+<script src="assets/win11-shell.js" defer></script>
 </head>
-<body>
+<body class="w11-page">
 <div class="app">
   <aside class="rail" aria-label="工作台侧边标识">
     <div class="rail-mark">UT</div>
@@ -786,7 +788,7 @@ button{font:inherit;cursor:pointer}
           </div>
           <div class="api-foot">
             <span>边界：只观察 · 只研判 · 不控制设备 · 提醒与正式报警分开 · 不擅自判断风险已排除</span>
-            <code>ruleset yutai.rules.v0.1 · local 127.0.0.1:8765</code>
+            <code>ruleset yutai.rules.v0.1 · 内网本地只读</code>
           </div>
         </section>
 

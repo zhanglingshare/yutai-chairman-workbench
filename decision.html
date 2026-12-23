@@ -186,8 +186,10 @@
 </style>
 <script src="assets/runtime-config.js" defer></script>
 <script src="assets/runtime.js" defer></script>
+<link rel="stylesheet" href="assets/win11.css">
+<script src="assets/win11-shell.js" defer></script>
 </head>
-<body>
+<body class="w11-page">
 <div class="app">
   <aside class="rail" aria-label="工作台侧边标识">
     <div class="logo">UT</div>
@@ -205,7 +207,7 @@
       <nav class="nav" aria-label="工作台页面切换">
         <a href="index.html">00 首页</a><a href="brief.html">01 晨报</a><a href="observe.html">02 观察台</a><a href="yanpan.html">03 研判室</a><a href="ai-test.html">04 AI测试</a><a href="strategy.html">05 战略决策</a><a class="active" href="decision.html" aria-current="page">06 决策建议</a>
       </nav>
-      <div class="topmeta"><span class="live"><i class="livedot"></i>只读观察</span><span>2026.12.24 / 04:20</span></div>
+      <div class="topmeta top-actions"><span class="live"><i class="livedot"></i>只读观察</span><span>2026.12.24 / 04:20</span></div>
     </header>
 
     <section class="hero">
@@ -254,10 +256,10 @@
           <h2>批准一次 <em>3 天数据口径核查</em></h2>
           <p class="db-sub">不是修设备，是把 <b>“数对不对、谁去核”</b> 先定下来。这 4 个疑点都会让能耗、负载、告警判断失真。</p>
           <div class="evidence-list">
-            <div class="ev"><div class="n">01 / 口径</div><div><b>8F 总览 <i>5.5 kW</i> 只是微模块 01</b><p>不能当园区总能耗；直接拿去做节能判断会偏。</p></div></div>
+            <div class="ev"><div class="n">01 / 口径</div><div><b>8F 总览 <i>5.09 kW</i> 只是微模块</b><p>只覆盖 UPS/IT 侧，不是园区总能耗；直接拿去做节能判断会偏。</p></div></div>
             <div class="ev"><div class="n">02 / 离线</div><div><b>配电房 <i>11 / 91</i> 只电表离线</b><p>停用、检修还是通讯故障？先让运维定性。</p></div></div>
-            <div class="ev"><div class="n">03 / 量级</div><div><b>A 栋单表 <i>1532 kW</i>，量级异常</b><p>与 8F 精密配电 3.4 kW 差两个量级；疑似单位或倍率。</p></div></div>
-            <div class="ev"><div class="n">04 / 文案</div><div><b><i>0.95 &lt; 0.95</i> 的阈值告警</b><p>2# 精密配电功率因数低告警，阈值与当前值文案自相矛盾。</p></div></div>
+            <div class="ev"><div class="n">03 / 量级</div><div><b>办公 5 块分表 <i>12.67 kW</i> 口径待统一</b><p>接口原始合计 12,668；按 kW 误读会放大成 12.668 MW，需先统一单位。</p></div></div>
+            <div class="ev"><div class="n">04 / 文案</div><div><b><i>0.95 &lt; 0.95</i> 的阈值告警</b><p>PWR-005 规则 Bug，重复 162 次；不是真实设备故障，但需修规则并确认告警。</p></div></div>
           </div>
           <div class="why"><b>为什么打包成一件：</b>4 个疑点都只需要先核数和口径，不需要现场停送电，也不该让老板看 4 遍。</div>
         </div>
