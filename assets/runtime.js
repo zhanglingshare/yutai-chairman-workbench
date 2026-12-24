@@ -16,6 +16,7 @@
   }
 
   function mount() {
+    if (document.querySelector('#modePill')) return; // 页面自带运行态徽标时由其自行渲染，避免出现两枚互相矛盾的徽标
     if (document.querySelector('.yt-runtime-badge')) return;
     var el = document.createElement('span');
     el.className = 'yt-runtime-badge yt-runtime-' + mode;
