@@ -11,3 +11,8 @@ __pycache__/
 *.bak-*
 
 data/yanpan-seed/
+
+# 本机 PEMS 只读适配与内网 AI 晨报缓存，不进公开仓库
+pems.local.json
+data/live-brief-cache.json
+pems_brief.py
