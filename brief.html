@@ -601,6 +601,90 @@ button{font:inherit;cursor:pointer}
   .api-foot code{display:block;margin-top:7px}
 }
   a.tab{text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
+
+/* === 01 晨报 · 每条简报右侧的证据驾驶舱（全部按实时/快照字段绘制，不编造趋势） === */
+.briefing-head{margin:1px 0 8px}
+.brief-strips{gap:8px}
+.brief-strip{grid-template-columns:58px minmax(0,1fr) 392px;gap:14px;padding:11px 14px 11px 12px;border-radius:16px}
+.brief-strip.no-viz{grid-template-columns:58px minmax(0,1fr)}
+.brief-index{min-height:128px;padding-right:10px}
+.brief-index b{font-size:30px}
+.brief-body{gap:5px}
+.brief-strip h3{font-size:16px}
+.brief-lines{padding-top:8px}
+.brief-line{padding:0 12px}
+.brief-line p{margin-top:3px;font-size:12px;line-height:1.56}
+.brief-line.fact p{font-size:12.2px}
+.brief-viz{min-width:0;padding:1px 0 1px 15px;border-left:1px dashed rgba(125,178,208,.18);display:flex;flex-direction:column;justify-content:center;gap:7px}
+.viz-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;color:#658396;text-transform:uppercase}
+.viz-top span:last-child{color:#4f6b7d}
+.viz-note{font-size:8px;color:#516d7f;text-align:right;margin-top:-2px}
+.flow-chain{display:grid;grid-template-columns:1fr 10px 1fr 10px 1fr 10px 1fr;align-items:end;gap:2px}
+.fc-node{display:flex;flex-direction:column;gap:2px;padding:5px 6px 5px;border:1px solid rgba(101,228,255,.16);border-radius:8px;background:linear-gradient(180deg,rgba(17,39,58,.78),rgba(8,18,29,.6))}
+.fc-node span{font-size:8px;color:#7f9caf;line-height:1.2}
+.fc-node b{font-family:var(--mono);font-size:13px;color:#e8f8ff;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.fc-node b small{font-family:var(--mono);font-size:7.5px;color:#6c899b;font-weight:500}
+.fc-node .bar{height:3px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:2px}
+.fc-node .bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#2cc9f4,#84f0da)}
+.fc-node.pdu{border-color:rgba(139,183,255,.22)}
+.fc-node.pdu .bar i{background:linear-gradient(90deg,#65e4ff,#8bb7ff)}
+.fc-node.it .bar i{background:linear-gradient(90deg,#8bb7ff,#b7d2ff)}
+.fc-arrow{font-family:var(--mono);font-size:9px;color:#486778;text-align:center;padding-bottom:17px}
+.gauge-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.rg{display:flex;align-items:center;gap:5px;min-width:0}
+.rg .dial{width:37px;height:37px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative;background:conic-gradient(var(--c) calc(var(--p) * 1%),rgba(255,255,255,.065) 0)}
+.rg .dial:before{content:"";position:absolute;inset:3.5px;border-radius:50%;background:#08131e}
+.rg .dial b{position:relative;font-family:var(--mono);font-size:9.5px;color:#eafaff;font-weight:600;letter-spacing:-.03em}
+.rg .meta{min-width:0}
+.rg .meta span{display:block;font-size:8px;color:#6f8d9f;white-space:nowrap;line-height:1.3}
+.rg .meta b{display:block;font-family:var(--mono);font-size:10.5px;color:#d8eef9;font-weight:600;white-space:nowrap;line-height:1.3}
+.rg .meta b small{font-size:8px;color:#6f8b9d;font-weight:500}
+.viz-split{display:grid;grid-template-columns:206px minmax(0,1fr);gap:12px;align-items:center}
+.viz-dots{display:grid;grid-template-columns:repeat(20,1fr);gap:2.5px}
+.viz-dots i{aspect-ratio:1/1;border-radius:2px;background:rgba(101,228,255,.72);box-shadow:0 0 5px rgba(101,228,255,.18)}
+.viz-dots i.off{background:rgba(255,107,107,.9);box-shadow:0 0 6px rgba(255,107,107,.4)}
+.viz-caption{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px;font-family:var(--mono);font-size:8px;color:#607e91}
+.viz-caption b{color:#ff9d94;font-weight:600}
+.coll-chips{display:flex;gap:4px;margin-top:4px}
+.coll-chips span{flex:1;padding:2px 4px;border:1px solid rgba(255,107,107,.16);border-radius:5px;background:rgba(255,107,107,.045);font-family:var(--mono);font-size:7.5px;color:#a9888d;text-align:center;white-space:nowrap}
+.coll-chips b{color:#ff9d94;font-weight:600}
+.viz-side{display:flex;flex-direction:column;gap:6px;min-width:0}
+.load-pair{display:flex;flex-direction:column;gap:4px}
+.lp-row{display:grid;grid-template-columns:28px minmax(0,1fr) 38px;align-items:center;gap:5px;font-family:var(--mono);font-size:8px;color:#607e91}
+.lp-row b{text-align:right;font-size:9.5px;color:#9ab7c7;font-weight:600}
+.lp-row .bar{height:6px;border-radius:4px;background:rgba(255,255,255,.045);overflow:hidden}
+.lp-row .bar i{display:block;height:100%;border-radius:4px;background:rgba(131,168,190,.42)}
+.lp-row.now b{color:#ffd08e}.lp-row.now .bar i{background:linear-gradient(90deg,#ffb45c,#ffd08e)}
+.lp-delta{display:flex;justify-content:space-between;align-items:center;gap:6px;font-family:var(--mono);font-size:8px;color:#ffc678}
+.lp-delta span{color:#607e91}
+.pf-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:5px;border-top:1px dashed rgba(125,178,208,.12);font-size:8px;color:#6f8d9f}
+.pf-line b{font-family:var(--mono);font-size:11px;color:#e8f8ff;font-weight:600}
+.pf-line b.ok{color:#8ff4d4}
+.viz-split.alarm{grid-template-columns:152px minmax(0,1fr);gap:12px}
+.waffle-wrap{display:flex;flex-direction:column;gap:4px}
+.waffle{display:grid;grid-template-columns:repeat(25,1fr);gap:1px;width:146px}
+.waffle i{aspect-ratio:1/1;border-radius:1px;background:rgba(116,145,163,.2)}
+.waffle i.hot{background:rgba(255,107,107,.86);box-shadow:0 0 3px rgba(255,107,107,.25)}
+.waffle-cap{display:flex;align-items:baseline;justify-content:space-between;gap:4px;font-size:8px;color:#6f8d9f}
+.waffle-cap b{font-family:var(--mono);font-size:12px;color:#ff9d94;font-weight:600}
+.funnel{display:flex;flex-direction:column;gap:4px}
+.vf-row{display:grid;grid-template-columns:60px minmax(0,1fr) 32px;align-items:center;gap:5px;font-size:8.5px;color:#7f9caf}
+.vf-row .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.04);overflow:hidden}
+.vf-row .bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,rgba(139,183,255,.36),rgba(101,228,255,.65))}
+.vf-row b{text-align:right;font-family:var(--mono);font-size:10px;color:#d9eef8;font-weight:600}
+.vf-row.warn .bar i{background:linear-gradient(90deg,rgba(255,180,92,.36),rgba(255,180,92,.78))}
+.vf-row.live b{color:#ff9d94}
+.vf-row.live .bar i{background:linear-gradient(90deg,rgba(255,107,107,.45),rgba(255,107,107,.85))}
+.alarm-tail{display:flex;align-items:center;gap:6px;padding-top:5px;border-top:1px dashed rgba(125,178,208,.12);font-size:8px;color:#7895a6}
+.alarm-tail b{font-family:var(--mono);font-size:11px;color:#ffb4a8;font-weight:600;white-space:nowrap}
+.alarm-tail .dotline{flex:1;display:flex;align-items:center;gap:2px}
+.alarm-tail .dotline i{flex:1;height:1px;background:rgba(255,107,107,.35);position:relative}
+.alarm-tail .dotline i:before{content:"";position:absolute;left:50%;top:-2px;width:4px;height:4px;border-radius:50%;background:#ff8a80;transform:translateX(-50%)}
+@media(max-width:1320px){
+  .brief-strip{grid-template-columns:58px minmax(0,1fr);gap:14px;padding:14px 16px 14px 14px}
+  .brief-viz{display:none}
+}
+
 </style>
 <script src="assets/runtime-config.js" defer></script>
 <script src="assets/runtime.js?v=20261224b" defer></script>
@@ -856,6 +940,119 @@ function renderHeader(){
   }
 }
 
+
+function vizNum(v){ const n = Number(v); return Number.isFinite(n) ? n : null; }
+function vizFmt(v, d=1){
+  const n = vizNum(v);
+  if(n === null) return '—';
+  return Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : n.toFixed(d);
+}
+function vizClamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function vizPct(v, min, max){ const n = vizNum(v); return n === null ? 0 : vizClamp((n - min) / (max - min) * 100, 0, 100); }
+function vizTime(iso){
+  const m = String(iso || '').match(/(\d{2}:\d{2})/);
+  return m ? m[1] : '—';
+}
+function renderViz(i, lb){
+  const v = lb && lb.viz;
+  if(!v) return '';
+  const dc = v.dc || {}, flow = dc.flow || {}, pr = v.power_room || {}, al = v.alarms || {}, p5 = al.pwr005 || {};
+  const cap = vizTime(v.captured_at || lb.generated_at);
+  if(i === 0){
+    const total = Math.max(0, Math.round(vizNum(dc.total) ?? 24));
+    const online = vizClamp(Math.round(vizNum(dc.online) ?? total), 0, total);
+    const vals = ['grid_in','ups','pdu','it'].map(k => vizNum(flow[k]));
+    const maxFlow = Math.max(1, ...vals.filter(x => x !== null));
+    const fit = x => vizNum(x) === null ? 0 : vizClamp(x / maxFlow * 100, 0, 100);
+    const pue = vizNum(dc.pue), puePct = vizPct(pue, 1, 2), pueHigh = pue !== null && pue > 1.5;
+    const temp = vizNum(dc.cold_temp), hum = vizNum(dc.humidity), soc = vizNum(dc.battery_soc);
+    const dots = Array.from({length: total}, (_,k) => k < online ? '<i></i>' : '<i class="off"></i>').join('');
+    const flowNode = (label, key, val, cls) => `<div class="fc-node ${cls || ''}"><span>${label}</span><b>${vizFmt(val, 2)}<small> kW</small></b><div class="bar"><i style="width:${fit(val).toFixed(1)}%"></i></div></div>`;
+    return `<div class="viz-top"><span>EVIDENCE 01 · 8F 供能链</span><span>${esc(cap)} 快照</span></div>
+      <div class="flow-chain">
+        ${flowNode('市电进线','grid_in',flow.grid_in)}
+        <div class="fc-arrow">→</div>
+        ${flowNode('UPS','ups',flow.ups)}
+        <div class="fc-arrow">→</div>
+        ${flowNode('PDU','pdu',flow.pdu,'pdu')}
+        <div class="fc-arrow">→</div>
+        ${flowNode('IT 负载','it',flow.it,'it')}
+      </div>
+      <div class="viz-note">各表独立读数 · 非守恒流量示意，不能相加</div>
+      <div class="gauge-row">
+        <div class="rg"><div class="dial" style="--p:${puePct.toFixed(0)};--c:${pueHigh ? '#ffc678' : '#65e4ff'}"><b>${vizFmt(pue, 2)}</b></div><div class="meta"><span>PUE</span><b>${pueHigh ? '偏高' : '正常'} <small>1.5 警戒</small></b></div></div>
+        <div class="rg"><div class="dial" style="--p:${vizPct(temp, 18, 27).toFixed(0)};--c:#65e4ff"><b>${vizFmt(temp, 1)}</b></div><div class="meta"><span>冷通道</span><b>${vizFmt(temp, 1)}<small>℃</small></b></div></div>
+        <div class="rg"><div class="dial" style="--p:${vizPct(hum, 40, 70).toFixed(0)};--c:#8bb7ff"><b>${vizFmt(hum, 0)}</b></div><div class="meta"><span>湿度</span><b>${vizFmt(hum, 1)}<small>%</small></b></div></div>
+        <div class="rg"><div class="dial" style="--p:${vizClamp(vizNum(soc) ?? 0, 0, 100).toFixed(0)};--c:#5ff2c2"><b>${vizFmt(soc, 0)}</b></div><div class="meta"><span>电池 SOC</span><b>${vizFmt(soc, 0)}<small>%</small></b></div></div>
+      </div>`;
+  }
+  if(i === 1){
+    const total = Math.max(0, Math.round(vizNum(pr.total) ?? 91));
+    const online = vizClamp(Math.round(vizNum(pr.online) ?? total), 0, total);
+    const offline = vizClamp(Math.round(vizNum(pr.offline) ?? (total - online)), 0, total);
+    const slots = [5,18,27,37,49,58,66,74,79,85,89];
+    const offSet = new Set(slots.slice(0, offline));
+    for(let k = slots.length; k < offline; k++) offSet.add(Math.min(total - 1, k));
+    const dots = Array.from({length: total}, (_,k) => `<i class="${offSet.has(k) ? 'off' : ''}"></i>`).join('');
+    const collectors = Array.isArray(pr.collectors) ? pr.collectors.slice(0, 3) : [];
+    const chips = collectors.map(c => `<span>${esc(c.name || '采集器')} <b>${vizFmt(c.offline, 0)}</b></span>`).join('');
+    const p = vizNum(pr.p_kw), prev = vizNum(pr.prev_kw);
+    const delta = p !== null && prev ? (p - prev) / prev * 100 : null;
+    const barNow = p !== null && prev ? vizClamp(p / prev * 100, 0, 100) : 0;
+    const bd = pr.offline_breakdown || {};
+    const bdTxt = Object.keys(bd).map(k => `${String(k).replace('电容柜','电容')}${bd[k]}`).join(' · ') || '—';
+    const pf = vizNum(pr.pf);
+    return `<div class="viz-top"><span>EVIDENCE 02 · ${total} 表与负载</span><span style="color:#ff8a80">离线 ${offline}</span></div>
+      <div class="viz-split">
+        <div>
+          <div class="viz-dots" aria-label="${total}只表：${online}在线${offline}离线（格位为数量示意）" title="每格=1只表；位置按数量示意，不代表物理回路">${dots}</div>
+          <div class="viz-caption"><span>${online} / ${total} 在线</span><b>${offline} 离线</b></div>
+          <div class="coll-chips">${chips || '<span>离线明细待接</span>'}</div>
+        </div>
+        <div class="viz-side">
+          <div class="load-pair">
+            <div class="lp-row"><span>昨日</span><div class="bar"><i style="width:100%"></i></div><b>${vizFmt(prev, 1)}</b></div>
+            <div class="lp-row now"><span>现在</span><div class="bar"><i style="width:${barNow.toFixed(1)}%"></i></div><b>${vizFmt(p, 1)}</b></div>
+          </div>
+          <div class="lp-delta"><span>1P01 有功 · 较昨日</span><b>${delta === null ? '—' : (delta >= 0 ? '+' : '') + delta.toFixed(1) + '%'}</b></div>
+          <div class="pf-line"><span>功率因数 PF</span><b class="${pf !== null && pf >= 0.9 ? 'ok' : ''}">${pf === null ? '—' : pf.toFixed(2)}</b></div>
+          <div class="pf-line" style="border-top:0;padding-top:0"><span>离线构成</span><b><small style="font-size:8px;color:#9a8a78">${esc(bdTxt)}</small></b></div>
+        </div>
+      </div>`;
+  }
+  if(i === 2){
+    const total = Math.max(0, Math.round(vizNum(al.total) ?? 500));
+    const warning = Math.max(0, Math.round(vizNum(al.warning) ?? 0));
+    const info = Math.max(0, Math.round(vizNum(al.info) ?? 0));
+    const active = Math.max(0, Math.round(vizNum(al.active) ?? 0));
+    const cnt = Math.max(0, Math.round(vizNum(p5.count) ?? 0));
+    const share = total ? Math.round(cnt / total * 1000) / 10 : 0;
+    const hot = total ? Math.min(total, Math.round(cnt / total * total)) : 0;
+    const cells = Array.from({length: total}, (_,k) => `<i class="${k < hot ? 'hot' : ''}"></i>`).join('');
+    const w = n => total ? Math.max(0, Math.min(100, n / total * 100)) : 0;
+    const tiny = n => n > 0 ? Math.max(w(n), 0.4) : 0;
+    const st = String(p5.status || '').toLowerCase();
+    const statusTxt = st === 'active' ? '仍活跃' : (st === 'recovered' || st === 'resolved' ? '已恢复' : (p5.status || '待确认'));
+    return `<div class="viz-top"><span>EVIDENCE 03 · ${total} 条告警压缩</span><span>${total} → 1</span></div>
+      <div class="viz-split alarm">
+        <div class="waffle-wrap">
+          <div class="waffle" aria-label="${total}条告警中${cnt}条是PWR-005重复">${cells}</div>
+          <div class="waffle-cap"><span>PWR-005 占全部告警</span><b>${share.toFixed(1)}%</b></div>
+        </div>
+        <div class="viz-side">
+          <div class="funnel">
+            <div class="vf-row"><span>历史告警</span><div class="bar"><i style="width:100%"></i></div><b>${total}</b></div>
+            <div class="vf-row warn"><span>warning</span><div class="bar"><i style="width:${w(warning).toFixed(1)}%"></i></div><b>${warning}</b></div>
+            <div class="vf-row"><span>info</span><div class="bar"><i style="width:${w(info).toFixed(1)}%"></i></div><b>${info}</b></div>
+            <div class="vf-row live"><span>当前 active</span><div class="bar"><i style="width:${tiny(active).toFixed(1)}%"></i></div><b>${active}</b></div>
+          </div>
+          <div class="alarm-tail"><b>${esc(p5.code || 'PWR-005')} ×${cnt}</b><span class="dotline"><i></i></span><span>${esc(statusTxt)}</span></div>
+        </div>
+      </div>`;
+  }
+  return '';
+}
+
 function renderBrief(){
   const lb = state.liveBrief, ev = state.evaluation;
   const host = $('#briefStrips');
@@ -865,7 +1062,8 @@ function renderBrief(){
     return;
   }
   const html = lb.strips.slice(0,3).map((item, i) => {
-    const cls = i === 1 ? 's2' : i === 2 ? 's3' : 's1';
+    const vizHtml = renderViz(i, lb);
+    const cls = (i === 1 ? 's2' : i === 2 ? 's3' : 's1') + (vizHtml ? '' : ' no-viz');
     return `<article class="brief-strip ${cls}">
       <div class="brief-index"><b>${String(i+1).padStart(2,'0')}</b><span>${esc(item.short || 'BRIEF')}</span></div>
       <div class="brief-body">
@@ -877,6 +1075,7 @@ function renderBrief(){
           <div class="brief-line next"><span class="bl-label"><i></i>下一步找谁</span><p>${esc(item.next || '—')}</p></div>
         </div>
       </div>
+      ${vizHtml ? `<div class="brief-viz">${vizHtml}</div>` : ''}
     </article>`;
   }).join('');
   host.innerHTML = html;

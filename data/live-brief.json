@@ -36,5 +36,77 @@
       "uncertain": "PWR-005 文本仍是“0.95 < 0.95”，重复 381 次更像比较条件 Bug，不能当真实低功率因数故障；12-22 批量离线应归并为一个共同原因事件。",
       "next": "请宇泰信息部修复 PWR-005 阈值/比较符，并确认 12-22 17:59 批量离线的根因；8F 前门 :57:58 无效认证也需确认来源。"
     }
-  ]
+  ],
+  "viz": {
+    "captured_at": "2026-12-24T16:46:15+08:00",
+    "dc": {
+      "total_kw": 5.18,
+      "pue": 1.68,
+      "it_kw": 3.08,
+      "cold_temp": 23.1,
+      "humidity": 57.1,
+      "battery_soc": 100,
+      "online": 24,
+      "total": 24,
+      "flow": {
+        "grid_in": 5.18,
+        "ups": 0.8,
+        "pdu": 3.38,
+        "it": 3.08
+      }
+    },
+    "power_room": {
+      "total": 91,
+      "online": 80,
+      "offline": 11,
+      "p_kw": 146.6,
+      "prev_kw": 162.4,
+      "pf": 0.9,
+      "offline_breakdown": {
+        "备用": 4,
+        "电容柜": 2,
+        "未命名": 5
+      },
+      "collectors": [
+        {
+          "name": "采集器1",
+          "offline": 6
+        },
+        {
+          "name": "采集器2",
+          "offline": 3
+        },
+        {
+          "name": "采集器3",
+          "offline": 2
+        }
+      ],
+      "offline_switch_nos": [
+        "1P04-1",
+        "1P04-2",
+        "1P04-3",
+        "1P05-3",
+        "2P02",
+        "2P03",
+        "3P03-11",
+        "3P04-13",
+        "3P04-14",
+        "3P05-9",
+        "FP01-2"
+      ]
+    },
+    "alarms": {
+      "total": 500,
+      "warning": 422,
+      "info": 2,
+      "pending": 0,
+      "active": 1,
+      "pwr005": {
+        "code": "PWR-005",
+        "count": 381,
+        "status": "active",
+        "share": 76.2
+      }
+    }
+  }
 }
