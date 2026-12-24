@@ -4,13 +4,14 @@
 
 ## 页面
 
-- 00 首页（今日指挥舱）：https://zhanglingshare.github.io/yutai-chairman-workbench/
+- 00 指挥中心：https://zhanglingshare.github.io/yutai-chairman-workbench/
 - 01 晨报：https://zhanglingshare.github.io/yutai-chairman-workbench/brief.html
 - 02 观察台：https://zhanglingshare.github.io/yutai-chairman-workbench/observe.html
 - 03 研判室：https://zhanglingshare.github.io/yutai-chairman-workbench/yanpan.html
 - 04 AI测试：https://zhanglingshare.github.io/yutai-chairman-workbench/ai-test.html
 - 05 战略决策：https://zhanglingshare.github.io/yutai-chairman-workbench/strategy.html
 - 06 决策建议：https://zhanglingshare.github.io/yutai-chairman-workbench/decision.html
+- 李国强画像：https://zhanglingshare.github.io/yutai-chairman-workbench/profile.html
 
 ## 边界
 

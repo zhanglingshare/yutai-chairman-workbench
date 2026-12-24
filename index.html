@@ -5,220 +5,172 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#17191c">
 <link rel="icon" href="data:,">
-<title>宇泰高科云谷 · 李国强工作台 · 00 首页</title>
-<meta name="description" content="宇泰李国强工作台今日指挥舱：只读观察，不自动控制；把 PEMS 只读快照与决策建议收在一个画面里，今天只让董事长拍板一件事。">
+<meta name="description" content="宇泰李国强工作台 00 指挥中心：把 PEMS 只读快照、园区态势、今日待拍板与董事长画像收进一屏；只读观察，不自动控制设备。">
+<title>00 指挥中心 · 宇泰 · 李国强工作台</title>
 <link rel="stylesheet" href="assets/win11.css">
-<style>
-  html,body{min-height:100%}
-  body.w11-page{background:#111316!important;overflow-x:hidden}
-  .video-backdrop{position:fixed;left:252px;right:0;top:0;bottom:0;z-index:0;overflow:hidden;pointer-events:none;background:#0f1114}
-  .video-backdrop video{width:100%;height:100%;object-fit:cover;object-position:center 44%;filter:brightness(.5) saturate(.9) contrast(1.04);transform:scale(1.03)}
-  .video-backdrop:after{content:"";position:absolute;inset:0;background:
-    linear-gradient(90deg,rgba(15,17,20,.97) 0%,rgba(15,17,20,.88) 30%,rgba(15,17,20,.55) 54%,rgba(15,17,20,.26) 78%,rgba(15,17,20,.48) 100%),
-    linear-gradient(180deg,rgba(15,17,20,.82) 0%,rgba(15,17,20,.12) 18%,rgba(15,17,20,.02) 58%,rgba(15,17,20,.86) 100%)}
-  .w11-shell{position:relative;z-index:2;margin-left:252px;min-height:100vh;display:flex;flex-direction:column}
-  .cmd{position:sticky;top:0;z-index:120;height:56px;flex:0 0 56px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 26px;
-    border-bottom:1px solid rgba(255,255,255,.085);background:rgba(24,26,29,.56);backdrop-filter:blur(24px) saturate(1.25)}
-  .crumb{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#8d969f;white-space:nowrap}
-  .crumb b{color:#edf2f6;font-weight:600}
-  .crumb svg{width:13px;height:13px;opacity:.55}
-  .bar-right{display:flex;align-items:center;gap:8px;min-width:0}
-  .bar-right .top-pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.045);font-size:10.5px;color:#b7c1ca;white-space:nowrap;letter-spacing:.03em}
-  .bar-right .top-pill i{width:5px;height:5px;border-radius:50%;background:#72d39a;box-shadow:0 0 7px rgba(114,211,154,.7)}
-  .clock{font-family:var(--mono);font-size:11px;color:#aeb8c1;white-space:nowrap}
-  .mobile-brand{display:none;align-items:center;gap:9px;min-width:0}
-  .mobile-brand .w11-brandmark{width:22px;height:22px;flex-basis:22px;border-radius:6px}
-  .mobile-brand b{font-size:13px;font-weight:650;letter-spacing:.02em;white-space:nowrap}
-  .mobile-tabs{display:none}
-  main{flex:1;padding:26px 30px 22px;max-width:1440px;width:100%;margin:0 auto}
-  .hero{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(330px,.68fr);gap:18px;align-items:stretch}
-  .hero-main{position:relative;min-height:466px;padding:28px 30px 26px;border-radius:12px;border:1px solid rgba(255,255,255,.11);
-    background:linear-gradient(140deg,rgba(28,31,35,.64),rgba(21,24,27,.72));backdrop-filter:blur(20px) saturate(1.18);
-    box-shadow:0 10px 34px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.07);display:flex;flex-direction:column}
-  .eyebrow{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.1em;color:#8ccbe0;text-transform:uppercase;margin-bottom:22px;flex-wrap:wrap}
-  .eyebrow:before{content:"";width:22px;height:1px;background:#60cdff;box-shadow:0 0 7px rgba(96,205,255,.4)}
-  .eyebrow i{width:3px;height:3px;border-radius:50%;background:#60727f}
-  .hero-main h1{margin:0;font-size:clamp(46px,4.7vw,66px);line-height:1.08;font-weight:620;color:#f8fafc;max-width:720px;text-wrap:balance}
-  .hero-main h1 em{font-style:normal;background:linear-gradient(100deg,#ffe4b4 0%,#ffbf68 48%,#f19b45 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .hero-sub{margin:17px 0 0;max-width:600px;font-size:14px;line-height:1.72;color:#b4c0ca}
-  .hero-sub b{color:#edf4f8;font-weight:600}
-  .hero-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:18px}
-  .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:6px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.035);color:#9eabb6;font-size:10.5px;letter-spacing:.02em}
-  .chip.gold{border-color:rgba(255,189,102,.28);color:#ffd392;background:rgba(255,189,102,.07)}
-  .decision-preview{margin-top:auto;padding-top:24px;display:flex;align-items:end;gap:18px;justify-content:space-between}
-  .dp-left{min-width:0}
-  .dp-label{font-size:10px;letter-spacing:.08em;color:#8997a3;margin-bottom:7px;display:flex;align-items:center;gap:7px}
-  .dp-label i{width:5px;height:5px;border-radius:50%;background:#ffbd66;box-shadow:0 0 8px rgba(255,189,102,.6)}
-  .dp-title{font-size:20px;font-weight:620;color:#fbfdff;letter-spacing:-.01em}
-  .dp-sub{font-size:11.5px;color:#8e9ca8;margin-top:5px}
-  .dp-sub b{color:#cbd7e0;font-weight:600}
-  .primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 16px;border-radius:7px;border:1px solid rgba(96,205,255,.55);
-    background:linear-gradient(180deg,rgba(96,205,255,.24),rgba(46,143,184,.18));color:#dff7ff;font-size:12.5px;font-weight:600;white-space:nowrap;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 5px 16px rgba(0,0,0,.18);transition:background .16s,border-color .16s,transform .16s;text-decoration:none}
-  .primary:hover{background:linear-gradient(180deg,rgba(96,205,255,.34),rgba(46,143,184,.25));border-color:rgba(151,228,255,.8)}
-  .primary:active{transform:translateY(1px)}
-  .primary svg{width:14px;height:14px}
-  .hero-side{display:flex;flex-direction:column;gap:14px;min-width:0}
-  .mica-card{border-radius:12px;border:1px solid rgba(255,255,255,.085);background:linear-gradient(155deg,rgba(43,47,52,.68),rgba(28,31,35,.76));
-    backdrop-filter:blur(24px) saturate(1.2);box-shadow:0 10px 30px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.055);padding:18px 18px 16px}
-  .why-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
-  .why-title b{font-size:13px;font-weight:620;color:#eef4f8}
-  .why-title span{font-size:10px;color:#6f7a84;letter-spacing:.04em}
-  .why-item{display:grid;grid-template-columns:66px 1fr;gap:10px;padding:11px 0;border-top:1px solid rgba(255,255,255,.065);align-items:start}
-  .why-item:first-of-type{border-top:0;padding-top:0}
-  .why-item .v{font-family:var(--mono);font-size:11.5px;line-height:1.55;color:#d7e6ee;white-space:nowrap;padding-top:1px}
-  .why-item .v.gold{color:#ffd18a}.why-item .v.green{color:#8fe0b1}
-  .why-item b{display:block;font-size:12px;font-weight:600;color:#dfe8ee;line-height:1.45}
-  .why-item p{margin:3px 0 0;font-size:10.5px;line-height:1.58;color:#8795a1}
-  .why-foot{margin-top:10px;padding-top:11px;border-top:1px solid rgba(255,255,255,.065);font-size:10.5px;line-height:1.6;color:#83929e;display:flex;gap:8px;align-items:flex-start}
-  .why-foot svg{width:13px;height:13px;flex:0 0 13px;margin-top:2px;opacity:.65}
-  .split-card{padding-bottom:12px}
-  .split-row{display:grid;grid-template-columns:86px 1fr auto;gap:9px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.06);font-size:10.5px}
-  .split-row:first-of-type{border-top:0;padding-top:2px}
-  .split-row .who{color:#80909c}
-  .split-row b{font-weight:500;color:#d8e2e9}
-  .split-row i{font-style:normal;font-family:var(--mono);font-size:9px;color:#8997a3;border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:2px 5px;white-space:nowrap;background:rgba(0,0,0,.12)}
-  .split-row i.ai{color:#9bd8ec;border-color:rgba(96,205,255,.2);background:rgba(96,205,255,.05)}
-  .split-row i.you{color:#ffd392;border-color:rgba(255,189,102,.25);background:rgba(255,189,102,.06)}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
-  .stat{border-radius:10px;border:1px solid rgba(255,255,255,.085);background:rgba(35,38,42,.58);backdrop-filter:blur(18px);padding:15px 17px;min-width:0}
-  .stat small{display:block;font-size:10.5px;color:#8795a1;letter-spacing:.04em;margin-bottom:8px}
-  .stat b{display:flex;align-items:baseline;gap:5px;font-family:var(--mono);font-size:24px;font-weight:500;letter-spacing:-.04em;color:#eef5f9;line-height:1}
-  .stat b i{font-style:normal;font-size:10.5px;color:#8695a1;letter-spacing:0;font-family:var(--sans)}
-  .stat b.gold{color:#ffd18a}.stat b.green{color:#8fe0b1}
-  .stat .bar{height:3px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:12px;overflow:hidden}
-  .stat .bar i{display:block;height:100%;border-radius:2px;background:#60cdff}
-  .stat .bar.gold i{background:#ffbd66}.stat .bar.green i{background:#72d39a}
-  .section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}
-  .section-head b{font-size:15px;font-weight:620;color:#edf3f7}
-  .section-head span{font-size:10.5px;color:#6f7a84}
-  .recent{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-  .recent .mica-card{padding:15px 17px 14px;min-height:104px;text-decoration:none;transition:border-color .16s,background .16s}
-  .recent a.mica-card:hover{border-color:rgba(255,255,255,.17);background:linear-gradient(155deg,rgba(48,52,57,.72),rgba(31,34,38,.8))}
-  .recent h3{margin:0;font-size:12.5px;font-weight:600;color:#e5edf3;display:flex;align-items:center;gap:8px}
-  .recent h3 i{width:5px;height:5px;border-radius:50%;background:#ffbd66}
-  .recent p{margin:8px 0 0;font-size:10.5px;line-height:1.65;color:#8a98a4}
-  .recent .meta-line{margin-top:11px;display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:9.5px;color:#6e7c87}
-  .foot{margin-top:18px;padding:12px 2px 0;border-top:1px solid rgba(255,255,255,.085);display:flex;justify-content:space-between;gap:14px;font-size:10px;color:#687681;letter-spacing:.03em}
-  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:400;padding:10px 18px;border-radius:8px;background:rgba(30,33,37,.96);border:1px solid rgba(114,211,154,.35);color:#c9f7e8;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s}
-  .toast.show{opacity:1}
-  @media (max-width:1180px){
-    .hero{grid-template-columns:1fr}
-    .hero-main{min-height:400px}
-    .hero-side{display:grid;grid-template-columns:1fr 1fr}
-    .hero-side .why-card{grid-column:1/-1}
-    .stats{grid-template-columns:repeat(2,1fr)}
-    .recent{grid-template-columns:1fr}
-  }
-  @media (max-width:900px){
-    .video-backdrop{left:0}
-    .w11-shell{margin-left:0}
-    .cmd{height:54px;flex-basis:54px;padding:0 14px;background:rgba(20,22,25,.82)}
-    .crumb{display:none}.mobile-brand{display:flex}
-    .bar-right .clock{display:none}
-    .bar-right .top-pill.hide-m{display:none}
-    .mobile-tabs{display:flex;gap:3px;overflow-x:auto;padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.085);background:rgba(24,26,29,.7);backdrop-filter:blur(22px);scrollbar-width:none;position:sticky;top:54px;z-index:110}
-    .mobile-tabs::-webkit-scrollbar{display:none}
-    .mobile-tabs a{flex:none;padding:7px 10px;border-radius:6px;font-size:11.5px;color:#9aa6b1;white-space:nowrap;text-decoration:none}
-    .mobile-tabs a.active{background:rgba(96,205,255,.15);color:#c9f1ff;font-weight:600;box-shadow:inset 0 0 0 1px rgba(96,205,255,.26)}
-    main{padding:16px 14px 22px}
-    .hero{display:block}
-    .hero-main{min-height:0;padding:22px 18px 18px}
-    .hero-main h1{font-size:38px;letter-spacing:-.03em}
-    .eyebrow{font-size:9px;letter-spacing:.06em;margin-bottom:17px}
-    .hero-sub{font-size:12.5px;margin-top:14px}
-    .decision-preview{padding-top:23px;display:block}
-    .dp-title{font-size:18px}
-    .primary{margin-top:15px;width:100%}
-    .hero-side{margin-top:12px;display:flex}
-    .hero-side .mica-card{padding:16px 15px 14px}
-    .stats{gap:9px;margin-top:12px}
-    .stat{padding:13px 13px 12px}
-    .stat b{font-size:21px}
-    .section-head{margin-top:18px}
-    .section-head span{display:none}
-    .recent{gap:9px}
-    .foot{display:block;line-height:1.9}
-    .foot span{display:block}
-  }
-  @media (prefers-reduced-motion:reduce){
-    .video-backdrop video{display:none}
-    .video-backdrop{background:url("assets/decision/hero.webp") center/cover no-repeat;filter:brightness(.55)}
-    *{transition:none!important}
-  }
-</style>
+<link rel="stylesheet" href="assets/command-center.css">
 <script src="assets/runtime-config.js" defer></script>
 <script src="assets/runtime.js" defer></script>
 </head>
 <body class="w11-page" data-page="index">
-
 <aside class="w11-nav" aria-label="工作台导航">
   <div class="w11-brand">
     <div class="w11-brandmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6 20 7.4v9.2L12 21.4 4 16.6V7.4L12 2.6Z" stroke="white" stroke-width="1.5" opacity=".9"/><path d="M8.2 8.4h2.1v7.2H8.2zM13.7 8.4h2.1v7.2h-2.1zM10.3 10.9h3.4v2.1h-3.4z" fill="white" opacity=".92"/></svg></div>
     <div class="w11-brandtext"><b>宇泰高科云谷</b><span>董事长工作台 · 李国强</span></div>
   </div>
-  <a class="w11-search" href="index.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>搜索页面、证据</span><kbd>Ctrl K</kbd></a>
+  <a class="w11-search" href="index.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>指挥中心 <kbd>Ctrl K</kbd></a>
   <div class="w11-navlabel">工作台</div>
   <nav class="w11-links" aria-label="页面切换">
-    <a class="w11-link active" href="index.html"><svg viewBox="0 0 24 24" fill="none"><path d="M4 10.6 12 4l8 6.6V20H4v-9.4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 20v-6h5v6" stroke="currentColor" stroke-width="1.6"/></svg>00 首页<span class="w11-num">00</span></a>
-    <a class="w11-link" href="brief.html"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>01 晨报</a>
-    <a class="w11-link" href="observe.html"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 15.5 9.5 12l2.5 2 3-4 2.5 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>02 观察台</a>
-    <a class="w11-link" href="yanpan.html"><svg viewBox="0 0 24 24" fill="none"><path d="M5 18V9M12 18V5M19 18v-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M3.5 19.5h17" stroke="currentColor" stroke-width="1.4" opacity=".55"/></svg>03 研判室</a>
-    <a class="w11-link" href="ai-test.html"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="6" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M9 10h6M9 14h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 4v2M8 4v2M16 4v2" stroke="currentColor" stroke-width="1.4" opacity=".55"/></svg>04 AI测试</a>
-    <a class="w11-link" href="strategy.html"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19 9 9l3.4 6L15 8l5 11" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>05 战略决策</a>
-    <a class="w11-link" href="decision.html"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5 19 8v8l-7 3.5L5 16V8l7-3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.5 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>06 决策建议<span class="w11-num">01</span></a>
+    <a class="w11-link active" href="index.html"><svg viewBox="0 0 24 24" fill="none"><path d="M4 10.6 12 4l8 6.6V20H4v-9.4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 20v-6h5v6" stroke="currentColor" stroke-width="1.6"/></svg>00 指挥中心<span class="w11-num">00</span></a>
+    <a class="w11-link" href="#"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>01 晨报<span class="w11-num">01</span></a>
+    <a class="w11-link" href="#"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 15.5 9.5 12l2.5 2 3-4 2.5 3" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>02 观察台<span class="w11-num">02</span></a>
+    <a class="w11-link" href="#"><svg viewBox="0 0 24 24" fill="none"><path d="M5 18V9M12 18V5M19 18v-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M3.5 19.5h17" stroke="currentColor" stroke-width="1.4" opacity=".55"/></svg>03 研判室<span class="w11-num">03</span></a>
+    <a class="w11-link" href="#"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="6" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M9 10h6M9 14h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>04 AI 测试<span class="w11-num">04</span></a>
+    <a class="w11-link" href="#"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19 9 9l3.4 6L15 8l5 11" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>05 战略决策<span class="w11-num">05</span></a>
+    <a class="w11-link" href="#"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5 19 8v8l-7 3.5L5 16V8l7-3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.5 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>06 决策建议<span class="w11-num">06</span></a>
+  </nav>
+  <div class="w11-navlabel" style="margin-top:4px">董事长</div>
+  <nav class="w11-links" aria-label="人物画像">
+    <a class="w11-link" href="profile.html"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8.5" r="3.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c.7-4 3.2-6 7-6s6.3 2 7 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>李国强画像<span class="w11-num">002</span></a>
   </nav>
   <div class="w11-spacer"></div>
   <div class="w11-status"><b><i></i>只读观察</b>不自动控制设备 · 不替代正式报警</div>
   <div class="w11-profile"><div class="w11-avatar"><img src="assets/people/li-guoqiang-cutout.webp" alt="李国强"></div><div><b>李国强</b><span>董事长 · 宇泰高科</span></div></div>
 </aside>
 
-<div class="video-backdrop" aria-hidden="true">
-  <video autoplay muted loop playsinline preload="metadata" poster="assets/decision/hero.webp"><source src="assets/decision/hero-loop.mp4" type="video/mp4"></video>
-</div>
-
-<div class="w11-shell">
-  <header class="cmd">
-    <div class="mobile-brand"><div class="w11-brandmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6 20 7.4v9.2L12 21.4 4 16.6V7.4L12 2.6Z" stroke="white" stroke-width="1.5" opacity=".9"/><path d="M8.2 8.4h2.1v7.2H8.2zM13.7 8.4h2.1v7.2h-2.1zM10.3 10.9h3.4v2.1h-3.4z" fill="white" opacity=".92"/></svg></div><b>宇泰高科云谷</b></div>
-    <div class="crumb"><span>董事长工作台</span><svg viewBox="0 0 24 24" fill="none"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><b>00 首页 · 今日指挥舱</b></div>
-    <div class="bar-right top-actions">
-      <span class="top-pill hide-m"><i></i>只读观察</span>
-      <span class="clock" id="topDate">今天</span>
-    </div>
+<div class="cc-shell">
+  <header class="cc-top">
+    <div class="cc-mobile-brand"><div class="w11-brandmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6 20 7.4v9.2L12 21.4 4 16.6V7.4L12 2.6Z" stroke="white" stroke-width="1.5" opacity=".9"/><path d="M8.2 8.4h2.1v7.2H8.2zM13.7 8.4h2.1v7.2h-2.1zM10.3 10.9h3.4v2.1h-3.4z" fill="white" opacity=".92"/></svg></div><b>宇泰 · 李国强工作台</b></div>
+    <div class="cc-crumb"><span>董事长工作台</span><svg viewBox="0 0 24 24" fill="none"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><b>00 指挥中心</b></div>
+    <div class="cc-top-right top-actions"><span class="cc-pill"><i></i>只读观察</span><span class="cc-clock" id="ccClock">2026-12-24 · 06:52</span></div>
   </header>
-  <nav class="mobile-tabs" aria-label="手机页面切换">
-    <a class="active" href="index.html">00 首页</a><a href="brief.html">01 晨报</a><a href="observe.html">02 观察台</a><a href="yanpan.html">03 研判室</a><a href="ai-test.html">04 AI测试</a><a href="strategy.html">05 战略决策</a><a href="decision.html">06 决策建议</a>
+  <nav class="w11-mobiletabs" aria-label="手机页面切换">
+    <a class="active" href="index.html">00 指挥中心</a><a href="#">01 晨报</a><a href="#">02 观察台</a><a href="#">03 研判室</a><a href="#">04 AI测试</a><a href="#">05 战略</a><a href="#">06 决策</a><a href="profile.html">画像</a>
   </nav>
 
-  <main>
-    <div class="hero">
-      <section class="hero-main">
-        <div class="eyebrow">PEMS READ-ONLY SNAPSHOT <i></i> <span id="snapTime">读取中</span> <i></i> 云谷园区</div>
-        <h1>今天，只让您<br>拍板<em>一件事。</em></h1>
-        <p class="hero-sub">4 个疑点打包成 <b>1 件核查</b>。不重复 PEMS 的界面，只给您<b>证据、选项、责任人和下一步</b>。</p>
-        <div class="hero-meta">
-          <span class="chip">只读快照</span><span class="chip">不控制设备</span><span class="chip gold" id="decisionChip">今日待拍板 · 01</span><span class="chip">数据来源 / PEMS</span>
-        </div>
-        <div class="decision-preview">
-          <div class="dp-left">
-            <div class="dp-label"><i></i>YT-PEMS-001 · 唯一需您拍板</div>
-            <div class="dp-title">批准一次 3 天数据口径核查</div>
-            <div class="dp-sub">时限 <b>3 个工作日</b> · 主责 <b>运维 / 弱电</b> · 验收物 <b>回传核查表</b></div>
+  <main class="cc-main">
+    <section class="cc-stage">
+      <video autoplay muted loop playsinline poster="assets/decision/hero.webp"><source src="assets/decision/hero-loop.mp4" type="video/mp4"></video>
+      <div class="cc-stage-inner">
+        <div class="cc-copy">
+          <div class="cc-eyebrow">COMMAND CENTER <i></i> 云谷园区 <i></i> 2026-12-24</div>
+          <h1>云谷园区，<br><em>一屏在握。</em></h1>
+          <p class="cc-lead">4 个观察面、91 只配电表、24 路在线设备归拢到一屏；今天只有 <b>1 件事</b>需要您拍板。</p>
+          <div class="cc-actions">
+            <a class="cc-primary" href="#">进入今日拍板 <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <span class="cc-note">只读观察 · 不控制设备 · 老板最终拍板</span>
           </div>
-          <a class="primary" id="decisionGo" href="decision.html">查看完整证据 <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </div>
-      </section>
+        <div class="cc-stats" aria-label="关键指标">
+          <div class="cc-stat big gold"><small>今日待拍板</small><b id="ccPending">01<i>件</i></b></div>
+          <div class="cc-stat"><small>1F 配电房负荷</small><b id="ccPower">162.4<i>kW</i></b></div>
+          <div class="cc-stat warn"><small>配电房电表离线</small><b id="ccOffline">11<i>/ 91 只</i></b></div>
+          <div class="cc-stat"><small>数据质量待核</small><b id="ccDq">07<i>项</i></b></div>
+        </div>
+      </div>
+    </section>
 
-      <aside class="hero-side">
-        <div class="mica-card why-card">
-          <div class="why-title"><b>为什么是这件事</b><span>3 条证据 · 一条结论</span></div>
-          <div class="why-item"><div class="v gold" id="whyDc">5.09 kW</div><div><b>只是 8F 微模块，不是全园区</b><p>8F 微模块 / UPS-IT 侧；PUE <span id="whyPue">1.65</span>。直接拿它代表园区能耗会偏。</p></div></div>
-          <div class="why-item"><div class="v" id="whyOffline">11 / 91</div><div><b>配电房电表离线，负荷有盲区</b><p>停用、检修还是通讯故障？先让运维定性，再谈节能判断。</p></div></div>
-          <div class="why-item"><div class="v" id="whyOffice">12.67 kW</div><div><b>办公分表已修正，暴露单位口径问题</b><p>原始 <span id="whyRaw">12,668</span>；按 kW 误读成 12.668 MW。先统一口径。</p></div></div>
-          <div class="why-foot"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M12 11v5M12 8.2v.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>系统只给证据与选项；不自动开门、不自动开关设备、不替代正式报警。</span></div>
-        </div>
-        <div class="mica-card split-card">
-          <div class="why-title"><b>谁做了什么</b><span>分工写清楚</span></div>
+    <div class="cc-grid">
+      <div class="cc-left">
+        <section class="glass campus-panel">
+          <div class="campus-head"><b><i></i>园区态势</b><span>8F 微模块 · 1F 配电房 · 办公分表</span></div>
+          <div class="campus-map">
+            <svg viewBox="0 0 820 310" role="img" aria-label="云谷园区能耗与采集关系示意">
+              <defs>
+                <linearGradient id="fBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#334c5b"/><stop offset="1" stop-color="#1a2933"/></linearGradient>
+                <linearGradient id="rBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a34"/><stop offset="1" stop-color="#0d161c"/></linearGradient>
+                <linearGradient id="tBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#557285"/><stop offset="1" stop-color="#2d4351"/></linearGradient>
+                <linearGradient id="fGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#514331"/><stop offset="1" stop-color="#2a241c"/></linearGradient>
+                <linearGradient id="rGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d261d"/><stop offset="1" stop-color="#181511"/></linearGradient>
+                <linearGradient id="tGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#806746"/><stop offset="1" stop-color="#463a29"/></linearGradient>
+                <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+              </defs>
+              <!-- floor shadows -->
+              <ellipse cx="208" cy="226" rx="92" ry="22" fill="#000" opacity=".34" filter="url(#softGlow)"/>
+              <ellipse cx="442" cy="232" rx="122" ry="28" fill="#ffbd66" opacity=".10" filter="url(#softGlow)"/>
+              <ellipse cx="654" cy="224" rx="96" ry="22" fill="#000" opacity=".34" filter="url(#softGlow)"/>
+              <!-- connectors to read-only hub -->
+              <path d="M268 88 C334 76 388 56 455 43" fill="none" stroke="#60cdff" stroke-width="1.3" stroke-dasharray="4 6" opacity=".55"/>
+              <path d="M450 131 C454 106 459 86 469 60" fill="none" stroke="#ffbd66" stroke-width="1.3" stroke-dasharray="4 6" opacity=".62"/>
+              <path d="M628 98 C582 84 538 62 494 43" fill="none" stroke="#60cdff" stroke-width="1.3" stroke-dasharray="4 6" opacity=".55"/>
+              <circle cx="474" cy="40" r="34" fill="#60cdff" opacity=".13" filter="url(#softGlow)"/>
+              <circle cx="474" cy="40" r="17" fill="rgba(12,21,28,.92)" stroke="#60cdff" stroke-width="1.2" opacity=".95"/>
+              <circle cx="474" cy="40" r="9" fill="none" stroke="#9ee5ff" stroke-width="1" opacity=".7"/>
+              <circle cx="474" cy="40" r="3" fill="#bdeeff"/>
+              <text x="474" y="15" text-anchor="middle" class="sv-hub">PEMS 只读采集</text>
+              <text x="474" y="76" text-anchor="middle" class="sv-sub" id="mapHub">24 / 24 在线</text>
+
+              <!-- 8F tower -->
+              <polygon points="150,95 176,79 268,79 242,95" fill="url(#tBlue)" stroke="rgba(150,222,255,.4)" stroke-width=".8"/>
+              <rect x="150" y="95" width="92" height="120" fill="url(#fBlue)" stroke="rgba(150,222,255,.32)" stroke-width=".8"/>
+              <polygon points="242,95 268,79 268,199 242,215" fill="url(#rBlue)" stroke="rgba(150,222,255,.22)" stroke-width=".8"/>
+              <g stroke="#8fe5ff" stroke-width="2.1" stroke-dasharray="3 10" opacity=".55">
+                <line x1="166" y1="111" x2="166" y2="194"/><line x1="183" y1="111" x2="183" y2="194"/><line x1="200" y1="111" x2="200" y2="194"/><line x1="217" y1="111" x2="217" y2="194"/><line x1="230" y1="111" x2="230" y2="194"/>
+              </g>
+              <line x1="208" y1="79" x2="208" y2="64" stroke="#8fe5ff" stroke-width="1" opacity=".6"/>
+              <circle cx="208" cy="63" r="2" fill="#8fe5ff"><animate attributeName="opacity" values="1;.3;1" dur="2.4s" repeatCount="indefinite"/></circle>
+              <text x="118" y="48" class="sv-label">8F 微模块</text>
+              <text x="118" y="64" class="sv-sub" id="mapDc">5.09 kW · PUE 1.65</text>
+
+              <!-- 1F power room -->
+              <ellipse class="pulse-ring" cx="437" cy="183" rx="83" ry="55" fill="none" stroke="#ffbd66" stroke-width="1" opacity=".5"/>
+              <polygon points="368,148 396,131 532,131 504,148" fill="url(#tGold)" stroke="rgba(255,205,140,.46)" stroke-width=".8"/>
+              <rect x="368" y="148" width="136" height="76" fill="url(#fGold)" stroke="rgba(255,205,140,.4)" stroke-width=".8"/>
+              <polygon points="504,148 532,131 532,207 504,224" fill="url(#rGold)" stroke="rgba(255,205,140,.25)" stroke-width=".8"/>
+              <g stroke="#ffbd66" stroke-width="1.5" stroke-dasharray="10 5" opacity=".34">
+                <line x1="382" y1="166" x2="490" y2="166"/><line x1="382" y1="181" x2="490" y2="181"/><line x1="382" y1="196" x2="490" y2="196"/><line x1="382" y1="211" x2="490" y2="211"/>
+              </g>
+              <circle cx="528" cy="142" r="3.2" fill="#ffbd66"><animate attributeName="opacity" values="1;.25;1" dur="1.8s" repeatCount="indefinite"/></circle>
+              <text x="350" y="258" class="sv-label" id="mapPower">1F 配电房 · 162.4 kW</text>
+              <text x="350" y="274" class="sv-sub gold" id="mapPowerSub">电表 11 / 91 离线 · 观察盲区</text>
+
+              <!-- office -->
+              <polygon points="602,112 628,96 720,96 694,112" fill="url(#tBlue)" stroke="rgba(150,222,255,.4)" stroke-width=".8"/>
+              <rect x="602" y="112" width="92" height="102" fill="url(#fBlue)" stroke="rgba(150,222,255,.32)" stroke-width=".8"/>
+              <polygon points="694,112 720,96 720,198 694,214" fill="url(#rBlue)" stroke="rgba(150,222,255,.22)" stroke-width=".8"/>
+              <g stroke="#8fe5ff" stroke-width="2.1" stroke-dasharray="3 10" opacity=".48">
+                <line x1="617" y1="127" x2="617" y2="198"/><line x1="634" y1="127" x2="634" y2="198"/><line x1="651" y1="127" x2="651" y2="198"/><line x1="668" y1="127" x2="668" y2="198"/><line x1="682" y1="127" x2="682" y2="198"/>
+              </g>
+              <text x="582" y="68" class="sv-label">办公分表</text>
+              <text x="582" y="84" class="sv-sub" id="mapOffice">12.67 kW · 已修正</text>
+            </svg>
+          </div>
+          <div class="campus-mobile">
+            <div><b>8F 微模块</b><span id="mDc">5.09 kW · PUE 1.65</span></div>
+            <div><b>1F 配电房</b><span class="gold" id="mPower">162.4 kW · 11/91 离线</span></div>
+            <div><b>办公分表</b><span id="mOffice">12.67 kW · 已修正</span></div>
+          </div>
+          <div class="campus-foot">
+            <div class="legend"><span><i></i>已接入只读数据</span><span><i class="dash"></i>口径待打通</span><span><i class="dot"></i>在线</span></div>
+            <span>局部不代表全局 · 不做简单加总</span>
+          </div>
+        </section>
+
+        <a class="decision-belt" href="#">
+          <div class="belt-left">
+            <div class="belt-kicker"><i></i><span id="beltKicker">今日唯一待拍板 · YT-PEMS-001</span></div>
+            <b id="beltTitle">批准一次 3 天数据口径核查</b>
+            <small id="beltSub">主责 运维 / 弱电 · 时限 3 个工作日 · 验收物 回传核查表</small>
+          </div>
+          <span class="belt-cta" id="beltCta">查看完整证据 →</span>
+        </a>
+      </div>
+
+      <aside class="cc-right">
+        <a class="profile-card" href="profile.html" aria-label="查看李国强能力画像">
+          <span class="pc-tag">002 / PROFILE</span>
+          <img class="pc-photo" src="assets/people/li-guoqiang-cutout.webp" alt="李国强，宇泰科技董事长">
+          <div class="pc-copy">
+            <div class="pc-kicker">董事长 <i></i> 李国强</div>
+            <h2>李国强</h2>
+            <div class="pc-role">宇泰科技董事长 · 宇泰高科云谷</div>
+            <div class="pc-rule"></div>
+            <div class="pc-three"><b>他的三问</b><span>现场到底怎样 · 哪里还不可信</span><span>下一步由谁核</span></div>
+            <span class="pc-link">查看完整能力画像 <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+        </a>
+        <div class="glass split-card">
+          <div class="split-title"><b>谁做了什么</b><span>分工写清楚</span></div>
           <div class="split-row"><span class="who">PEMS 原系统</span><b>设备与能耗原始数据</b><i>只读</i></div>
           <div class="split-row"><span class="who">本页离线整理</span><b>分层、证据、选项</b><i class="ai">未调用内网 AI</i></div>
           <div class="split-row"><span class="who">值班幕僚</span><b>提候选、补证据</b><i>建议</i></div>
@@ -226,92 +178,60 @@
         </div>
       </aside>
     </div>
-
-    <div class="stats">
-      <div class="stat"><small>待核疑点</small><b class="gold">04<i>处</i></b><div class="bar gold"><i style="width:44%"></i></div></div>
-      <div class="stat"><small>配电房离线</small><b id="statOffline">11<i>/ 91 只</i></b><div class="bar"><i style="width:12%"></i></div></div>
-      <div class="stat"><small>设备在线</small><b class="green" id="statOnline">24<i>/ 24</i></b><div class="bar green"><i style="width:100%"></i></div></div>
-      <div class="stat"><small>数据质量</small><b id="statDq">07<i>项</i></b><div class="bar"><i style="width:58%"></i></div></div>
-    </div>
-
-    <div class="section-head"><b>今日可继续看</b><span>其他页面只给结论，不堆原始界面</span></div>
-    <div class="recent">
-      <a class="mica-card" href="brief.html"><h3><i></i>01 晨报</h3><p>今天先看三件事：温度稳定、告警中心需判重、能耗口径有三套。</p><div class="meta-line"><span>3 条信号</span><span>06:20 更新</span></div></a>
-      <a class="mica-card" href="observe.html"><h3><i></i>02 观察台</h3><p>三个窗：能耗边界、下班后状态、数据中心运行；每个窗标清能看见什么。</p><div class="meta-line"><span>PEMS 只读</span><span>口径边界</span></div></a>
-      <a class="mica-card" href="decision.html"><h3><i></i>06 决策建议</h3><p>7 条观察分三层：1 件拍板、1 件转人工、2 件正常；未看完的列边界。</p><div class="meta-line"><span>1 件待拍板</span><span>A/B/C/D</span></div></a>
-    </div>
-    <div class="foot"><span>宇泰高科云谷 · 董事长工作台</span><span>只读观察 · 不自动控制 · 老板拍板</span><span>DEMO · 示范数据</span></div>
   </main>
 </div>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
+<script>
+(function(){
+  var nav=document.querySelector('.w11-mobiletabs'); if(!nav) return;
+  var a=nav.querySelector('a.active'); if(!a) return;
+  function center(){ nav.scrollLeft=Math.max(0,a.offsetLeft-(nav.clientWidth-a.offsetWidth)/2); }
+  center(); window.addEventListener('load',center);
+})();
+</script>
 <script>
 (function(){
   'use strict';
-  var $ = function(s){ return document.querySelector(s); };
-  var DECISION_KEY = 'yt_decision_YT-PEMS-001_v1';
-  var snap = null;
-  var FALLBACK = {
-    meta:{captured_at:'2026-12-23 19:48:38'},
-    summary:{total_devices:24, online_devices:24, total_power:5.09, pue:1.65},
-    energy:{
-      datacenter:{total_power_kw:5.09, pue:1.65},
-      power_room:{p_total_kw:162.4, devices_total:91, devices_offline:11},
-      office:{corrected_kw:12.668, raw_sum_value:12668}
-    },
-    data_quality:[1,2,3,4,5,6,7]
-  };
-  function pad(n){ return String(n).padStart(2,'0'); }
-  function fmt(n,d){ var v=Number(n); return isFinite(v)?v.toFixed(d==null?2:d):'—'; }
-  function fmtClock(ts){ var m=String(ts||'').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/); return m ? (m[2]+'-'+m[3]+' '+m[4]) : String(ts||''); }
-  function renderDate(){
-    var d=new Date(), wd=['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
-    var el=$('#topDate'); if(el) el.textContent=d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate())+' '+wd+' · '+pad(d.getHours())+':'+pad(d.getMinutes());
+  var $=function(s){return document.querySelector(s);};
+  var KEY='yt_decision_YT-PEMS-001_v1';
+  var snap=null;
+  var FALLBACK={meta:{captured_at:'2026-12-23 19:48:38'},summary:{total_devices:24,online_devices:24,total_power:5.09,pue:1.65},energy:{datacenter:{total_power_kw:5.09,pue:1.65},power_room:{p_total_kw:162.4,devices_total:91,devices_offline:11},office:{corrected_kw:12.668,raw_sum_value:12668}},data_quality:[1,2,3,4,5,6,7]};
+  function pad(n){return String(n).padStart(2,'0');}
+  function fmt(n,d){var v=Number(n);return isFinite(v)?v.toFixed(d==null?2:d):'—';}
+  function clock(){
+    var d=new Date(),el=$('#ccClock');
+    if(el) el.textContent=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' · '+pad(d.getHours())+':'+pad(d.getMinutes());
   }
-  function renderSnapshot(){
+  function render(){
     if(!snap) return;
-    var meta=snap.meta||{}, sum=snap.summary||{}, e=snap.energy||{};
-    var dc=e.datacenter||{}, pr=e.power_room||{}, off=e.office||{};
-    var dcP=Number(dc.total_power_kw!=null?dc.total_power_kw:sum.total_power);
-    var prP=Number(pr.p_total_kw);
-    var offKw=Number(off.corrected_kw);
-    var raw=off.raw_sum_value!=null?Number(off.raw_sum_value).toLocaleString('en-US'):'12,668';
-    var online=sum.online_devices!=null?sum.online_devices:24, total=sum.total_devices!=null?sum.total_devices:24;
+    var sum=snap.summary||{},e=snap.energy||{},dc=e.datacenter||{},pr=e.power_room||{},off=e.office||{};
+    var dcP=Number(dc.total_power_kw!=null?dc.total_power_kw:sum.total_power),pue=Number(dc.pue!=null?dc.pue:sum.pue);
+    var prP=Number(pr.p_total_kw),offline=pr.devices_offline!=null?pr.devices_offline:11,prTotal=pr.devices_total!=null?pr.devices_total:91;
+    var offKw=Number(off.corrected_kw),online=sum.online_devices!=null?sum.online_devices:24,total=sum.total_devices!=null?sum.total_devices:24;
     var dq=Array.isArray(snap.data_quality)?snap.data_quality.length:7;
-    var offline=pr.devices_offline!=null?pr.devices_offline:11, prTotal=pr.devices_total!=null?pr.devices_total:91;
-    if($('#snapTime')) $('#snapTime').textContent=fmtClock(meta.captured_at);
-    if($('#whyDc')) $('#whyDc').textContent=fmt(dcP,2)+' kW';
-    if($('#whyPue')) $('#whyPue').textContent=fmt(dc.pue!=null?dc.pue:sum.pue,2);
-    if($('#whyOffline')) $('#whyOffline').textContent=offline+' / '+prTotal;
-    if($('#whyOffice')) $('#whyOffice').textContent=fmt(offKw,2)+' kW';
-    if($('#whyRaw')) $('#whyRaw').textContent=raw;
-    if($('#statOffline')) $('#statOffline').innerHTML=offline+'<i>/ '+prTotal+' 只</i>';
-    if($('#statOnline')) $('#statOnline').innerHTML=online+'<i>/ '+total+'</i>';
-    if($('#statDq')) $('#statDq').innerHTML=pad(dq)+'<i>项</i>';
+    if($('#ccPower')) $('#ccPower').innerHTML=fmt(prP,1)+'<i>kW</i>';
+    if($('#ccOffline')) $('#ccOffline').innerHTML=offline+'<i>/ '+prTotal+' 只</i>';
+    if($('#ccDq')) $('#ccDq').innerHTML=pad(dq)+'<i>项</i>';
+    if($('#mapDc')) $('#mapDc').textContent=fmt(dcP,2)+' kW · PUE '+fmt(pue,2);
+    if($('#mapPower')) $('#mapPower').textContent='1F 配电房 · '+fmt(prP,1)+' kW';
+    if($('#mapPowerSub')) $('#mapPowerSub').textContent='电表 '+offline+' / '+prTotal+' 离线 · 观察盲区';
+    if($('#mapOffice')) $('#mapOffice').textContent=fmt(offKw,2)+' kW · 已修正';
+    if($('#mapHub')) $('#mapHub').textContent=online+' / '+total+' 在线';
+    if($('#mDc')) $('#mDc').textContent=fmt(dcP,2)+' kW · PUE '+fmt(pue,2);
+    if($('#mPower')) $('#mPower').textContent=fmt(prP,1)+' kW · '+offline+'/'+prTotal+' 离线';
+    if($('#mOffice')) $('#mOffice').textContent=fmt(offKw,2)+' kW · 已修正';
   }
-  function readRecord(){ try{return JSON.parse(localStorage.getItem(DECISION_KEY)||'null');}catch(e){return null;} }
-  function renderDecision(){
-    var r=readRecord(), chip=$('#decisionChip'), go=$('#decisionGo');
-    if(!chip||!go) return;
-    if(r&&r.choice){
-      chip.textContent='已拍板 · '+r.choice+' · '+(r.label||'');
-      go.innerHTML='查看完整回执 <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    }else{
-      chip.textContent='今日待拍板 · 01';
-      go.innerHTML='查看完整证据 <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    }
+  function readRecord(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}}
+  function decision(){
+    var r=readRecord(),k=$('#beltKicker'),t=$('#beltTitle'),sub=$('#beltSub'),cta=$('#beltCta');
+    if(!r||!r.choice){return;}
+    if(k) k.textContent='已拍板 · '+r.choice+' · '+(r.label||'');
+    if(t) t.textContent='您的决定：'+(r.label||'');
+    if(sub) sub.textContent='本机已留痕 · 不自动控制设备';
+    if(cta) cta.textContent='查看完整回执 →';
   }
-  window.addEventListener('storage',function(e){ if(e.key===DECISION_KEY) renderDecision(); });
-  renderDate(); renderDecision();
-  fetch('data/snapshot.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(d){
-    if(d&&d.energy){ snap=d; renderSnapshot(); }
-  }).catch(function(){
-    snap=FALLBACK; renderSnapshot();
-  });
-  setInterval(renderDate,60000);
-  // mobile tab auto-center
-  try{ var on=document.querySelector('.mobile-tabs .active'); if(on&&window.innerWidth<=900) on.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){}
+  window.addEventListener('storage',function(e){if(e.key===KEY) decision();});
+  clock(); decision(); setInterval(clock,60000);
+  fetch('data/snapshot.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(d){if(d&&d.energy){snap=d;render();}}).catch(function(){snap=FALLBACK;render();});
 })();
 </script>
 </body>
