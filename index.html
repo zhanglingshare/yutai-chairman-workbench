@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#17191c">
 <link rel="icon" href="data:,">
-<meta name="description" content="宇泰李国强工作台 00 指挥中心：把 PEMS 只读快照、园区态势、今日待拍板与董事长画像收进一屏；只读观察，不自动控制设备。">
+<meta name="description" content="宇泰李国强工作台 00 指挥中心：91 只电表点阵、三条能耗口径与告警漏斗，收成今天唯一一件待拍板的事；只读观察，不自动控制设备。">
 <title>00 指挥中心 · 宇泰 · 李国强工作台</title>
 <link rel="stylesheet" href="assets/win11.css">
 <link rel="stylesheet" href="assets/command-center.css">
+<link rel="stylesheet" href="assets/command-center-v2.css">
 <script src="assets/runtime-config.js" defer></script>
 <script src="assets/runtime.js" defer></script>
 </head>
@@ -48,190 +49,377 @@
     <a class="active" href="index.html">00 指挥中心</a><a href="brief.html">01 晨报</a><a href="observe.html">02 观察台</a><a href="yanpan.html">03 研判室</a><a href="ai-test.html">04 AI测试</a><a href="strategy.html">05 战略</a><a href="decision.html">06 决策</a><a href="profile.html">画像</a>
   </nav>
 
-  <main class="cc-main">
-    <section class="cc-stage">
-      <video autoplay muted loop playsinline poster="assets/decision/hero.webp"><source src="assets/decision/hero-loop.mp4" type="video/mp4"></video>
-      <div class="cc-stage-inner">
-        <div class="cc-copy">
-          <div class="cc-eyebrow">COMMAND CENTER <i></i> 云谷园区 <i></i> 2026-12-24</div>
-          <h1>云谷园区，<br><em>一屏在握。</em></h1>
-          <p class="cc-lead">4 个观察面、91 只配电表、24 路在线设备归拢到一屏；今天只有 <b>1 件事</b>需要您拍板。</p>
-          <div class="cc-actions">
-            <a class="cc-primary" href="decision.html">进入今日拍板 <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-            <span class="cc-note">只读观察 · 不控制设备 · 老板最终拍板</span>
-          </div>
-        </div>
-        <div class="cc-stats" aria-label="关键指标">
-          <div class="cc-stat big gold"><small>今日待拍板</small><b id="ccPending">01<i>件</i></b></div>
-          <div class="cc-stat"><small>1F 配电房负荷</small><b id="ccPower">162.4<i>kW</i></b></div>
-          <div class="cc-stat warn"><small>配电房电表离线</small><b id="ccOffline">11<i>/ 91 只</i></b></div>
-          <div class="cc-stat"><small>数据质量待核</small><b id="ccDq">07<i>项</i></b></div>
-        </div>
+  <main class="cc-main cm-main">
+    <div class="cm-head">
+      <div>
+        <div class="cm-eyebrow">COMMAND CENTER <i></i> 今日一句话</div>
+        <h1 id="cmHeadline">今天只有 <em id="cmTodayN">1</em> 件事，要您拍板。</h1>
+        <p class="cm-sub" id="cmSubline">其余 90 个数据点都在说同一句话：系统在转，但有 <b id="cmDqLine">7 处</b>数字还不能信。</p>
       </div>
-    </section>
+      <div class="cm-head-stat">
+        <b id="cmDqBig">7</b>
+        <span>项待核 / <span id="cmTopMeta">91 表 · 24 路</span></span>
+      </div>
+    </div>
 
-    <div class="cc-grid">
-      <div class="cc-left">
-        <section class="glass campus-panel">
-          <div class="campus-head"><b><i></i>园区态势</b><span>8F 微模块 · 1F 配电房 · 办公分表</span></div>
-          <div class="campus-map">
-            <svg viewBox="0 0 820 310" role="img" aria-label="云谷园区能耗与采集关系示意">
-              <defs>
-                <linearGradient id="fBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#334c5b"/><stop offset="1" stop-color="#1a2933"/></linearGradient>
-                <linearGradient id="rBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a34"/><stop offset="1" stop-color="#0d161c"/></linearGradient>
-                <linearGradient id="tBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#557285"/><stop offset="1" stop-color="#2d4351"/></linearGradient>
-                <linearGradient id="fGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#514331"/><stop offset="1" stop-color="#2a241c"/></linearGradient>
-                <linearGradient id="rGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d261d"/><stop offset="1" stop-color="#181511"/></linearGradient>
-                <linearGradient id="tGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#806746"/><stop offset="1" stop-color="#463a29"/></linearGradient>
-                <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
-              </defs>
-              <!-- floor shadows -->
-              <ellipse cx="208" cy="226" rx="92" ry="22" fill="#000" opacity=".34" filter="url(#softGlow)"/>
-              <ellipse cx="442" cy="232" rx="122" ry="28" fill="#ffbd66" opacity=".10" filter="url(#softGlow)"/>
-              <ellipse cx="654" cy="224" rx="96" ry="22" fill="#000" opacity=".34" filter="url(#softGlow)"/>
-              <!-- connectors to read-only hub -->
-              <path d="M268 88 C334 76 388 56 455 43" fill="none" stroke="#60cdff" stroke-width="1.3" stroke-dasharray="4 6" opacity=".55"/>
-              <path d="M450 131 C454 106 459 86 469 60" fill="none" stroke="#ffbd66" stroke-width="1.3" stroke-dasharray="4 6" opacity=".62"/>
-              <path d="M628 98 C582 84 538 62 494 43" fill="none" stroke="#60cdff" stroke-width="1.3" stroke-dasharray="4 6" opacity=".55"/>
-              <circle cx="474" cy="40" r="34" fill="#60cdff" opacity=".13" filter="url(#softGlow)"/>
-              <circle cx="474" cy="40" r="17" fill="rgba(12,21,28,.92)" stroke="#60cdff" stroke-width="1.2" opacity=".95"/>
-              <circle cx="474" cy="40" r="9" fill="none" stroke="#9ee5ff" stroke-width="1" opacity=".7"/>
-              <circle cx="474" cy="40" r="3" fill="#bdeeff"/>
-              <text x="474" y="15" text-anchor="middle" class="sv-hub">PEMS 只读采集</text>
-              <text x="474" y="76" text-anchor="middle" class="sv-sub" id="mapHub">24 / 24 在线</text>
+    <div class="cm-grid">
+      <div class="cm-left">
 
-              <!-- 8F tower -->
-              <polygon points="150,95 176,79 268,79 242,95" fill="url(#tBlue)" stroke="rgba(150,222,255,.4)" stroke-width=".8"/>
-              <rect x="150" y="95" width="92" height="120" fill="url(#fBlue)" stroke="rgba(150,222,255,.32)" stroke-width=".8"/>
-              <polygon points="242,95 268,79 268,199 242,215" fill="url(#rBlue)" stroke="rgba(150,222,255,.22)" stroke-width=".8"/>
-              <g stroke="#8fe5ff" stroke-width="2.1" stroke-dasharray="3 10" opacity=".55">
-                <line x1="166" y1="111" x2="166" y2="194"/><line x1="183" y1="111" x2="183" y2="194"/><line x1="200" y1="111" x2="200" y2="194"/><line x1="217" y1="111" x2="217" y2="194"/><line x1="230" y1="111" x2="230" y2="194"/>
-              </g>
-              <line x1="208" y1="79" x2="208" y2="64" stroke="#8fe5ff" stroke-width="1" opacity=".6"/>
-              <circle cx="208" cy="63" r="2" fill="#8fe5ff"><animate attributeName="opacity" values="1;.3;1" dur="2.4s" repeatCount="indefinite"/></circle>
-              <text x="118" y="48" class="sv-label">8F 微模块</text>
-              <text x="118" y="64" class="sv-sub" id="mapDc">5.09 kW · PUE 1.65</text>
-
-              <!-- 1F power room -->
-              <ellipse class="pulse-ring" cx="437" cy="183" rx="83" ry="55" fill="none" stroke="#ffbd66" stroke-width="1" opacity=".5"/>
-              <polygon points="368,148 396,131 532,131 504,148" fill="url(#tGold)" stroke="rgba(255,205,140,.46)" stroke-width=".8"/>
-              <rect x="368" y="148" width="136" height="76" fill="url(#fGold)" stroke="rgba(255,205,140,.4)" stroke-width=".8"/>
-              <polygon points="504,148 532,131 532,207 504,224" fill="url(#rGold)" stroke="rgba(255,205,140,.25)" stroke-width=".8"/>
-              <g stroke="#ffbd66" stroke-width="1.5" stroke-dasharray="10 5" opacity=".34">
-                <line x1="382" y1="166" x2="490" y2="166"/><line x1="382" y1="181" x2="490" y2="181"/><line x1="382" y1="196" x2="490" y2="196"/><line x1="382" y1="211" x2="490" y2="211"/>
-              </g>
-              <circle cx="528" cy="142" r="3.2" fill="#ffbd66"><animate attributeName="opacity" values="1;.25;1" dur="1.8s" repeatCount="indefinite"/></circle>
-              <text x="350" y="258" class="sv-label" id="mapPower">1F 配电房 · 162.4 kW</text>
-              <text x="350" y="274" class="sv-sub gold" id="mapPowerSub">电表 11 / 91 离线 · 观察盲区</text>
-
-              <!-- office -->
-              <polygon points="602,112 628,96 720,96 694,112" fill="url(#tBlue)" stroke="rgba(150,222,255,.4)" stroke-width=".8"/>
-              <rect x="602" y="112" width="92" height="102" fill="url(#fBlue)" stroke="rgba(150,222,255,.32)" stroke-width=".8"/>
-              <polygon points="694,112 720,96 720,198 694,214" fill="url(#rBlue)" stroke="rgba(150,222,255,.22)" stroke-width=".8"/>
-              <g stroke="#8fe5ff" stroke-width="2.1" stroke-dasharray="3 10" opacity=".48">
-                <line x1="617" y1="127" x2="617" y2="198"/><line x1="634" y1="127" x2="634" y2="198"/><line x1="651" y1="127" x2="651" y2="198"/><line x1="668" y1="127" x2="668" y2="198"/><line x1="682" y1="127" x2="682" y2="198"/>
-              </g>
-              <text x="582" y="68" class="sv-label">办公分表</text>
-              <text x="582" y="84" class="sv-sub" id="mapOffice">12.67 kW · 已修正</text>
-            </svg>
+        <!-- ① 91 只电表 -->
+        <section class="cm-card cm-meters" id="cmMeters" aria-labelledby="cmMetersTitle">
+          <div class="cm-card-h">
+            <h2 id="cmMetersTitle"><span id="cmMeterCount">91</span> 只电表，<span id="cmOnlineWord">80</span> 只在说真话</h2>
+            <span>每格 = 1 只表 · 悬停看详情</span>
           </div>
-          <div class="campus-mobile">
-            <div><b>8F 微模块</b><span id="mDc">5.09 kW · PUE 1.65</span></div>
-            <div><b>1F 配电房</b><span class="gold" id="mPower">162.4 kW · 11/91 离线</span></div>
-            <div><b>办公分表</b><span id="mOffice">12.67 kW · 已修正</span></div>
+          <div class="cm-meter-body">
+            <div class="cm-matrix" id="cmMatrix" role="group" aria-label="1F 配电房电表状态点阵，共 91 只"></div>
+            <div class="cm-meter-side">
+              <div class="cm-online"><span id="cmOnlineBig">80</span><span id="cmOnlineTotal">/ 91</span><small>在线</small></div>
+              <p class="cm-meter-desc">共 <b id="cmOfflineN">11</b> 只离线，其中 <b id="cmKeyN">3</b> 只影响 1F 配电统计口径。<br>修好这 <b id="cmKeyN2">3</b> 只，待核项 <b><span id="cmDqNow">7</span> → <span id="cmDqAfter">4</span></b>。</p>
+              <div class="cm-info" id="cmMeterInfo" aria-live="polite">
+                <div class="cm-info-top"><b id="cmInfoTitle">1F-C01 · 离线 6 小时</b><i id="cmInfoBadge">关键离线</i></div>
+                <p id="cmInfoDesc">电容柜 · 影响 1F 配电统计口径</p>
+                <small id="cmInfoAction">建议：列入本次核查</small>
+              </div>
+            </div>
           </div>
-          <div class="campus-foot">
-            <div class="legend"><span><i></i>已接入只读数据</span><span><i class="dash"></i>口径待打通</span><span><i class="dot"></i>在线</span></div>
-            <span>局部不代表全局 · 不做简单加总</span>
+          <div class="cm-meter-foot">
+            <div class="cm-legend">
+              <span><i></i>在线 <b id="cmLegendOnline">80</b></span>
+              <span><i class="off"></i>离线 <b id="cmLegendOffline">11</b></span>
+              <span><i class="idle"></i>备用 / 未启用 0</span>
+            </div>
+            <span>点阵 → 一眼看漏哪张表</span>
           </div>
         </section>
 
-        <a class="decision-belt" href="decision.html">
-          <div class="belt-left">
-            <div class="belt-kicker"><i></i><span id="beltKicker">今日唯一待拍板 · YT-PEMS-001</span></div>
-            <b id="beltTitle">批准一次 3 天数据口径核查</b>
-            <small id="beltSub">主责 运维 / 弱电 · 时限 3 个工作日 · 验收物 回传核查表</small>
+        <!-- ② 三条口径 -->
+        <section class="cm-card cm-scopes" id="cmScopes" aria-labelledby="cmScopesTitle">
+          <div class="cm-card-h">
+            <h2 id="cmScopesTitle">三条口径，不能相加</h2>
+            <span>同一时刻 · 三个计量边界</span>
           </div>
-          <span class="belt-cta" id="beltCta">查看完整证据 →</span>
-        </a>
+          <div class="cm-scope">
+            <div class="cm-scope-name"><b>8F 微模块</b> · UPS/IT</div>
+            <div class="cm-track" title="条形长度仅示意，不按数值比例"><div class="cm-fill cyan" id="cmDcFill" style="width:34%"></div></div>
+            <div class="cm-scope-val"><span id="cmDcVal">5.09</span><i>kW</i><i>IT 负载</i></div>
+          </div>
+          <div class="cm-scope">
+            <div class="cm-scope-name"><b>1F 配电房</b> · 1P01 进线</div>
+            <div class="cm-track" title="条形长度仅示意，不按数值比例"><div class="cm-fill gold" id="cmPrFill" style="width:88%"></div></div>
+            <div class="cm-scope-val"><span id="cmPrVal">162.4</span><i>kW</i><i>实时波动</i></div>
+          </div>
+          <div class="cm-scope">
+            <div class="cm-scope-name"><b>A 栋 8F</b> · 办公 5 块分表</div>
+            <div class="cm-track" title="条形长度仅示意，不按数值比例"><div class="cm-fill green" id="cmOfficeFill" style="width:39%"></div></div>
+            <div class="cm-scope-val"><span id="cmOfficeVal">12.67</span><i>kW</i><i>已修正</i></div>
+          </div>
+          <div class="cm-neq">
+            <span class="sign">≠</span>
+            <span>三个数字不是同一个边界，<b>相加没有意义</b></span>
+            <span class="sum" id="cmSumWarn">不是 180.16 kW</span>
+          </div>
+        </section>
+
+        <!-- ③ 500 条告警漏斗 -->
+        <section class="cm-card cm-alarms" id="cmAlarms" aria-labelledby="cmAlarmsTitle">
+          <div class="cm-card-h">
+            <h2 id="cmAlarmsTitle"><span id="flTotalLabel">500</span> 条告警，其实是 1 个问题</h2>
+            <span>查看收敛漏斗 · 昨天</span>
+          </div>
+          <div class="cm-funnel">
+            <div class="cm-frow">
+              <div class="cm-fnum" id="flTotal">500</div>
+              <div class="cm-ftrack"><div class="cm-fbar" id="flBar1" style="width:100%;--d:0"></div></div>
+              <div class="cm-flabel">历史告警</div>
+            </div>
+            <div class="cm-frow">
+              <div class="cm-fnum" id="flRepeat">162</div>
+              <div class="cm-ftrack"><div class="cm-fbar" id="flBar2" style="width:32.4%;--d:1"></div></div>
+              <div class="cm-flabel">同一规则重复触发</div>
+            </div>
+            <div class="cm-frow">
+              <div class="cm-fnum" id="flSame">19</div>
+              <div class="cm-ftrack"><div class="cm-fbar" id="flBar3" style="width:3.8%;--d:2"></div></div>
+              <div class="cm-flabel">同一分钟、同一原因</div>
+            </div>
+            <div class="cm-frow">
+              <div class="cm-fnum" id="flOne">1</div>
+              <div class="cm-ftrack"><div class="cm-fbar" id="flBar4" style="width:1.2%;--d:3"></div></div>
+              <div class="cm-flabel">待确认（疑似规则 Bug）</div>
+            </div>
+          </div>
+        </section>
       </div>
 
-      <aside class="cc-right">
-        <a class="profile-card" href="profile.html" aria-label="查看李国强能力画像">
-          <span class="pc-tag">002 / PROFILE</span>
-          <img class="pc-photo" src="assets/people/li-guoqiang-cutout.webp" alt="李国强，宇泰科技董事长">
-          <div class="pc-copy">
-            <div class="pc-kicker">董事长 <i></i> 李国强</div>
-            <h2>李国强</h2>
-            <div class="pc-role">宇泰科技董事长 · 宇泰高科云谷</div>
-            <div class="pc-rule"></div>
-            <div class="pc-three"><b>他的三问</b><span>现场到底怎样 · 哪里还不可信</span><span>下一步由谁核</span></div>
-            <span class="pc-link">查看完整能力画像 <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <aside class="cm-right">
+        <!-- ④ 唯一待拍板 -->
+        <section class="cm-card cm-today" id="cmToday" aria-labelledby="cmTodayTitle">
+          <div class="cm-today-k"><i></i><span id="cmTodayK">TODAY · 唯一待拍板</span></div>
+          <h2 id="cmTodayTitle">批准一次<br>3 天数据口径核查</h2>
+          <p class="cm-today-sub" id="cmTodaySub">YT-PEMS-001 · 运维 / 弱电 · 验收物：回传核查表</p>
+          <div class="cm-flow" aria-label="4 个疑点，打包成 1 件核查，3 个工作日">
+            <div class="cm-flow-box"><b>4</b><span>个疑点</span></div>
+            <span class="cm-flow-arr">→</span>
+            <div class="cm-flow-box"><b>1</b><span>件核查</span></div>
+            <span class="cm-flow-arr">→</span>
+            <div class="cm-flow-box"><b>3</b><span>个工作日</span></div>
           </div>
-        </a>
-        <div class="glass split-card">
-          <div class="split-title"><b>谁做了什么</b><span>分工写清楚</span></div>
-          <div class="split-row"><span class="who">PEMS 原系统</span><b>设备与能耗原始数据</b><i>只读</i></div>
-          <div class="split-row"><span class="who">本页离线整理</span><b>分层、证据、选项</b><i class="ai">未调用内网 AI</i></div>
-          <div class="split-row"><span class="who">值班幕僚</span><b>提候选、补证据</b><i>建议</i></div>
-          <div class="split-row"><span class="who">李国强</span><b>最终拍板与授权</b><i class="you">决定</i></div>
-        </div>
+          <div class="cm-preview">
+            <div class="cm-prev-title">如果选 <b>A · 采纳核查</b>，3 天后</div>
+            <div class="cm-prev-grid">
+              <div class="cm-prev-item"><small>待核项</small><b><span id="cmPrevDqNow">7</span> → <em id="cmPrevDqAfter">4</em></b></div>
+              <div class="cm-prev-item"><small>口径统一</small><b>3 <small style="display:inline;font-family:var(--sans);font-size:9px;color:#8b99a5">项</small></b></div>
+              <div class="cm-prev-item"><small>工时</small><b>3 <small style="display:inline;font-family:var(--sans);font-size:9px;color:#8b99a5">d</small></b></div>
+            </div>
+          </div>
+          <div class="cm-actions">
+            <a class="cm-btn primary" id="cmPrimary" href="decision.html">看 4 个选项 <span aria-hidden="true">→</span></a>
+            <button class="cm-btn ghost" id="cmSnooze" type="button" aria-pressed="false">搁置</button>
+          </div>
+          <p class="cm-today-note" id="cmTodayNote">其余 <span id="cmRest90">90</span> 个观察点不用您看——它们都指向这 1 件事。</p>
+        </section>
+
+        <!-- ⑤ 董事长先看这三问 -->
+        <section class="cm-card cm-questions" aria-labelledby="cmQTitle">
+          <h2 id="cmQTitle">董事长先看这三问</h2>
+          <a class="cm-q" href="#cmMeters"><i>①</i><span>这 11 只表离线，会影响哪几个数字？</span><em>→</em></a>
+          <a class="cm-q" href="#cmScopes"><i>②</i><span>三条口径，哪一条最可信？</span><em>→</em></a>
+          <a class="cm-q" href="decision.html"><i>③</i><span>这 1 件核查，要谁做、多久回？</span><em>→</em></a>
+        </section>
+
+        <!-- ⑥ 动效规则 -->
+        <section class="cm-card cm-motion" aria-labelledby="cmMotionTitle">
+          <h2 id="cmMotionTitle">动画 · 只给状态变化</h2>
+          <div class="cm-mrow"><i></i><span>入场：点阵逐格亮起 620ms</span></div>
+          <div class="cm-mrow gold"><i></i><span>点「采纳」：待核项 7 → 4 数字滚动</span></div>
+          <div class="cm-mrow green"><i></i><span>离线表修好：红点 → 青点，1 秒</span></div>
+          <div class="cm-mrow muted"><i></i><span>不做：粒子、扫光、自动播放视频</span></div>
+        </section>
       </aside>
     </div>
+
+    <footer class="cm-foot">
+      <span>只读观察 · 不控制设备 · 不替代正式报警</span>
+      <span id="cmCapture">数据：YT-PEMS-001 只读快照 · 2026-12-23 19:48</span>
+      <span>示范图 · 指挥中心 v2</span>
+    </footer>
   </main>
 </div>
-<script>
-(function(){
-  var nav=document.querySelector('.w11-mobiletabs'); if(!nav) return;
-  var a=nav.querySelector('a.active'); if(!a) return;
-  function center(){ nav.scrollLeft=Math.max(0,a.offsetLeft-(nav.clientWidth-a.offsetWidth)/2); }
-  center(); window.addEventListener('load',center);
-})();
-</script>
+<div class="cm-toast" id="cmToast" role="status" aria-live="polite"></div>
+
 <script>
 (function(){
   'use strict';
   var $=function(s){return document.querySelector(s);};
   var KEY='yt_decision_YT-PEMS-001_v1';
-  var snap=null;
-  var FALLBACK={meta:{captured_at:'2026-12-23 19:48:38'},summary:{total_devices:24,online_devices:24,total_power:5.09,pue:1.65},energy:{datacenter:{total_power_kw:5.09,pue:1.65},power_room:{p_total_kw:162.4,devices_total:91,devices_offline:11},office:{corrected_kw:12.668,raw_sum_value:12668}},data_quality:[1,2,3,4,5,6,7]};
+  var SNAP={total:91,online:80,offline:11,dq:7,devices:24,dc:5.09,pr:162.4,office:12.668};
+  var OFFLINE_SLOTS=[2,10,14,21,26,33,37,41,60,68,82];
+  var OFFLINE_DEFS=[
+    {type:'电容柜',id:'1F-C01',key:true,age:'离线 6 小时',impact:'电容柜 · 影响 1F 配电统计口径',action:'建议：列入本次核查'},
+    {type:'备用',id:'1F-S01',key:false,age:'离线 · 待确认',impact:'备用回路 · 不纳入关键口径',action:'建议：常规排查'},
+    {type:'未命名',id:'1F-U01',key:false,age:'离线 · 待确认',impact:'未命名回路 · 待确认计量边界',action:'建议：补录回路名称'},
+    {type:'备用',id:'1F-S02',key:false,age:'离线 · 待确认',impact:'备用回路 · 不纳入关键口径',action:'建议：常规排查'},
+    {type:'未命名',id:'1F-U02',key:false,age:'离线 · 待确认',impact:'未命名回路 · 待确认计量边界',action:'建议：补录回路名称'},
+    {type:'备用',id:'1F-S03',key:false,age:'离线 · 待确认',impact:'备用回路 · 不纳入关键口径',action:'建议：常规排查'},
+    {type:'未命名',id:'1F-U03',key:true,age:'离线 6 小时',impact:'未命名回路 · 影响 1F 配电统计口径',action:'建议：列入本次核查'},
+    {type:'未命名',id:'1F-U04',key:false,age:'离线 · 待确认',impact:'未命名回路 · 待确认计量边界',action:'建议：补录回路名称'},
+    {type:'备用',id:'1F-S04',key:false,age:'离线 · 待确认',impact:'备用回路 · 不纳入关键口径',action:'建议：常规排查'},
+    {type:'电容柜',id:'1F-C02',key:false,age:'离线 · 待确认',impact:'电容柜 · 待确认计量边界',action:'建议：常规排查'},
+    {type:'未命名',id:'1F-U05',key:true,age:'离线 6 小时',impact:'未命名回路 · 影响 1F 配电统计口径',action:'建议：列入本次核查'}
+  ];
+  var meters=[], defaultMeter=null;
+
   function pad(n){return String(n).padStart(2,'0');}
   function fmt(n,d){var v=Number(n);return isFinite(v)?v.toFixed(d==null?2:d):'—';}
   function clock(){
     var d=new Date(),el=$('#ccClock');
     if(el) el.textContent=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' · '+pad(d.getHours())+':'+pad(d.getMinutes());
   }
-  function render(){
-    if(!snap) return;
-    var sum=snap.summary||{},e=snap.energy||{},dc=e.datacenter||{},pr=e.power_room||{},off=e.office||{};
-    var dcP=Number(dc.total_power_kw!=null?dc.total_power_kw:sum.total_power),pue=Number(dc.pue!=null?dc.pue:sum.pue);
-    var prP=Number(pr.p_total_kw),offline=pr.devices_offline!=null?pr.devices_offline:11,prTotal=pr.devices_total!=null?pr.devices_total:91;
-    var offKw=Number(off.corrected_kw),online=sum.online_devices!=null?sum.online_devices:24,total=sum.total_devices!=null?sum.total_devices:24;
-    var dq=Array.isArray(snap.data_quality)?snap.data_quality.length:7;
-    if($('#ccPower')) $('#ccPower').innerHTML=fmt(prP,1)+'<i>kW</i>';
-    if($('#ccOffline')) $('#ccOffline').innerHTML=offline+'<i>/ '+prTotal+' 只</i>';
-    if($('#ccDq')) $('#ccDq').innerHTML=pad(dq)+'<i>项</i>';
-    if($('#mapDc')) $('#mapDc').textContent=fmt(dcP,2)+' kW · PUE '+fmt(pue,2);
-    if($('#mapPower')) $('#mapPower').textContent='1F 配电房 · '+fmt(prP,1)+' kW';
-    if($('#mapPowerSub')) $('#mapPowerSub').textContent='电表 '+offline+' / '+prTotal+' 离线 · 观察盲区';
-    if($('#mapOffice')) $('#mapOffice').textContent=fmt(offKw,2)+' kW · 已修正';
-    if($('#mapHub')) $('#mapHub').textContent=online+' / '+total+' 在线';
-    if($('#mDc')) $('#mDc').textContent=fmt(dcP,2)+' kW · PUE '+fmt(pue,2);
-    if($('#mPower')) $('#mPower').textContent=fmt(prP,1)+' kW · '+offline+'/'+prTotal+' 离线';
-    if($('#mOffice')) $('#mOffice').textContent=fmt(offKw,2)+' kW · 已修正';
+  function toast(msg){
+    var el=$('#cmToast'); if(!el) return;
+    el.textContent=msg; el.classList.add('show');
+    clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('show');},2600);
   }
   function readRecord(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}}
-  function decision(){
-    var r=readRecord(),k=$('#beltKicker'),t=$('#beltTitle'),sub=$('#beltSub'),cta=$('#beltCta');
-    if(!r||!r.choice){return;}
-    if(k) k.textContent='已拍板 · '+r.choice+' · '+(r.label||'');
-    if(t) t.textContent='您的决定：'+(r.label||'');
-    if(sub) sub.textContent='本机已留痕 · 不自动控制设备';
-    if(cta) cta.textContent='查看完整回执 →';
+
+  function buildMeters(total, offline){
+    var offMap={};
+    for(var j=0;j<Math.min(offline,OFFLINE_DEFS.length);j++){
+      offMap[OFFLINE_SLOTS[j]]=OFFLINE_DEFS[j];
+    }
+    meters=[];
+    for(var i=0;i<total;i++){
+      if(offMap[i]){
+        var d=offMap[i];
+        meters.push({i:i,online:false,key:!!d.key,type:d.type,id:d.id,age:d.age,impact:d.impact,action:d.action});
+      }else{
+        meters.push({i:i,online:true,key:false,type:'配电表',id:'1F-表 '+pad(i+1),age:'在线',impact:'正常采集 · 计入 1F 配电合计',action:'无需处理'});
+      }
+    }
+    var host=$('#cmMatrix'); if(!host) return;
+    host.innerHTML=meters.map(function(m){
+      var cls='cm-dot'+(m.online?'':' off')+(m.key?' key':'');
+      var label=m.id+' · '+(m.online?'在线':m.age);
+      return '<button type="button" class="'+cls+'" style="--i:'+m.i+'" data-i="'+m.i+'" aria-label="'+label+'"></button>';
+    }).join('');
+    defaultMeter=meters.filter(function(m){return !m.online&&m.key;})[0] || meters.filter(function(m){return !m.online;})[0] || meters[0];
+    if(defaultMeter) showMeter(defaultMeter);
   }
-  window.addEventListener('storage',function(e){if(e.key===KEY) decision();});
-  clock(); decision(); setInterval(clock,60000);
-  fetch('data/snapshot.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(d){if(d&&d.energy){snap=d;render();}}).catch(function(){snap=FALLBACK;render();});
+
+  function showMeter(m){
+    if(!m) return;
+    var title=$('#cmInfoTitle'), badge=$('#cmInfoBadge'), desc=$('#cmInfoDesc'), action=$('#cmInfoAction');
+    if(!title) return;
+    title.textContent=m.id+' · '+(m.online?'在线':m.age);
+    badge.textContent=m.online?'正常':(m.key?'关键离线':'离线');
+    badge.style.color=m.online?'#8fe0b1':(m.key?'#ffbd66':'#a9b5c0');
+    badge.style.borderColor=m.online?'rgba(114,211,154,.3)':(m.key?'rgba(255,189,102,.3)':'rgba(255,255,255,.14)');
+    desc.textContent=m.online?'正常采集 · 计入 1F 配电合计':m.impact;
+    action.textContent=m.online?'无需处理':m.action;
+    action.style.color=m.online?'#8f9eaa':(m.key?'#ffcf8b':'#98a7b3');
+    var info=$('#cmMeterInfo');
+    if(info){ info.style.borderColor=m.key?'rgba(255,189,102,.22)':'rgba(255,255,255,.09)'; }
+  }
+
+  function barW(v,max){
+    var x=Number(v), m=Number(max);
+    if(!isFinite(x)||x<=0) return 12;
+    if(!isFinite(m)||m<=0) m=x;
+    return Math.max(16,Math.min(92,22+70*Math.log(x+1)/Math.log(m+1)));
+  }
+
+  function updateNumbers(s){
+    var total=s.total, offline=s.offline, online=s.online, dq=s.dq;
+    var keyN=Math.min(3,offline), after=Math.max(0,dq-keyN);
+    buildMeters(total,offline);
+
+    var set=function(sel,val){var el=$(sel); if(el) el.textContent=val;};
+    set('#cmMeterCount',total);
+    set('#cmOnlineWord',online);
+    set('#cmOnlineBig',online);
+    set('#cmOnlineTotal','/ '+total);
+    set('#cmOfflineN',offline);
+    set('#cmKeyN',keyN);
+    set('#cmKeyN2',keyN);
+    set('#cmDqNow',dq);
+    set('#cmDqAfter',after);
+    set('#cmDqBig',dq);
+    set('#cmDqLine',dq+' 处');
+    set('#cmRest90',Math.max(0,total-1));
+    set('#cmLegendOnline',online);
+    set('#cmLegendOffline',offline);
+    set('#cmTopMeta',total+' 表 · '+s.devices+' 路');
+    set('#cmPrevDqNow',dq);
+    set('#cmPrevDqAfter',after);
+    set('#cmDqLine',dq+' 处');
+    var headline=$('#cmHeadline');
+    if(headline && !headline.dataset.done){ headline.innerHTML='今天只有 <em id="cmTodayN">1</em> 件事，要您拍板。'; }
+    var sub=$('#cmSubline');
+    if(sub && !sub.dataset.done){ sub.innerHTML='其余 '+(total-1)+' 个数据点都在说同一句话：系统在转，但有 <b id="cmDqLine">'+dq+' 处</b>数字还不能信。'; }
+
+    // 三条口径
+    set('#cmDcVal',fmt(s.dc,2));
+    set('#cmPrVal',fmt(s.pr,1));
+    set('#cmOfficeVal',fmt(s.office,2));
+    var dcFill=$('#cmDcFill'), prFill=$('#cmPrFill'), officeFill=$('#cmOfficeFill');
+    if(dcFill) dcFill.style.width=barW(s.dc,s.pr).toFixed(1)+'%';
+    if(prFill) prFill.style.width=barW(s.pr,s.pr).toFixed(1)+'%';
+    if(officeFill) officeFill.style.width=barW(s.office,s.pr).toFixed(1)+'%';
+    set('#cmSumWarn','不是 '+fmt(s.dc+s.pr+s.office,2)+' kW');
+  }
+
+  function applySnapshot(snap){
+    var sum=snap.summary||{}, e=snap.energy||{}, dc=e.datacenter||{}, pr=e.power_room||{}, off=e.office||{};
+    var prTotal=Number(pr.devices_total||SNAP.total);
+    var offline=Number(pr.devices_offline!=null?pr.devices_offline:SNAP.offline);
+    var online=pr.devices_online!=null?Number(pr.devices_online):Math.max(0,prTotal-offline);
+    var dq=Array.isArray(snap.data_quality)?snap.data_quality.length:SNAP.dq;
+    var devices=Number(sum.total_devices||SNAP.devices);
+    var s={
+      total:prTotal,
+      offline:offline,
+      online:online,
+      dq:dq,
+      devices:devices,
+      dc:Number(dc.total_power_kw!=null?dc.total_power_kw:SNAP.dc),
+      pr:Number(pr.p_total_kw!=null?pr.p_total_kw:SNAP.pr),
+      office:Number(off.corrected_kw!=null?off.corrected_kw:SNAP.office)
+    };
+    SNAP=s;
+    updateNumbers(s);
+    if(snap.meta && snap.meta.captured_at){
+      var cap=$('#cmCapture');
+      if(cap) cap.textContent='数据：YT-PEMS-001 只读快照 · '+String(snap.meta.captured_at).slice(0,16);
+    }
+    var alarms=(snap.alarms||{}).alarms || snap.alarms || {};
+    if(alarms.total){
+      var total=Number(alarms.total)||500;
+      var repeat=1;
+      (alarms.active||[]).forEach(function(a){ if(a.code==='PWR-005' && Number(a.count)>repeat) repeat=Number(a.count); });
+      var same=(alarms.common_cause_event&&Number(alarms.common_cause_event.count))||19;
+      var one=(alarms.stats&&Number(alarms.stats.pending))||1;
+      var set=function(sel,v){var el=$(sel); if(el) el.textContent=v;};
+      set('#flTotal',total); set('#flTotalLabel',total);
+      set('#flRepeat',repeat); set('#flSame',same); set('#flOne',one);
+      function sw(sel,pct){var el=$(sel); if(el) el.style.width=Math.max(1.1,Math.min(100,pct)).toFixed(1)+'%';}
+      sw('#flBar1',100); sw('#flBar2',repeat/total*100); sw('#flBar3',same/total*100); sw('#flBar4',one/total*100);
+      var t=$('#cmAlarmsTitle'); if(t) t.innerHTML='<span>'+total+'</span> 条告警，其实是 1 个问题';
+    }
+  }
+
+  function applyDecision(r){
+    if(!r||!r.choice) return;
+    var k=$('#cmTodayK'), title=$('#cmTodayTitle'), sub=$('#cmTodaySub'), primary=$('#cmPrimary'), note=$('#cmTodayNote'), h=$('#cmHeadline'), n=$('#cmTodayN');
+    if(k) k.textContent='TODAY · 已拍板';
+    if(title) title.textContent='您的决定：'+(r.label||r.choice);
+    if(sub) sub.textContent='本机已留痕 · 不自动控制设备 · 回执见决策页';
+    if(primary) primary.innerHTML='查看完整回执 <span aria-hidden="true">→</span>';
+    if(n) n.textContent='0';
+    if(h){ h.dataset.done='1'; h.innerHTML='今天的事，<em style="color:#8fe0b1">已拍板。</em>'; }
+    var subline=$('#cmSubline'); if(subline){ subline.dataset.done='1'; subline.innerHTML='本机已记录您的选择；系统只读观察，不自动改动任何设备或阈值。'; }
+    if(note) note.textContent='已拍板；其余 90 个观察点继续由值班 / 运维跟进。';
+  }
+
+  // 交互
+  var matrix=$('#cmMatrix');
+  if(matrix){
+    matrix.addEventListener('mouseover',function(e){
+      var b=e.target.closest('.cm-dot'); if(!b) return;
+      showMeter(meters[Number(b.dataset.i)]);
+    });
+    matrix.addEventListener('focusin',function(e){
+      var b=e.target.closest('.cm-dot'); if(!b) return;
+      showMeter(meters[Number(b.dataset.i)]);
+    });
+    matrix.addEventListener('mouseleave',function(){ if(defaultMeter) showMeter(defaultMeter); });
+  }
+  var snooze=$('#cmSnooze');
+  if(snooze){
+    snooze.addEventListener('click',function(){
+      var pressed=this.getAttribute('aria-pressed')==='true';
+      this.setAttribute('aria-pressed',String(!pressed));
+      this.textContent=pressed?'搁置':'已搁置';
+      toast(pressed?'已取消搁置':'已记下搁置；只在本机留痕，不自动改任何状态');
+    });
+  }
+  var smooth=document.querySelectorAll('a.cm-q[href^="#"]');
+  smooth.forEach(function(a){
+    a.addEventListener('click',function(e){
+      var t=document.querySelector(this.getAttribute('href'));
+      if(!t) return; e.preventDefault();
+      t.scrollIntoView({behavior:'smooth',block:'center'});
+      t.style.boxShadow='0 0 0 1px rgba(96,205,255,.45),0 14px 34px rgba(0,0,0,.2)';
+      setTimeout(function(){t.style.boxShadow='';},1500);
+    });
+  });
+
+  // 初始化
+  clock(); setInterval(clock,60000);
+  updateNumbers(SNAP);
+  applyDecision(readRecord());
+  window.addEventListener('storage',function(e){ if(e.key===KEY) applyDecision(readRecord()); });
+  fetch('data/snapshot.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(d){ if(d&&d.energy) applySnapshot(d); }).catch(function(){ /* 保留内置演示值 */ });
 })();
 </script>
 </body>
