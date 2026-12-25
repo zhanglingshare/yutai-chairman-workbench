@@ -322,15 +322,23 @@
       return (r.status === 'accepted' || r.status === 'done') && monthKey(r.createdAt) === m;
     }).length;
   }
+  function devFreeMode() {
+    var cfg = window.YUTAI_RUNTIME || {};
+    return cfg.devFreeExperts !== false;
+  }
   function quotaLabel() {
     var pending = getPending();
     if (pending) return '1 件专家请求待凌哥响应';
+    if (devFreeMode()) return '开发阶段 · 专家分析免费';
     var used = usedThisMonth();
     if (!used) return '本月免费 1 次';
     if (used === 1) return '本月已用 1 次 · 下次先确认';
     return '本月已用 ' + used + ' 次';
   }
   function quotaRule(ordinal) {
+    if (devFreeMode()) {
+      return { kind: 'free', tag: '开发阶段 · 专家分析免费', sub: '本次不收费', note: '开发阶段由凌哥免费响应、不限次数；正式收费规则上线前会另行确认，不默默扣费', requireAck: false, billing: '开发阶段免费' };
+    }
     if (ordinal <= 1) {
       return { kind: 'free', tag: '本月免费第 1 次', sub: '本次不收费', note: '每月免费 1 次 · 第 3 次起按次计费，先确认再调用', requireAck: false, billing: '免费（每月 1 次）' };
     }
@@ -1286,7 +1294,7 @@
         '</div>' +
         '<div class="expert-does"><div class="ed"><b>1 · 找原因</b><span>分清是口径问题、流程问题，还是设备问题</span></div><div class="ed"><b>2 · 排先后</b><span>告诉您先做什么、后做什么、什么情况停</span></div><div class="ed"><b>3 · 把各种可能算一遍</b><span>数据够才算；不够就直说，不编数字</span></div></div>' +
         ackHtml +
-        '<div class="modal-foot"><div class="note">点确认后先送到凌哥工作台，不立刻调用火山引擎、不扣次数；<br>只有凌哥愿意接单，火山引擎才开始分析，算法与模型都在云端运行。</div><div class="modal-actions"><button type="button" class="btn ghost" data-act="modal-close">先不请</button><button type="button" class="btn gold" data-act="expert-confirm" id="ypExpertConfirm"' + (rule.requireAck ? ' disabled' : '') + '>确认，送到凌哥工作台 →</button></div></div>' +
+        '<div class="modal-foot"><div class="note">点确认后先送到凌哥工作台，不立刻调用火山引擎；<br>' + (devFreeMode() ? '开发阶段免费响应、不限次数；' : '不扣次数；') + '只有凌哥愿意接单，火山引擎才开始分析，算法与模型都在云端运行。</div><div class="modal-actions"><button type="button" class="btn ghost" data-act="modal-close">先不请</button><button type="button" class="btn gold" data-act="expert-confirm" id="ypExpertConfirm"' + (rule.requireAck ? ' disabled' : '') + '>确认，送到凌哥工作台 →</button></div></div>' +
       '</div>';
     var root = $('#ypModalRoot');
     root.innerHTML = '<div class="yp-modal-overlay open" data-act="modal-overlay">' + modal + '</div>';
@@ -1356,16 +1364,28 @@
     var noteB = st === 'rejected' ? '本次没有消耗免费次数：改一下问题或换个时间再问即可，凌哥暂不接不会自动改派。' : (st === 'error' ? '云端专家引擎这次没有返回可用报告，不扣次数。' : (st === 'accepted' ? '凌哥已愿意接单：火山引擎正在云端分析，算法与本机隔离。完成后结果会推送到这里。' : '等待期间：不调用云端、不扣次数、数据不离开本机'));
     var noteS = st === 'rejected' ? '凌哥拒绝后不会自动改派或再次打扰；您可以撤回请求、改问题，再重新申请。' : (st === 'error' ? '请改一下问题后重新申请，或稍后再试；原始文件与明细没有离开本机。' : '如果凌哥暂不接单，您可以改问题、换时间再问；本次不消耗免费次数。凌哥拒绝也不会自动改派或再次打扰。');
     var meter = '';
-    var barsOn = Math.min(4, Math.max(st === 'done' || st === 'accepted' ? used : Math.max(0, used), ordinal === 1 ? 1 : used));
-    for (var i = 0; i < 4; i++) meter += '<i class="' + (i < barsOn ? 'on' : '') + '"></i>';
-    var quotaBig = ordinal <= 1 ? '1' : String(used);
-    var quotaSpan = ordinal <= 1
-      ? '次免费 · ' + (st === 'accepted' || st === 'done' ? '本次用掉第 1 次' : '凌哥接单后才扣')
-      : '次已用 · 本次申请第 ' + ordinal + ' 次';
-    var quotaRows = '<div class="qrow"><span>第 1 次</span><b>免费（每月 1 次）</b></div>';
-    if (ordinal === 2) quotaRows += '<div class="qrow ' + (st === 'accepted' || st === 'done' ? 'now' : '') + '"><span>第 2 次（本次）</span><b>' + (st === 'accepted' || st === 'done' ? '待凌哥确认是否收费' : '待凌哥确认') + '</b></div>';
-    if (ordinal >= 3) quotaRows += '<div class="qrow ' + (st === 'accepted' || st === 'done' ? 'now' : '') + '"><span>第 ' + ordinal + ' 次（本次）</span><b>按次计费 · 先确认再调用</b></div>';
-    quotaRows += '<div class="qrow"><span>第 3 次起</span><b>按次计费 · 先确认再调用</b></div>';
+    var quotaBig, quotaSpan, quotaRows, quotaNote;
+    if (devFreeMode()) {
+      for (var di2 = 0; di2 < 4; di2++) meter += '<i class="on"></i>';
+      quotaBig = '免费';
+      quotaSpan = '开发阶段 · 不限次数 · 凌哥接单后云端才启动';
+      quotaRows = '<div class="qrow now"><span>本次（第 ' + ordinal + ' 次）</span><b>开发阶段免费响应</b></div>' +
+        '<div class="qrow"><span>计费规则</span><b>开发阶段不收费、不扣额度</b></div>' +
+        '<div class="qrow"><span>正式收费</span><b>上线前另行确认，不默默扣费</b></div>';
+      quotaNote = '开发阶段由凌哥免费响应、不限次数；凌哥不接单不产生任何费用，正式计费规则上线前会另行确认。';
+    } else {
+      var barsOn = Math.min(4, Math.max(st === 'done' || st === 'accepted' ? used : Math.max(0, used), ordinal === 1 ? 1 : used));
+      for (var i = 0; i < 4; i++) meter += '<i class="' + (i < barsOn ? 'on' : '') + '"></i>';
+      quotaBig = ordinal <= 1 ? '1' : String(used);
+      quotaSpan = ordinal <= 1
+        ? '次免费 · ' + (st === 'accepted' || st === 'done' ? '本次用掉第 1 次' : '凌哥接单后才扣')
+        : '次已用 · 本次申请第 ' + ordinal + ' 次';
+      quotaRows = '<div class="qrow"><span>第 1 次</span><b>免费（每月 1 次）</b></div>';
+      if (ordinal === 2) quotaRows += '<div class="qrow ' + (st === 'accepted' || st === 'done' ? 'now' : '') + '"><span>第 2 次（本次）</span><b>' + (st === 'accepted' || st === 'done' ? '待凌哥确认是否收费' : '待凌哥确认') + '</b></div>';
+      if (ordinal >= 3) quotaRows += '<div class="qrow ' + (st === 'accepted' || st === 'done' ? 'now' : '') + '"><span>第 ' + ordinal + ' 次（本次）</span><b>按次计费 · 先确认再调用</b></div>';
+      quotaRows += '<div class="qrow"><span>第 3 次起</span><b>按次计费 · 先确认再调用</b></div>';
+      quotaNote = '凌哥不接单，本次额度不扣。需要计费时会在调用前单独确认，不默默扣费。';
+    }
     var lgActions = '';
     var lgFoot = '';
     if (st === 'pending') {
@@ -1422,7 +1442,7 @@
         '<div>' +
           '<div class="quota-card"><div class="qk">本月专家分析额度</div><div class="quota-big"><b>' + quotaBig + '</b><span>' + esc(quotaSpan) + '</span></div><div class="quota-meter">' + meter + '</div>' +
             '<div class="quota-rows">' + quotaRows + '</div>' +
-            '<div class="quota-note">凌哥不接单，本次额度不扣。需要计费时会在调用前单独确认，不默默扣费。</div>' +
+            '<div class="quota-note">' + esc(quotaNote) + '</div>' +
           '</div>' +
           '<div class="lg-card"><div class="lk"><span>' + (backendMissing ? '演示 · 凌哥工作台侧响应位置（正式版不在老板页显示）' : '凌哥工作台同时收到的待办') + '</span><span class="tag violet">' + (st === 'pending' ? '待响应' : (st === 'rejected' ? '已拒绝' : (st === 'accepted' ? '已接单' : '已完成'))) + '</span></div>' +
             '<h4>李国强 申请专家分析</h4><p>“' + esc(req.question) + '”<br>数据范围：' + esc(req.scope) + '</p>' +
@@ -1432,7 +1452,9 @@
       '<div class="s5-steps" style="margin-top:14px">' +
         '<div class="card pnext"><div class="pn2">如果凌哥愿意接单</div><b>火山引擎才开始分析</b><span>预计 30–90 秒出结果；完成后在这里提醒您，只推人话版结果、依据和建议。</span></div>' +
         '<div class="card pnext"><div class="pn2">如果凌哥暂不接单</div><b>云端不启动、不扣次数</b><span>数据不离开本机；您可以改问题、换时间再问，不会自动改派或反复打扰。</span></div>' +
-        '<div class="card pnext gold"><div class="pn2">需要计费时</div><b>先确认，再调用</b><span>每月免费 1 次；第 3 次起按次计费，调用前明示金额并等您确认，绝不默默扣费。</span></div>' +
+        (devFreeMode()
+          ? '<div class="card pnext gold"><div class="pn2">开发阶段 · 免费响应</div><b>不限次数，不扣额度</b><span>由凌哥免费响应；正式收费规则上线前会另行确认，绝不默默扣费。</span></div>'
+          : '<div class="card pnext gold"><div class="pn2">需要计费时</div><b>先确认，再调用</b><span>每月免费 1 次；第 3 次起按次计费，调用前明示金额并等您确认，绝不默默扣费。</span></div>') +
       '</div>';
   }
 
@@ -1563,7 +1585,7 @@
     var qp = $('#ypQuotaPill');
     if (qp) {
       qp.innerHTML = '<i></i>' + esc(quotaLabel());
-      qp.title = '每月免费 1 次；第 3 次起按次计费，先确认再调用；凌哥不接单不扣次数';
+      qp.title = devFreeMode() ? '开发阶段：专家分析免费响应、不限次数；正式收费规则上线前另行确认' : '每月免费 1 次；第 3 次起按次计费，先确认再调用；凌哥不接单不扣次数';
     }
     var clk = $('#clock');
     if (clk) clk.textContent = dateLabel(new Date());
