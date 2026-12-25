@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>01 晨报 · UI 升级概念稿 · 宇泰董事长工作台</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="concept.css">
+</head>
+<body class="page-01">
+<div class="app">
+  <aside class="side" aria-label="工作台导航">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6 20 7.4v9.2L12 21.4 4 16.6V7.4L12 2.6Z" stroke="white" stroke-width="1.5" opacity=".9"/><path d="M8.2 8.4h2.1v7.2H8.2zM13.7 8.4h2.1v7.2h-2.1zM10.3 10.9h3.4v2.1h-3.4z" fill="white" opacity=".92"/></svg></div>
+      <div class="brand-text"><b>宇泰高科云谷</b><span>董事长工作台 · 李国强</span></div>
+    </div>
+    <div class="side-search" role="search"><i data-lucide="search"></i><span>搜索页面与证据</span><kbd>快捷键</kbd></div>
+    <div class="nav-label">工作台</div>
+    <nav class="nav" aria-label="页面切换">
+      <a class="nav-link" href="00.html"><i data-lucide="house"></i>00 指挥中心<span class="num">00</span></a>
+      <a class="nav-link active" href="01.html"><i data-lucide="newspaper"></i>01 晨报<span class="num">01</span></a>
+      <a class="nav-link" href="../observe.html"><i data-lucide="activity"></i>02 观察台<span class="num">02</span></a>
+      <a class="nav-link" href="../yanpan.html"><i data-lucide="bar-chart-3"></i>03 研判室<span class="num">03</span></a>
+      <a class="nav-link" href="../ai-test.html"><i data-lucide="cpu"></i>04 人工智能测试<span class="num">04</span></a>
+      <a class="nav-link" href="../strategy.html"><i data-lucide="trending-up"></i>05 战略决策<span class="num">05</span></a>
+      <a class="nav-link" href="../decision.html"><i data-lucide="shield-check"></i>06 决策建议<span class="num">06</span></a>
+    </nav>
+    <div class="nav-label" style="margin-top:2px">董事长</div>
+    <nav class="nav" aria-label="人物画像">
+      <a class="nav-link" href="../profile.html"><i data-lucide="user-round"></i>李国强画像<span class="num">002</span></a>
+    </nav>
+    <div class="side-spacer"></div>
+    <div class="side-status"><b><i></i>只读观察</b>不自动控制设备 · 不替代正式报警</div>
+    <div class="side-profile">
+      <div class="avatar"><img src="../assets/people/li-guoqiang-cutout.webp" alt="李国强"></div>
+      <div><b>李国强</b><span>董事长 · 宇泰高科</span></div>
+    </div>
+  </aside>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="crumb"><span>董事长工作台</span><i data-lucide="chevron-right"></i><b>01 晨报</b></div>
+      <div class="top-actions">
+        <span class="pill cyan"><i></i>概念稿</span>
+        <span class="pill gold"><i></i>示范数据</span>
+        <span class="pill"><i></i>只读观察</span>
+        <button class="btn small ghost" id="refreshBtn" type="button"><i data-lucide="refresh-cw"></i>重放动效</button>
+        <span class="clock" id="clock">2026-12-25 · 16:46</span>
+      </div>
+    </header>
+
+    <main class="page brief-page">
+      <div class="brief-hero">
+        <div>
+          <div class="eyebrow">宇泰高科云谷 · 董事长晨报</div>
+          <h1>今天，先看<em>三条简报</em>。</h1>
+          <p class="brief-lead">示范静态快照，不是实时读数。正式环境由园区能源系统只读采集，并经内网人工智能研判后形成晨报。</p>
+          <div class="meta-row">
+            <span><i data-lucide="shield-check"></i>只读采集 · 不执行任何设备控制</span>
+            <span><i data-lucide="list-filter"></i>每条：一句事实 / 一句还不能信 / 一句下一步找谁</span>
+            <span><i data-lucide="calendar-check"></i><span id="heroGenerated">示范快照 · 生成于 12月24日 16:46</span></span>
+          </div>
+        </div>
+        <aside class="card hero-side" aria-label="运行状态">
+          <div class="kicker"><span>运行状态</span><span>示范静态</span></div>
+          <div class="clock-big" id="heroClock">16:46</div>
+          <div class="date" id="heroDate">2026年12月24日 · 北京时间</div>
+          <div class="rows">
+            <div class="row"><span>运行态</span><b>规则待核</b></div>
+            <div class="row"><span>数据来源</span><b>园区能源系统 · 示范样本</b></div>
+            <div class="row"><span>智能研判</span><b>内网人工智能 · 耗时 238 秒</b></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="brief-head">
+        <div>
+          <div class="eyebrow">晨报正文</div>
+          <h2>三条简报，每条三句话</h2>
+        </div>
+        <p>不给仪表盘搬家：先事实，再标出“还不能信”，最后落到“找谁”。</p>
+      </div>
+
+      <div class="brief-list" id="briefList">
+        <div class="card brief-card"><div class="brief-index"><b>01</b><span>读取中</span></div><div class="brief-body"><h3>正在读取示范快照…</h3></div><div></div></div>
+      </div>
+
+      <div class="rule-ribbon" id="ruleRibbon" aria-label="规则评估摘要"></div>
+
+      <div class="provenance">
+        <div class="prov-main">
+          <div class="quote">“</div>
+          <p><strong>这套工作台把 11,635 个点位收敛成董事长能直接过问的三句话。</strong> 只观察、不控制；证据与口径都留在宇泰自己的系统里。</p>
+        </div>
+        <div class="prov-meta"><b>内网人工智能 · 耗时 238 秒 · 只读</b><br><span id="provTime">示范快照 12月24日 16:46</span></div>
+      </div>
+
+      <footer class="foot">
+        <span>只读观察 · 不控制设备 · 不替代正式报警</span>
+        <span>依据 2026年12月24日 示范快照生成</span>
+        <span>概念效果图 · 未改生产页面</span>
+      </footer>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../assets/vendor/echarts/echarts.min.js"></script>
+<script src="../assets/vendor/motion/motion.js"></script>
+<script src="../assets/vendor/lucide/lucide.min.js"></script>
+<script src="concept-01.js"></script>
+</body>
+</html>
