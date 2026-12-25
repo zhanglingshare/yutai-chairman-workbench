@@ -408,6 +408,15 @@
     return { lb:lb, ev:ev };
   }
 
+  function centerMobileNav(){
+    var mn=document.querySelector('.mobile-nav'); if(!mn) return;
+    var act=mn.querySelector('a.active'); if(!act) return;
+    var mr=mn.getBoundingClientRect(), ar=act.getBoundingClientRect();
+    mn.scrollLeft += (ar.left - mr.left) - (mr.width - ar.width)/2;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(centerMobileNav, 80); });
+  else setTimeout(centerMobileNav, 80);
+  window.addEventListener('load', function(){ setTimeout(centerMobileNav, 120); });
   document.addEventListener('DOMContentLoaded', async function(){
     if (window.lucide) lucide.createIcons();
     clock(); setInterval(clock, 60000);

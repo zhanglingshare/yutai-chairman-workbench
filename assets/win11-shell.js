@@ -23,7 +23,8 @@
     ['03 研判室','yanpan.html','bars'],
     ['04 AI测试','ai-test.html','ai'],
     ['05 战略决策','strategy.html','trend'],
-    ['06 决策建议','decision.html','check']
+    ['06 决策建议','decision.html','check'],
+    ['07 园区实况','07.html','factory']
   ];
   var icons = {
     home:'<path d="M4 10.6 12 4l8 6.6V20H4v-9.4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 20v-6h5v6" stroke="currentColor" stroke-width="1.6"/>',
@@ -33,12 +34,13 @@
     ai:'<rect x="5" y="6" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M9 10h6M9 14h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 4v2M8 4v2M16 4v2" stroke="currentColor" stroke-width="1.4" opacity=".55"/>',
     trend:'<path d="M4 19 9 9l3.4 6L15 8l5 11" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
     check:'<path d="M12 4.5 19 8v8l-7 3.5L5 16V8l7-3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.5 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    factory:'<path d="M4 20V9l5 3V8l5 3V5l6 3v12H4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 20v-4M12 20v-4M16 20v-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
     user:'<circle cx="12" cy="8.5" r="3.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c.7-4 3.2-6 7-6s6.3 2 7 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
   };
   var links = items.map(function(it){
     var active = (it[1] === path) || (page === 'ai-test' && it[1] === 'ai-test.html');
     if (page === 'ai-test' && path.indexOf('ai-test') === 0) active = it[1] === 'ai-test.html';
-    return '<a class="w11-link'+(active?' active':'')+'" href="'+it[1]+'"><svg viewBox="0 0 24 24" fill="none">'+icons[it[2]]+'</svg>'+it[0]+(it[1]==='decision.html'?'<span class="w11-num">01</span>':'')+'</a>';
+    return '<a class="w11-link'+(active?' active':'')+'" href="'+it[1]+'"><svg viewBox="0 0 24 24" fill="none">'+icons[it[2]]+'</svg>'+it[0]+(it[1]==='decision.html'?'<span class="w11-num">01</span>':it[1]==='07.html'?'<span class="w11-num">07</span>':'')+'</a>';
   }).join('');
   var nav = document.createElement('aside');
   nav.className = 'w11-nav';

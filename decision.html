@@ -183,6 +183,25 @@
     .brief{padding:26px 16px 48px}.sec-head{gap:9px;flex-wrap:wrap}.sec-title{font-size:18px}.sec-meta{width:100%;margin-left:0;white-space:normal}.db-main{padding:20px 16px 17px 19px}.db-main h2{font-size:23px}.db-side{padding:18px 16px 17px}.evidence-list{grid-template-columns:1fr}.ev{grid-template-columns:42px 1fr}.db-sub{font-size:11.5px}.meta-grid{grid-template-columns:1fr 1fr}.normal-grid{grid-template-columns:1fr}.human-row{grid-template-columns:42px 1fr;padding:14px 13px;gap:11px}.human-row h3{font-size:13.5px}.human-row p{font-size:10.5px}.human-row .owner,.human-row .due{grid-column:2}.foot{display:block;line-height:1.9}.foot span{display:block}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  /* 07 园区实况转入拍板池（不放实时图表） */
+  .pems-inbox{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.5fr) auto;gap:20px;align-items:center;margin:0 0 30px;padding:17px 20px 17px 22px;border:1px solid rgba(115,239,255,.2);border-left:3px solid #67d2f4;border-radius:14px;background:linear-gradient(100deg,rgba(7,26,38,.84),rgba(4,16,26,.7));box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+  .pi-kicker{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:9.5px;letter-spacing:1.4px;color:#74dff4}
+  .pi-kicker i{width:5px;height:5px;border-radius:50%;background:#67d2f4;box-shadow:0 0 0 3px rgba(103,210,244,.14)}
+  .pi-left h2{margin:7px 0 5px;font-size:17px;line-height:1.3;font-weight:750;color:#f0fbff;letter-spacing:-.01em}
+  .pi-left p{margin:0;font-size:11px;line-height:1.6;color:#829dac}
+  .pi-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  .pi-list li{min-width:0;padding:9px 11px 10px;border:1px solid rgba(146,214,236,.14);border-radius:9px;background:rgba(3,14,22,.52)}
+  .pi-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:9px;color:#6f8c9d;letter-spacing:.5px}
+  .pi-top em{font-style:normal;padding:2px 5px;border-radius:4px;background:rgba(255,193,114,.1);color:#ffd18b;font-size:9px}
+  .pi-list b{display:block;margin-top:5px;font-size:12px;line-height:1.35;font-weight:650;color:#eaf7fc}
+  .pi-list small{display:block;margin-top:4px;font-size:10px;line-height:1.5;color:#7d97a6}
+  .pi-link{display:inline-flex;align-items:center;gap:6px;flex:none;height:34px;padding:0 12px;border:1px solid rgba(115,239,255,.28);border-radius:8px;color:#bcefff;font-size:11px;font-weight:600;white-space:nowrap;text-decoration:none;background:rgba(103,210,244,.07);transition:background .16s,border-color .16s}
+  .pi-link:hover{background:rgba(103,210,244,.14);border-color:rgba(115,239,255,.46)}
+  .pi-link svg{width:13px;height:13px}
+  @media(max-width:1180px){.pems-inbox{grid-template-columns:1fr;gap:12px}.pi-link{justify-self:start}}
+  @media(max-width:760px){.pems-inbox{padding:14px 13px}.pi-list{grid-template-columns:1fr}.pi-left h2{font-size:16px}}
+
 </style>
 <script src="assets/runtime-config.js" defer></script>
 <script src="assets/runtime.js" defer></script>
@@ -193,7 +212,7 @@
 <div class="app">
   <aside class="rail" aria-label="工作台侧边标识">
     <div class="logo">UT</div>
-    <div class="vertical">YUTAI · CHAIRMAN WORKBENCH</div>
+    <div class="vertical">UTEK · CHAIRMAN WORKBENCH</div>
     <div class="raildot"></div>
   </aside>
   <div class="shell">
@@ -205,7 +224,7 @@
         </div>
       </div>
       <nav class="nav" aria-label="工作台页面切换">
-        <a href="index.html">00 指挥中心</a><a href="brief.html">01 晨报</a><a href="observe.html">02 观察台</a><a href="yanpan.html">03 研判室</a><a href="ai-test.html">04 AI测试</a><a href="strategy.html">05 战略决策</a><a class="active" href="decision.html" aria-current="page">06 决策建议</a>
+        <a href="index.html">00 指挥中心</a><a href="brief.html">01 晨报</a><a href="observe.html">02 观察台</a><a href="yanpan.html">03 研判室</a><a href="ai-test.html">04 AI测试</a><a href="strategy.html">05 战略决策</a><a class="active" href="decision.html" aria-current="page">06 决策建议</a><a href="07.html">07 园区实况</a>
       </nav>
       <div class="topmeta top-actions"><span class="live"><i class="livedot"></i>只读观察</span><span>2026.12.24 / 04:20</span></div>
     </header>
@@ -244,6 +263,32 @@
     </section>
 
     <main class="brief">
+      <section class="pems-inbox" aria-labelledby="pemsInboxTitle">
+        <div class="pi-left">
+          <div class="pi-kicker"><i></i>07 园区实况 · 转入拍板池</div>
+          <h2 id="pemsInboxTitle">园区平台有 3 件事，先归到这里等回话</h2>
+          <p>只接收 07 转来的待答事项，不重复实时图表；已有 7 条观察仍按原分层保留。</p>
+        </div>
+        <ol class="pi-list">
+          <li>
+            <div class="pi-top"><span>01 / 消防</span><em>今天</em></div>
+            <b>烟感两路为何未启用</b>
+            <small>消防联动链未闭环，先要宇泰书面说明。</small>
+          </li>
+          <li>
+            <div class="pi-top"><span>02 / 告警</span><em>本周</em></div>
+            <b>告警为何写“0.95 &lt; 0.95”</b>
+            <small>原始 0.9513 高于阈值；2 号精密配电无独立页面。</small>
+          </li>
+          <li>
+            <div class="pi-top"><span>03 / 能流</span><em>待核</em></div>
+            <b>能流账为何差 2.58 千瓦</b>
+            <small>输出 0.8、下游 3.38；办公五表又放大一千倍。</small>
+          </li>
+        </ol>
+        <a class="pi-link" href="07.html">看 07 园区实况 <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </section>
+
       <div class="sec-head">
         <div class="sec-no">LAYER 01 / CALL</div>
         <div class="sec-title">第一层 · 唯一需要您拍板的事</div>

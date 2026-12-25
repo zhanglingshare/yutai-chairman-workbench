@@ -11,6 +11,7 @@
 - 04 AI测试：https://zhanglingshare.github.io/yutai-chairman-workbench/ai-test.html
 - 05 战略决策：https://zhanglingshare.github.io/yutai-chairman-workbench/strategy.html
 - 06 决策建议：https://zhanglingshare.github.io/yutai-chairman-workbench/decision.html
+- 07 园区实况：https://zhanglingshare.github.io/yutai-chairman-workbench/07.html
 - 李国强画像：https://zhanglingshare.github.io/yutai-chairman-workbench/profile.html
 
 ## 边界

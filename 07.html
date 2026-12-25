@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>07 园区实况 · 宇泰李国强工作台</title>
+<meta name="description" content="宇泰李国强工作台 07 园区实况：老板版只读快照，汇总 8 楼微模块能流、1 楼配电房、告警去噪、A 栋与园林异常、三件待问事项、数据可信度与三条红线。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/ui-upgrade.css">
+<link rel="stylesheet" href="assets/pems.css">
+</head>
+<body class="page-07">
+<div class="app">
+  <aside class="side" aria-label="工作台导航">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6 20 7.4v9.2L12 21.4 4 16.6V7.4L12 2.6Z" stroke="white" stroke-width="1.5" opacity=".9"/><path d="M8.2 8.4h2.1v7.2H8.2zM13.7 8.4h2.1v7.2h-2.1zM10.3 10.9h3.4v2.1h-3.4z" fill="white" opacity=".92"/></svg></div>
+      <div class="brand-text"><b>宇泰高科云谷</b><span>董事长工作台 · 李国强</span></div>
+    </div>
+    <div class="side-search" role="search"><i data-lucide="search"></i><span>搜索页面与证据</span><kbd>快捷键</kbd></div>
+    <div class="nav-label">工作台</div>
+    <nav class="nav" aria-label="页面切换">
+      <a class="nav-link" href="index.html"><i data-lucide="house"></i>00 指挥中心<span class="num">00</span></a>
+      <a class="nav-link" href="brief.html"><i data-lucide="newspaper"></i>01 晨报<span class="num">01</span></a>
+      <a class="nav-link" href="observe.html"><i data-lucide="activity"></i>02 观察台<span class="num">02</span></a>
+      <a class="nav-link" href="yanpan.html"><i data-lucide="bar-chart-3"></i>03 研判室<span class="num">03</span></a>
+      <a class="nav-link" href="ai-test.html"><i data-lucide="cpu"></i>04 人工智能测试<span class="num">04</span></a>
+      <a class="nav-link" href="strategy.html"><i data-lucide="trending-up"></i>05 战略决策<span class="num">05</span></a>
+      <a class="nav-link" href="decision.html"><i data-lucide="shield-check"></i>06 决策建议<span class="num">06</span></a>
+      <a class="nav-link active" href="07.html" aria-current="page"><i data-lucide="factory"></i>07 园区实况<span class="num">07</span></a>
+    </nav>
+    <div class="nav-label" style="margin-top:2px">董事长</div>
+    <nav class="nav" aria-label="人物画像">
+      <a class="nav-link" href="profile.html"><i data-lucide="user-round"></i>李国强画像<span class="num">002</span></a>
+    </nav>
+    <div class="side-spacer"></div>
+    <div class="side-status"><b><i></i>只读观察</b>不自动控制设备 · 不替代正式报警</div>
+    <div class="side-profile">
+      <div class="avatar"><img src="assets/people/li-guoqiang-cutout.webp" alt="李国强"></div>
+      <div><b>李国强</b><span>董事长 · 宇泰高科</span></div>
+    </div>
+  </aside>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="crumb"><span>董事长工作台</span><i data-lucide="chevron-right"></i><b>07 园区实况</b></div>
+      <div class="top-actions">
+        <span class="pill cyan"><i></i>宇泰园区平台 · 只读快照</span>
+        <span class="pill gold"><i></i>数据截至 16:37</span>
+        <span class="pill"><i></i>只读观察</span>
+        <span class="clock" id="clock">2026-12-25 · 16:52</span>
+      </div>
+    </header>
+    <nav class="mobile-nav" aria-label="移动端页面切换">
+      <a href="index.html">00 指挥中心</a>
+      <a href="brief.html">01 晨报</a>
+      <a href="observe.html">02 观察台</a>
+      <a href="yanpan.html">03 研判室</a>
+      <a href="ai-test.html">04 人工智能测试</a>
+      <a href="strategy.html">05 战略决策</a>
+      <a href="decision.html">06 决策建议</a>
+      <a href="07.html" class="active" aria-current="page">07 园区实况</a>
+      <a href="profile.html">李国强画像</a>
+    </nav>
+
+    <main class="page pems-page">
+      <div class="pems-head">
+        <div>
+          <div class="eyebrow">园区实况 · 老板版</div>
+          <h1>园区在转，但 <em>6 处</em> 数字还不能直接信。</h1>
+          <p class="pems-sub">24 台微模块设备在线；1 楼 91 只电表 <b>10 只离线</b>；两条待确认都是<b>规则误报</b>；烟感两路<b>未启用</b>，消防联动链未闭环。</p>
+        </div>
+        <div class="pems-head-right">
+          <div class="pems-stamp"><b>16:37—16:41</b><span>园区平台采样窗口 · 2026-12-25</span></div>
+          <a class="btn primary pems-head-btn" href="decision.html"><i data-lucide="shield-check"></i>转 06 决策建议</a>
+        </div>
+      </div>
+
+      <div class="pems-grid">
+        <!-- 左列 -->
+        <div class="pems-col">
+          <!-- 供电与机房 -->
+          <section class="card pems-card flow-card" id="flowCard" aria-labelledby="flowTitle">
+            <div class="card-head">
+              <h2 class="card-title" id="flowTitle"><i data-lucide="zap"></i>供电与机房：一张图看清账对不上</h2>
+              <div class="flow-meta">
+                <span class="pems-chip red"><i data-lucide="alert-triangle"></i>能流不闭合</span>
+                <span class="card-note">点击任一节点看差异</span>
+              </div>
+            </div>
+            <div class="flow-chain" role="group" aria-label="8 楼微模块能流：市电进线 4.4 千瓦，不间断电源输出 0.8 千瓦，精密配电合计 3.38 千瓦，信息设备负载 3.05 千瓦">
+              <button type="button" class="flow-node selected" data-node="grid" aria-pressed="true">
+                <span class="fn-k"><span>市电进线</span><i data-lucide="plug-zap"></i></span>
+                <span class="fn-v">4.4<small>千瓦</small></span>
+                <span class="fn-d">233.8 伏 · 50 赫兹</span>
+                <i class="fn-state"></i>
+              </button>
+              <span class="flow-link" aria-hidden="true"><i data-lucide="arrow-right"></i></span>
+              <button type="button" class="flow-node warn" data-node="ups" aria-pressed="false">
+                <span class="fn-k"><span>不间断电源输出</span><i data-lucide="battery-charging"></i></span>
+                <span class="fn-v">0.8<small>千瓦</small></span>
+                <span class="fn-d">负载率 4.1% · 额定 150 千伏安</span>
+                <i class="fn-state"></i>
+              </button>
+              <span class="flow-link bad" aria-hidden="true"><i data-lucide="arrow-right"></i></span>
+              <button type="button" class="flow-node bad" data-node="pdu" aria-pressed="false">
+                <span class="fn-k"><span>精密配电合计</span><i data-lucide="server"></i></span>
+                <span class="fn-v">3.38<small>千瓦</small></span>
+                <span class="fn-d">1 号 1.77 + 2 号 1.61</span>
+                <i class="fn-state"></i>
+              </button>
+              <span class="flow-link" aria-hidden="true"><i data-lucide="arrow-right"></i></span>
+              <button type="button" class="flow-node" data-node="it" aria-pressed="false">
+                <span class="fn-k"><span>信息设备负载</span><i data-lucide="monitor-cog"></i></span>
+                <span class="fn-v">3.05<small>千瓦</small></span>
+                <span class="fn-d">总览写 24 机柜 · 剖面 12 柜位</span>
+                <i class="fn-state"></i>
+              </button>
+            </div>
+            <div class="flow-verdict">
+              <i data-lucide="triangle-alert"></i>
+              <div><b>账对不上：</b>不间断电源输出 0.8 千瓦，下游精密配电合计 3.38 千瓦；同屏又写损耗 3.6 千瓦、整流效率 18.2%，轻载下损耗比输出还大。</div>
+              <span class="pems-chip amber">待宇泰核对</span>
+            </div>
+            <div class="flow-detail" id="flowDetail" aria-live="polite">
+              <span class="fd-tag">口径</span><span><b>市电进线 4.4 千瓦</b>来自 8 楼微模块总表；1 楼总进线 117.8 千瓦是另一块计量边界，不能与 8 楼相加。</span>
+            </div>
+            <div class="pems-subrow">
+              <div><span class="sub-flag">另账 · 1 楼配电房</span></div>
+              <div><span class="mono">117.8</span><b>千瓦</b> · 91 只电表，<b>81 在线 / 10 离线</b> · 采样 16:37:18</div>
+              <button type="button" class="sub-link" id="offlineToggle" aria-expanded="false"><span>看 10 只离线</span><i data-lucide="chevron-down"></i></button>
+            </div>
+            <div class="flow-detail" id="offlineDetail" hidden style="margin-top:6px">
+              <span class="fd-tag">离线</span><span>1P04-1 / 2 / 3、1P05-3（备用）；2P02 / 2P03（电容柜）；3P03-11、3P04-13 / 14、FP01-2（无名回路）。多为备用、电容或未命名回路。</span>
+            </div>
+          </section>
+
+          <!-- 告警去噪 -->
+          <section class="card pems-card alarm-card" aria-labelledby="alarmTitle">
+            <div class="card-head">
+              <h2 class="card-title" id="alarmTitle"><i data-lucide="funnel"></i><span id="alarmTitleText">500 条告警，压成 2 条规则误报</span></h2>
+              <div class="alarm-seg" role="group" aria-label="告警筛选">
+                <button type="button" class="active" data-alarm="pending">待确认 2</button>
+                <button type="button" data-alarm="false">规则误报 2</button>
+                <button type="button" data-alarm="smoke">未启用 1</button>
+              </div>
+            </div>
+            <div class="alarm-body">
+              <div class="alarm-list" id="alarmList" aria-live="polite">
+                <div class="alarm-row">
+                  <span class="ar-time">12-25 16:27</span>
+                  <div class="ar-main"><b>精密配电 2 号 · 主路 2 功率因数偏低</b><span>文案写“当前 0.95 &lt; 0.95”；原始点位 0.9513，高于 0.95 阈值</span></div>
+                  <span class="ar-state">待确认</span>
+                </div>
+                <div class="alarm-row">
+                  <span class="ar-time">12-25 14:49</span>
+                  <div class="ar-main"><b>同一规则重复触发 · 16:15 已恢复</b><span>文案同样写“当前 0.95 &lt; 0.95”；恢复后未确认</span></div>
+                  <span class="ar-state">待确认</span>
+                </div>
+                <div class="alarm-foot">两条都不是已核实的真异常；告警中心仍把 <b>500 条历史</b>压成<b>2 条待确认</b>，需要先修规则再谈告警可信。</div>
+              </div>
+              <div class="alarm-health">
+                <div><div class="ah-k">历史告警</div><div class="ah-big">500<small>条</small></div></div>
+                <div class="alarm-mini">
+                  <div><b>423</b><span>重要</span></div>
+                  <div><b>77</b><span>一般</span></div>
+                  <div><b>2</b><span>待确认</span></div>
+                </div>
+                <div class="ah-k" style="font-size:9.8px;line-height:1.45">已核实真异常 <b style="color:#72d39a;font-weight:600">0 件</b>；建议只保留核验后的告警进入拍板。</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- A栋与园林 -->
+          <section class="card pems-card scene-card" aria-labelledby="sceneTitle">
+            <div class="card-head">
+              <h2 class="card-title" id="sceneTitle"><i data-lucide="leaf"></i>A 栋与园林：默认只亮异常</h2>
+              <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">
+                <span class="pems-chip green"><i data-lucide="wifi"></i>7 / 7 网关在线</span>
+                <div class="alarm-seg" role="group" aria-label="场景筛选">
+                  <button type="button" class="active" data-scene="ex">仅看异常 2</button>
+                  <button type="button" data-scene="all">全部 7 处</button>
+                </div>
+              </div>
+            </div>
+            <div class="scene-body">
+              <div class="scene-view">
+                <div class="scene-ex" id="sceneEx">
+                  <div class="ex-card">
+                    <div class="ex-icon"><i data-lucide="fish"></i></div>
+                    <div><b>前台鱼缸 · 酸碱度 8.8</b><span>偏碱，先校准探头再调整；溶氧 <em>8.76</em>、水温 <em>21.3 ℃</em>，循环泵与加热已开。</span></div>
+                  </div>
+                  <div class="ex-card blue">
+                    <div class="ex-icon"><i data-lucide="droplets"></i></div>
+                    <div><b>董事长办公室园林 · 液位 0.17 米</b><span>补水阀与喷淋阀都关闭；土湿 21.4%，核对低液位补水策略。</span></div>
+                  </div>
+                </div>
+                <div class="scene-all" id="sceneAll">
+                  <div class="sa alert"><b>前台鱼缸</b><span>4/8 开 · 酸碱度 8.8</span></div>
+                  <div class="sa alert"><b>董事长园林</b><span>4/6 开 · 液位 0.17 米</span></div>
+                  <div class="sa ok"><b>电梯前厅</b><span>1/2 开 · 16.2 ℃</span></div>
+                  <div class="sa ok"><b>贵宾接待室</b><span>1/2 开 · 14.9 ℃</span></div>
+                  <div class="sa ok"><b>营销中心</b><span>1/2 开 · 17.0 ℃</span></div>
+                  <div class="sa ok"><b>办公室环境</b><span>0/5 开 · 24 个传感器</span></div>
+                  <div class="sa ok"><b>智慧园林</b><span>0/6 开 · 土湿 25%—41%</span></div>
+                  <div class="sa ok"><b>供电与网络</b><span>串口 6/8 · 以太网 4 条</span></div>
+                </div>
+              </div>
+              <div class="scene-side">
+                <div><div class="ss-big">11 / 31<small>路开关开启</small></div><p>44 个传感器 · 182 个点位；<b>正常场景折叠</b>，不占老板注意力。</p></div>
+                <div class="ss-tip">今天只展开两处异常；点“全部 7 处”再看逐处读数。</div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 右列 -->
+        <div class="pems-col right">
+          <section class="card decide-card" aria-labelledby="decideTitle">
+            <div class="decide-kicker"><i></i>今日 · 先问三件事</div>
+            <h2 id="decideTitle">先让宇泰回答，<br>再谈接实时。</h2>
+            <p class="dc-sub">园区平台不是没页面，是几处数字还不能直接信。先核口径，再接进董事长工作台。</p>
+            <div class="decide-list">
+              <div class="decide-item">
+                <span class="di-n">01</span>
+                <div><b>烟感两路为何未启用</b><span>消防联动链未闭环，先要书面说明</span></div>
+                <span class="di-tag">今天</span>
+              </div>
+              <div class="decide-item">
+                <span class="di-n">02</span>
+                <div><b>告警为何“0.95 &lt; 0.95”</b><span>2 号精密配电无页面，办公五表又放大一千倍</span></div>
+                <span class="di-tag">本周</span>
+              </div>
+              <div class="decide-item">
+                <span class="di-n">03</span>
+                <div><b>能流账为何差 2.58 千瓦</b><span>输出 0.8，下游合计 3.38；损耗反超输出</span></div>
+                <span class="di-tag">待核</span>
+              </div>
+            </div>
+            <div class="decide-actions">
+              <a class="btn primary" href="decision.html"><i data-lucide="arrow-right"></i>转 06 决策建议</a>
+              <a class="btn ghost" href="#flowCard"><i data-lucide="list-filter"></i>看口径清单</a>
+            </div>
+            <p class="decide-note">其余观察点不用您看——它们都指向这 3 件事。</p>
+          </section>
+
+          <section class="card pems-card trust-card" aria-labelledby="trustTitle">
+            <div class="card-head">
+              <h2 class="card-title" id="trustTitle"><i data-lucide="badge-check"></i>数据可信度</h2>
+              <span class="card-note">4 项已对上 · 6 项待核</span>
+            </div>
+            <div class="trust-grid">
+              <div class="trust-cell ok"><i data-lucide="check-circle-2"></i><span>设备在线 <b>24/24</b></span></div>
+              <div class="trust-cell ok"><i data-lucide="check-circle-2"></i><span>场景网关 <b>7/7</b></span></div>
+              <div class="trust-cell ok"><i data-lucide="check-circle-2"></i><span>温感漏水 <b>4/4</b> 启用</span></div>
+              <div class="trust-cell ok"><i data-lucide="check-circle-2"></i><span>温湿度 <b>14 只</b>在范围</span></div>
+              <div class="trust-cell warn"><i data-lucide="alert-triangle"></i><span>告警规则 <b>2 条误报</b></span></div>
+              <div class="trust-cell warn"><i data-lucide="alert-triangle"></i><span>烟感使能 <b>0/2</b></span></div>
+              <div class="trust-cell warn"><i data-lucide="alert-triangle"></i><span>办公电表 <b>×1000</b></span></div>
+              <div class="trust-cell warn"><i data-lucide="alert-triangle"></i><span>能流账 <b>不闭合</b></span></div>
+            </div>
+            <div class="trust-line"><span>另 2 项：蓄电池电压、页面计数</span><b>已列清单</b></div>
+          </section>
+
+          <section class="card pems-card redline-card" aria-labelledby="redlineTitle">
+            <div class="card-head"><h2 class="card-title" id="redlineTitle"><i data-lucide="shield-alert"></i>三条红线</h2></div>
+            <ul>
+              <li><b>1 楼与 8 楼是两块表</b>，总进线不能与微模块相加。</li>
+              <li><b>在线不等于出图</b>，接口有数也不等于口径正确。</li>
+              <li><b>只读观察</b>，不控制设备，不替代正式报警。</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+
+      <footer class="pems-source">
+        <span><i data-lucide="database"></i>数据来源：宇泰园区平台只读快照 · 2026-12-25 16:37—16:41</span>
+        <span><i data-lucide="eye"></i>查看方式：只读快照 · 全程未执行任何控制操作</span>
+        <span>宇泰高科云谷 · 07 园区实况</span>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<script src="assets/vendor/lucide/lucide.min.js"></script>
+<script src="assets/pems.js"></script>
+</body>
+</html>
