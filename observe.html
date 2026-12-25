@@ -626,9 +626,9 @@ button{font:inherit;cursor:pointer}
         </nav>
       </div>
       <div class="top-actions">
-        <div class="top-pill readonly"><span class="dot"></span>只读快照</div>
+        <div class="top-pill readonly"><span class="dot"></span>只读实时</div>
         <div class="top-pill"><span id="topStateText">读取中</span></div>
-        <div class="top-pill"><span id="snapshotTime">—</span><button id="refreshBtn" type="button">刷新</button></div>
+        <div class="top-pill"><span id="snapshotTime">—</span><button id="refreshBtn" type="button">实时</button></div>
       </div>
     </header>
 
@@ -983,9 +983,10 @@ function renderObserve(){
   ];
   $('#dcChecks').innerHTML = checks.map(([label, value, sub, st]) => `<div class="dc-check"><div><div class="dc-check-label">${esc(label)} <span class="mono" style="color:#d9edf4;margin-left:8px">${esc(value)}</span></div><div class="dc-check-sub">${esc(sub)}</div></div>${pill(st)}</div>`).join('');
 
+  const alTotal = snap.summary.alarm_total || 500, alPending = snap.summary.alarm_pending != null ? snap.summary.alarm_pending : 2;
   $('#alarmFacts').innerHTML = `
-    <div class="dc-fact"><b>500</b><span>历史告警</span></div>
-    <div class="dc-fact"><b>1</b><span>当前待确认</span></div>
+    <div class="dc-fact"><b>${alTotal}</b><span>历史告警</span></div>
+    <div class="dc-fact"><b>${alPending}</b><span>当前待确认</span></div>
     <div class="dc-fact"><b>19</b><span>同一分钟离线</span></div>`;
 
   // ---- rules ----
@@ -1021,10 +1022,34 @@ async function loadData(manual=false){
       [snap, ev] = await Promise.all([snapRes.json(), evalRes.json()]);
     }
     if(!snap.meta || !ev.rules) throw new Error('数据不完整');
+    /* 叠加园区平台最新只读快照：老板点“实时”立即更新 */
+    try{
+      const lr = await fetch('data/pems-live.json?ts=' + Date.now(), {cache:'no-store'});
+      if(lr.ok){
+        const lv = await lr.json();
+        if(lv && lv.flow){
+          const pr = lv.power_room || {}, f = lv.flow, al = lv.alarms || {};
+          snap.meta.captured_at = (lv.captured_at || '').replace('T',' ').slice(0,19);
+          snap.meta.captured_at_iso = lv.captured_at || snap.meta.captured_at_iso;
+          snap.meta.source = 'PEMS 只读快照（普通成员视角）';
+          snap.meta.mode = '实时只读快照';
+          snap.summary.total_power = f.grid.power;
+          snap.summary.it_power = f.it.power;
+          snap.summary.pue = f.pue;
+          snap.summary.alarm_summary = (al.pending != null ? al.pending : 2) + ' 条待确认';
+          snap.summary.alarm_total = al.total || 500;
+          snap.summary.alarm_pending = al.pending != null ? al.pending : 2;
+          if(snap.energy && snap.energy.datacenter){ snap.energy.datacenter.total_power_kw = f.grid.power; snap.energy.datacenter.it_power_kw = f.it.power; snap.energy.datacenter.pue = f.pue; }
+          if(snap.energy && snap.energy.power_room){ snap.energy.power_room.p_total_kw = pr.total_kw; snap.energy.power_room.previous_snapshot_kw = pr.total_kw; snap.energy.power_room.devices_online = pr.meters_online; snap.energy.power_room.devices_offline = pr.meters_offline; snap.energy.power_room.devices_total = pr.meters_total; }
+          if(snap.datacenter){ snap.datacenter.devices_online = '24/24'; }
+          state.live = lv;
+        }
+      }
+    }catch(e){}
     state.snapshot = snap; state.evaluation = ev; state.staticMode = staticMode;
     renderHeader();
     renderObserve();
-    if(manual) toast(staticMode ? '已刷新静态演示数据' : '已刷新规则评估');
+    if(manual) toast(state.live ? '已刷新 ' + (state.live.captured_label || '最新') + ' 只读快照' : (staticMode ? '已刷新静态演示数据' : '已刷新规则评估'));
   }catch(err){
     console.error(err);
     if(!state.snapshot){
@@ -1051,5 +1076,6 @@ const _cr = $('#copyRules'); if(_cr) _cr.addEventListener('click', async () => {
 });
 
 </script>
+<script src="assets/ai-inspect.js"></script>
 </body>
 </html>

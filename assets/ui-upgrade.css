@@ -637,3 +637,15 @@ svg.lucide{width:17px;height:17px;stroke-width:1.75;flex:none}
   .page-00 .meters-card{padding-top:12px;padding-bottom:9px}
   .page-00 .foot{padding-top:6px}
 }
+
+/* 实时刷新按钮（00/01 共用，07 另用 pems.css） */
+.live-btn{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:14px;border:1px solid rgba(103,210,244,.42);background:linear-gradient(180deg,rgba(103,210,244,.18),rgba(103,210,244,.07));color:#d9f4ff;font-size:11px;font-weight:600;letter-spacing:.04em;cursor:pointer;white-space:nowrap;transition:transform .15s,border-color .15s,background .15s}
+.live-btn svg{width:13px;height:13px}
+.live-btn:hover{border-color:rgba(103,210,244,.8);background:rgba(103,210,244,.24)}
+.live-btn:active{transform:scale(.97)}
+.live-btn.is-loading{cursor:wait;opacity:.75}
+.live-btn.is-loading svg{animation:pemsSpin .8s linear infinite}
+.live-btn.is-done{border-color:rgba(114,211,154,.55);background:rgba(114,211,154,.16);color:#b9f3d0}
+.live-btn.is-error{border-color:rgba(255,128,128,.6);background:rgba(255,128,128,.12);color:#ffc9c9}
+@keyframes pemsSpin{to{transform:rotate(360deg)}}
+@media(max-width:620px){.live-btn{height:26px;padding:0 9px;font-size:10.5px}.live-btn svg{width:12px;height:12px}}

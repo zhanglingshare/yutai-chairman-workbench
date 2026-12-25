@@ -438,4 +438,69 @@
       Object.keys(charts).forEach(function(k){ if (charts[k]) charts[k].resize(); });
     });
   });
+
+
+  /* 实时刷新：优先内网私有网关，静态站退到最新只读快照 */
+  function addLiveButton(){
+    var acts = $('.top-actions'); if (!acts) return null;
+    if ($('#liveBtn')) return $('#liveBtn');
+    var btn = document.createElement('button'); btn.type='button'; btn.id='liveBtn'; btn.className='live-btn'; btn.title='立即拉取最新园区只读数据';
+    btn.innerHTML='<i data-lucide="refresh-cw"></i><span>实时</span>';
+    var clockEl = $('.clock', acts); if (clockEl) acts.insertBefore(btn, clockEl); else acts.appendChild(btn);
+    if (window.lucide) lucide.createIcons();
+    return btn;
+  }
+  function fmtLive(n, d){ var v=Number(n); return isFinite(v)?v.toFixed(d==null?2:d):'—'; }
+  function applyLivePems(d){
+    if (!d || !d.flow) return;
+    var f=d.flow, pr=d.power_room||{}, al=d.alarms||{}, ev=d.severity||{};
+    var lb = JSON.parse(JSON.stringify(FALLBACK_LB));
+    lb.generated_at = d.captured_at || lb.generated_at;
+    lb.strips[0].title = '设备全在线，但烟感 0/2、能流账不闭合';
+    lb.strips[0].fact = '8F 微模块 24/24 在线；市电进线 ' + fmtLive(f.grid.power,2) + ' kW、PUE ' + fmtLive(f.pue,2) + '；IT 负载 ' + fmtLive(f.it.power,2) + ' kW；整流效率 ' + fmtLive(f.rectifier_efficiency,1) + '%。';
+    lb.strips[0].uncertain = '烟感 0/2 启用；UPS 输出 ' + fmtLive(f.ups.power,1) + ' kW，下游精密配电 ' + fmtLive(f.pdu.power,2) + ' kW，损耗 ' + fmtLive(f.ups_loss,1) + ' kW 反超输出，账不闭合。';
+    lb.strips[1].title = '91 只表 ' + (pr.meters_online||81) + ' 在线，' + (pr.meters_offline||10) + ' 只离线';
+    lb.strips[1].fact = '1F ' + (pr.meters_total||91) + ' 只电表 ' + (pr.meters_online||81) + ' 在线、' + (pr.meters_offline||10) + ' 离线；1F 总进线 ' + fmtLive(pr.total_kw,1) + ' kW（' + ((pr.updated_at||'').split(' ')[1]||'—') + ' 采样）。';
+    lb.strips[1].uncertain = (pr.meters_offline||10) + ' 只离线集中在备用、电容柜和未命名回路，不等于 ' + (pr.meters_offline||10) + ' 个故障；1F 与 8F 是两块计量边界。';
+    lb.strips[1].next = '请宇泰配电运维核对离线回路归属和采集链路；要判断趋势，需导出 7–30 天历史曲线。';
+    lb.strips[2].title = '500 条告警，待确认 ' + (al.pending||2) + ' 条仍为规则误报';
+    lb.strips[2].fact = '历史告警 ' + (al.total||500) + ' 条（warning ' + (al.warning||423) + '、一般 ' + (al.general||77) + '、待确认 ' + (al.pending||2) + '）；两条均为 PWR-005 规则误报。';
+    lb.strips[2].uncertain = 'PWR-005 文本仍是“0.95 < 0.95”，原始点位 0.9513 高于阈值；不能当真实低功率因数故障。';
+    lb.viz = lb.viz || {};
+    lb.viz.captured_at = d.captured_at || lb.viz.captured_at;
+    lb.viz.dc = { total_kw:f.grid.power, pue:f.pue, it_kw:f.it.power, cold_temp:23.1, humidity:57.1, battery_soc:100, online:24, total:24, flow:{ grid_in:f.grid.power, ups:f.ups.power, pdu:f.pdu.power, it:f.it.power } };
+    lb.viz.power_room = { total:pr.meters_total||91, online:pr.meters_online||81, offline:pr.meters_offline||10, p_kw:pr.total_kw, prev_kw:pr.total_kw, pf:0.90, offline_breakdown:{ '备用':4, '电容柜':2, '未命名':4 }, collectors:[] };
+    lb.viz.alarms = { total: al.total||500, warning: al.warning||423, info: al.info||0, pending: al.pending||2, active: 2, pwr005:{ code:'PWR-005', count:381, status:'active', share:76.2 } };
+    disposeCharts();
+    updateHeader(lb);
+    renderBrief(lb); renderRules(FALLBACK_EV);
+    initGauge(lb.viz); initFunnel(lb.viz);
+    var hg = $('#heroGenerated'), pt = $('#provTime'), gold = $('.top-actions .pill.gold');
+    var dateStr = (d.captured_at || '').slice(0,10), lab = d.captured_label || '最新';
+    if (hg) hg.textContent = '实时只读快照 · ' + dateStr + ' ' + lab;
+    if (pt) pt.textContent = '实时只读快照 ' + dateStr + ' ' + lab;
+    if (gold) gold.innerHTML = '<i></i>数据截至 ' + lab;
+    var lead = $('.brief-lead'); if (lead) lead.textContent = '园区平台最新只读快照，已刷新到 ' + lab + '；正式环境由内网人工智能研判后形成晨报。';
+    var foot = $('.foot'); if (foot) { var spans = foot.querySelectorAll('span'); if (spans.length > 1) spans[1].textContent = '依据 ' + dateStr + ' ' + lab + ' 只读快照生成'; }
+    var note = $('.prov-meta b'); if (note) note.textContent = '内网人工智能 · 待启用 · 只读';
+    toast('已刷新：' + lab + ' 只读快照');
+  }
+  function fetchLive(btn){
+    if (btn.dataset.busy === '1') return;
+    btn.dataset.busy='1'; btn.classList.add('is-loading'); btn.disabled=true;
+    var span=btn.querySelector('span'); if (span) span.textContent='刷新中';
+    var cfg=window.YUTAI_RUNTIME||{}, base=(cfg.apiBase||'').replace(/\/$/,''), urls=[];
+    if (base) urls.push(base + '/api/workbench/pems-live?fresh=1&ts=' + Date.now());
+    urls.push((cfg.dataBase||'data/') + 'pems-live.json?ts=' + Date.now());
+    var i=0;
+    function next(){
+      if (i>=urls.length) { btn.dataset.busy='0'; btn.disabled=false; btn.classList.remove('is-loading'); btn.classList.add('is-error'); if (span) span.textContent='重试'; toast('实时刷新失败，保留当前快照'); return; }
+      fetch(urls[i++], {cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(d){ if(!d || !d.flow) throw new Error('bad payload'); btn.dataset.busy='0'; btn.disabled=false; btn.classList.remove('is-loading'); if (span) span.textContent='实时'; applyLivePems(d); btn.classList.add('is-done'); setTimeout(function(){ btn.classList.remove('is-done'); },2400); }).catch(next);
+    }
+    next();
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    var btn=addLiveButton(); if (btn) btn.addEventListener('click', function(){ fetchLive(btn); });
+  });
+
 })();

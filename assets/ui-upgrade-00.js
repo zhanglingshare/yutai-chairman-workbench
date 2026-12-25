@@ -410,4 +410,77 @@
     initActions();
     entranceAnimation();
   });
+
+
+  /* 实时刷新：优先内网私有网关，静态站退到最新只读快照 */
+  function addLiveButton(){
+    var acts = $('.top-actions'); if (!acts) return null;
+    if ($('#liveBtn')) return $('#liveBtn');
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.id = 'liveBtn'; btn.className = 'live-btn';
+    btn.title = '立即拉取最新园区只读数据';
+    btn.innerHTML = '<i data-lucide="refresh-cw"></i><span>实时</span>';
+    var clockEl = $('.clock', acts); if (clockEl) acts.insertBefore(btn, clockEl); else acts.appendChild(btn);
+    if (window.lucide) lucide.createIcons();
+    return btn;
+  }
+  function fmtLive(n, d){ var v=Number(n); return isFinite(v) ? v.toFixed(d==null?2:d) : '—'; }
+  function applyLivePems(d){
+    if (!d || !d.flow) return;
+    var f=d.flow, pr=d.power_room||{}, sc=d.scenes||{}, al=d.alarms||{};
+    BASE.online = pr.meters_online != null ? pr.meters_online : BASE.online;
+    BASE.offline = pr.meters_offline != null ? pr.meters_offline : BASE.offline;
+    BASE.total = pr.meters_total || BASE.total;
+    BASE.key = 2; BASE.dq = 7; state.repaired=false; state.filter='all';
+    $$('.seg button').forEach(function(b){ b.classList.toggle('active', b.dataset.filter==='all'); });
+    buildMeters();
+    updateNumbers(false);
+    setTimeout(function(){ updateNumbers(false); if (state.selected != null) showMeter(meters[state.selected]); }, 1050);
+    if (state.selected != null) showMeter(meters[state.selected]);
+    var demo = $('#demoRepair span'); if (demo) demo.textContent = '演示：关键 2 只恢复在线';
+    if (scopeData && scopeData.length) {
+      scopeData[0].value = f.grid.power; scopeData[0].display = fmtLive(f.grid.power,2);
+      scopeData[0].desc = '8层微模块 · 市电进线 · ' + fmtLive(f.grid.power,2) + ' 千瓦 · 只覆盖机房，不含一层配电';
+      scopeData[1].value = pr.total_kw; scopeData[1].display = fmtLive(pr.total_kw,1);
+      scopeData[1].desc = '1层配电房 · 一路进线 · ' + fmtLive(pr.total_kw,1) + ' 千瓦 · 进线实时值，波动大';
+      var sd = $('#scopeDetail');
+      if (sd) { sd.innerHTML = '<i data-lucide="info"></i><span>三条数据来自三个计量边界；条形按真实数值比例绘制。当前 8 层 ' + fmtLive(f.grid.power,2) + ' 千瓦，1 层 ' + fmtLive(pr.total_kw,1) + ' 千瓦。</span>'; if (window.lucide) lucide.createIcons(); }
+      if (scopeChart) scopeChart.setOption({ yAxis:{ data: scopeData.map(function(x){return x.name;}) }, series:[{ data: scopeData.map(function(x){ return { value:x.value, name:x.name, display:x.display, desc:x.desc, itemStyle:{ color:x.color, borderRadius:7 } }; }) }] });
+    }
+    if (alarmData && alarmData.length) {
+      alarmData[0].value = al.total || 500; alarmData[0].label = (al.total || 500) + ' 条';
+      alarmData[3].value = al.pending != null ? al.pending : 2; alarmData[3].label = (al.pending != null ? al.pending : 2) + ' 条';
+      var at = $('#alarmTotal'); if (at) at.textContent = String(al.total || 500);
+      var af = $('.alarm-card .chart-foot span'); if (af) af.textContent = '同一规则重复触发；当前待确认 ' + (al.pending != null ? al.pending : 2) + ' 条，仍需先修规则。';
+      if (alarmChart) alarmChart.setOption({ yAxis:{ data: alarmData.map(function(x){return x.name;}) }, series:[{ data: alarmData.map(function(x){ return { value:x.value, name:x.name, label:x.label, itemStyle:{ color:x.color, borderRadius:6 } }; }) }] });
+    }
+    var gold = $('.top-actions .pill.gold'); if (gold) gold.innerHTML = '<i></i>数据截至 ' + (d.captured_label || '最新');
+    var peLive = $('.pems-entry .pe-live'); if (peLive) peLive.innerHTML = '<i></i>园区平台只读快照 · ' + (d.captured_label || '最新') + ' 已刷新';
+    var peText = $('.pems-entry .pe-text'); if (peText) peText.innerHTML = '烟感 <b>0/2</b> 启用，' + (al.pending != null ? al.pending : 2) + ' 条待确认<em>均为规则误报</em>；部分数据口径待核';
+    var freshHead = $('.fresh-head span'); if (freshHead) freshHead.textContent = (d.captured_label || '最新') + ' 快照';
+    var tl = $('.timeline'); if (tl) tl.innerHTML = '<li class="live"><b>' + (d.captured_label || '最新') + '</b> 读取园区能源系统快照</li><li><b>' + BASE.total + ' 只表</b>在线 ' + BASE.online + '，离线 ' + BASE.offline + '</li><li><b>2 只关键离线</b>影响配电统计口径</li>';
+    var cap = $('#capture'); if (cap) cap.textContent = '数据：宇泰园区平台只读快照 · ' + ((d.captured_at || '').slice(0,10).replace(/-/g,'-') + ' ' + (d.captured_label || ''));
+    var clockEl = $('#clock'); if (clockEl) { var dd = new Date(); clockEl.textContent = dd.getFullYear() + '-' + pad(dd.getMonth()+1) + '-' + pad(dd.getDate()) + ' · ' + (d.captured_label || '最新'); }
+    toast('已刷新：' + (d.captured_label || '最新') + ' 只读快照');
+  }
+  function fetchLive(btn){
+    if (btn.dataset.busy === '1') return;
+    btn.dataset.busy = '1'; btn.classList.add('is-loading'); btn.disabled = true;
+    var span = btn.querySelector('span'); if (span) span.textContent = '刷新中';
+    var cfg = window.YUTAI_RUNTIME || {}; var base = (cfg.apiBase || '').replace(/\/$/, '');
+    var urls = [];
+    if (base) urls.push(base + '/api/workbench/pems-live?fresh=1&ts=' + Date.now());
+    urls.push((cfg.dataBase || 'data/') + 'pems-live.json?ts=' + Date.now());
+    var i = 0;
+    function next(){
+      if (i >= urls.length) { btn.dataset.busy='0'; btn.disabled=false; btn.classList.remove('is-loading'); btn.classList.add('is-error'); if (span) span.textContent='重试'; toast('实时刷新失败，保留当前快照'); return; }
+      fetch(urls[i++], {cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(d){ if(!d || !d.flow) throw new Error('bad payload'); btn.dataset.busy='0'; btn.disabled=false; btn.classList.remove('is-loading'); if (span) span.textContent='实时'; applyLivePems(d); btn.classList.add('is-done'); setTimeout(function(){ btn.classList.remove('is-done'); }, 2400); }).catch(next);
+    }
+    next();
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    var btn = addLiveButton();
+    if (btn) btn.addEventListener('click', function(){ fetchLive(btn); });
+  });
+
 })();
