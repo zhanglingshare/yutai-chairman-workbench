@@ -1,48 +1,48 @@
 {
   "schema": "yutai-pems-live-v1",
   "source": "PEMS 只读接口",
-  "captured_at": "2026-12-26T02:46:28+08:00",
-  "captured_label": "02:46",
-  "captured_window": "02:46—02:46",
-  "brief_html": "PEMS 实时只读快照：8F 24 台在线，PUE 1.89，冷通道 22.9℃；1F 81/91 只表在线，10 只离线；告警待确认 1 条；烟感 2/2 启用。",
+  "captured_at": "2026-12-26T02:50:25+08:00",
+  "captured_label": "02:50",
+  "captured_window": "02:50—02:50",
+  "brief_html": "PEMS 实时只读快照：8F 24 台在线，PUE 1.46，冷通道 22.8℃；1F 81/91 只表在线，10 只离线；告警待确认 1 条；烟感 2/2 启用。",
   "live": true,
   "flow": {
     "grid": {
-      "power": 5.55,
-      "voltage": 234.6,
+      "power": 4.45,
+      "voltage": 234.5,
       "hz": 50.0
     },
     "ups": {
       "power": 0.8,
-      "load_rate": 4.0,
+      "load_rate": 4.1,
       "rated_kva": 150,
       "battery_v": 271.9,
       "backup_min": 999
     },
     "pdu": {
-      "power": 3.3,
+      "power": 3.4,
       "branches": "24/48",
-      "pf": 0.857
+      "pf": 0.863
     },
     "it": {
-      "power": 2.93,
+      "power": 3.04,
       "cabinet_count": 24
     },
-    "pue": 1.89,
-    "ups_loss": 4.8,
-    "rectifier_efficiency": 14.4,
-    "gap": 2.5,
+    "pue": 1.46,
+    "ups_loss": 3.7,
+    "rectifier_efficiency": 18.0,
+    "gap": 2.6,
     "cooling_running": 0,
     "cooling_total": 2,
-    "cold_temp": 22.9,
+    "cold_temp": 22.8,
     "hot_temp": 22.4,
-    "humidity": 36.2,
+    "humidity": 36.0,
     "device_online": 24,
     "device_total": 24
   },
   "power_room": {
-    "total_kw": 96.7,
-    "updated_at": "12-26 02:46:28",
+    "total_kw": 108.7,
+    "updated_at": "12-26 02:50:24",
     "meters_total": 91,
     "meters_online": 81,
     "meters_offline": 10,
@@ -203,7 +203,7 @@
     "fish": {
       "ph": "8.2",
       "oxygen": "8.78",
-      "temp": "20.35",
+      "temp": "20.34",
       "level": "0.15"
     },
     "garden": {
@@ -219,7 +219,7 @@
         "switches_total": 8,
         "ph": "8.2",
         "oxygen": "8.78",
-        "temp": "20.35"
+        "temp": "20.34"
       },
       {
         "name": "董事长园林",
@@ -243,7 +243,7 @@
       {
         "name": "营销中心",
         "alert": false,
-        "detail": "0/2 开 · 16.4℃"
+        "detail": "0/2 开 · 16.5℃"
       },
       {
         "name": "办公室环境",
@@ -264,7 +264,7 @@
   },
   "trust": {
     "bms_groups": [
-      545.2,
+      545.3,
       545.6
     ],
     "overview_battery_v": 27.27,
