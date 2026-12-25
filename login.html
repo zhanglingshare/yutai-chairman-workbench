@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN" data-auth-page="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>登录 · 宇泰高科云谷 · 李国强工作台</title>
+<link rel="icon" href="data:,">
+<script src="assets/auth-gate.js"></script>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(1100px 620px at 50% -5%,rgba(35,98,136,.42),transparent 62%),radial-gradient(700px 420px at 85% 105%,rgba(240,180,103,.12),transparent 64%),linear-gradient(160deg,#07111a 0%,#0a1520 48%,#060d14 100%);color:#e8f3f8;font-family:"Segoe UI","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
+.lg-card{position:relative;width:min(408px,100%);padding:30px 30px 24px;border-radius:20px;border:1px solid rgba(103,210,244,.22);background:linear-gradient(158deg,rgba(16,32,46,.96),rgba(9,19,29,.97) 58%,rgba(7,15,23,.98));box-shadow:0 38px 110px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.07);overflow:hidden}
+.lg-card:before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,rgba(101,228,255,.75),rgba(255,193,114,.72),transparent)}
+.lg-brand{display:flex;align-items:center;gap:11px;margin-bottom:24px}
+.lg-logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(150deg,#2a94c4,#166a99);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(36,145,194,.3);flex:none}
+.lg-logo svg{width:22px;height:22px}
+.lg-brand b{display:block;font-size:14px;letter-spacing:.4px;color:#f2fbfe}
+.lg-brand span{display:block;margin-top:2px;font-size:10.5px;color:#8299a9;letter-spacing:.4px}
+.lg-kicker{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;border:1px solid rgba(103,210,244,.26);background:rgba(103,210,244,.07);color:#9bdcf5;font-size:10px;font-weight:700;letter-spacing:.8px}
+.lg-kicker i{width:5px;height:5px;border-radius:50%;background:#65e4ff;box-shadow:0 0 7px #65e4ff}
+h1{margin:13px 0 7px;font-size:24px;line-height:1.25;font-weight:800;letter-spacing:.4px;color:#f4fcff}
+.lg-sub{margin:0 0 22px;font-size:12px;line-height:1.65;color:#8fa4b3}
+.lg-field{display:block;margin-bottom:13px}
+.lg-field span{display:block;margin-bottom:6px;font-size:11px;font-weight:650;color:#a9bcc9;letter-spacing:.3px}
+.lg-input{width:100%;height:42px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(3,10,16,.66);color:#eff9fd;font:13px "Segoe UI","Microsoft YaHei",sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
+.lg-input:focus{border-color:rgba(103,210,244,.62);box-shadow:0 0 0 3px rgba(103,210,244,.12)}
+.lg-input::placeholder{color:#5e7180}
+.lg-btn{width:100%;height:43px;margin-top:5px;border:0;border-radius:10px;background:linear-gradient(180deg,#ffd596,#f3b465);color:#241607;font:800 13px "Segoe UI","Microsoft YaHei",sans-serif;letter-spacing:.5px;cursor:pointer;transition:filter .15s,transform .15s}
+.lg-btn:hover{filter:brightness(1.06)}
+.lg-btn:active{transform:translateY(1px)}
+.lg-btn:disabled{opacity:.62;cursor:wait}
+.lg-err{min-height:18px;margin-top:10px;font-size:11.5px;color:#ff9b9b}
+.lg-foot{margin-top:14px;padding-top:13px;border-top:1px solid rgba(255,255,255,.07);display:flex;justify-content:space-between;gap:10px;font-size:10px;color:#6d8292;line-height:1.5}
+.lg-foot b{color:#9fb4c2;font-weight:600}
+.lg-shake{animation:lgShake .28s ease}
+@keyframes lgShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media(max-width:480px){body{padding:16px}.lg-card{padding:24px 20px 20px;border-radius:17px}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<main class="lg-card" id="lgCard">
+  <div class="lg-brand">
+    <span class="lg-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6 20 7.4v9.2L12 21.4 4 16.6V7.4L12 2.6Z" stroke="white" stroke-width="1.5" opacity=".92"/><path d="M8.2 8.4h2.1v7.2H8.2zM13.7 8.4h2.1v7.2h-2.1zM10.3 10.9h3.4v2.1h-3.4z" fill="white" opacity=".92"/></svg></span>
+    <div><b>宇泰高科云谷</b><span>董事长工作台 · 李国强</span></div>
+  </div>
+  <span class="lg-kicker"><i></i>安全入口</span>
+  <h1>登录李国强工作台</h1>
+  <p class="lg-sub">整个系统统一登录后访问。只读观察，不控制设备，不替代正式报警。</p>
+  <form id="lgForm" autocomplete="on" novalidate>
+    <label class="lg-field"><span>账号</span><input class="lg-input" id="lgUser" name="username" type="text" value="Allan" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="请输入账号" maxlength="40"></label>
+    <label class="lg-field"><span>密码</span><input class="lg-input" id="lgPass" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" maxlength="64"></label>
+    <button class="lg-btn" id="lgSubmit" type="submit">进入工作台</button>
+    <div class="lg-err" id="lgErr" role="alert"></div>
+  </form>
+  <div class="lg-foot"><span><b>只读观察</b> · 不控制设备</span><span>账号由管理员统一分配</span></div>
+</main>
+<script>
+(function(){
+  'use strict';
+  var AUTH = window.YUTAI_AUTH;
+  var form = document.getElementById('lgForm');
+  var card = document.getElementById('lgCard');
+  var user = document.getElementById('lgUser');
+  var pass = document.getElementById('lgPass');
+  var err = document.getElementById('lgErr');
+  var btn = document.getElementById('lgSubmit');
+  function safeNext(){
+    var raw = new URLSearchParams(location.search).get('next') || '';
+    if (!raw || /^\/\//.test(raw) || raw.indexOf('..') >= 0 || /^[a-z][a-z0-9+.-]*:/i.test(raw)) return 'index.html';
+    if (raw.charAt(0) === '/') return raw;
+    if (/^[A-Za-z0-9_.-]+(\.html)?(\?[^#]*)?$/.test(raw)) return raw;
+    return 'index.html';
+  }
+  var next = safeNext();
+  var isLogout = /[?&]logout(=|&|$)/.test(location.search);
+  var isRelogin = /[?&]relogin=1(&|$)/.test(location.search);
+  // 退出参数：清掉本地令牌并通知本地服务清除会话
+  if (isLogout) {
+    try { localStorage.removeItem('yutai_auth_v1'); } catch (e) {}
+    try { fetch('logout', { method: 'POST', credentials: 'same-origin' }).catch(function(){}); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  }
+  // 本地服务端判定未登录时带 relogin=1 返回：清掉过期/残留的本地令牌，停留登录表单，避免跳转死循环
+  if (isRelogin) {
+    try { localStorage.removeItem('yutai_auth_v1'); } catch (e) {}
+  }
+  if (AUTH && AUTH.isAuthed() && !isLogout && !isRelogin) {
+    location.replace(next);
+    return;
+  }
+  setTimeout(function(){ if (pass) pass.focus(); }, 30);
+  form.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    if (btn.disabled) return;
+    var u = user.value.trim(), p = pass.value;
+    if (!u || !p) { err.textContent = '请输入账号和密码。'; return; }
+    btn.disabled = true; btn.textContent = '正在验证…'; err.textContent = '';
+    AUTH.verify(u, p).then(function(ok){
+      if (!ok) {
+        btn.disabled = false; btn.textContent = '进入工作台';
+        err.textContent = '账号或密码不正确，请重试。';
+        card.classList.remove('lg-shake'); void card.offsetWidth; card.classList.add('lg-shake');
+        pass.value = ''; pass.focus();
+        return;
+      }
+      // 先通知本地服务端建立 HttpOnly 会话；静态站（GitHub Pages）没有该接口时自动忽略
+      fetch('login', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username:u, password:p}) })
+        .then(function(r){
+          if (r.status === 401) throw new Error('账号或密码不正确，请重试。');
+          return null;
+        })
+        .catch(function(e){
+          // 静态站可能返回 404/405；只有明确 401 才阻断
+          if (e && e.message === '账号或密码不正确，请重试。') throw e;
+          return null;
+        })
+        .then(function(){
+          AUTH.loginLocal();
+          location.replace(next);
+        })
+        .catch(function(e){
+          btn.disabled = false; btn.textContent = '进入工作台';
+          err.textContent = e.message || '登录失败，请重试。';
+        });
+    });
+  });
+})();
+</script>
+</body>
+</html>
