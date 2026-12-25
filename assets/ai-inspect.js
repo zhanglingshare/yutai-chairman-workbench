@@ -104,7 +104,7 @@
 .ai-legend i{width:6px;height:6px;border-radius:50%;display:inline-block;flex:none}
 .ai-legend span{flex:1;color:#8fa4b3}.ai-legend b{color:#e8f3f8;font-weight:650}
 .ai-bars{display:grid;gap:6px}
-.ai-bar-row{display:grid;grid-template-columns:58px 1fr 18px;align-items:center;gap:6px;font-size:10.5px;color:#9fb2bf}
+.ai-bar-row{display:grid;grid-template-columns:74px 1fr 18px;align-items:center;gap:6px;font-size:10.5px;color:#9fb2bf;white-space:nowrap}
 .ai-bar-track{height:7px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
 .ai-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#67d2f4,#4a9eff);width:0;animation:aiGrow .6s ease forwards}
 .ai-bar-row b{color:#cfe1ec;text-align:right;font-weight:650}
@@ -164,17 +164,40 @@
     if(!j) return null;
     var fs=j.findings||j.data||[]; if(!Array.isArray(fs)||!fs.length) return null;
     return {model:model||j.model||'内网AI', models:j.models, model_pool:j.model_pool, roles:j.roles, summary:j.summary, captured:j.captured, captured_at:j.captured_at, generated_at:j.generated_at,
+      _live:!!(j.live||j._live), live:!!(j.live||j._live), voice:j.voice||null, source:j.source||'', read_mode:j.read_mode||'', server_meta:j.server_meta||null,
       findings:fs.map(function(x){
-        var lv=x.level; var level=(lv==='紧急'||lv==='bad'||lv==='high')?'bad':((lv==='正常'||lv==='ok'||lv==='good'||lv==='low')?'good':'warn');
+        var lv=x.level; var level=(lv==='紧急'||lv==='bad'||lv==='high'||lv==='critical')?'bad':((lv==='正常'||lv==='ok'||lv==='good'||lv==='low')?'good':'warn');
         var body=x.body||[x.detail||x.summary||'', x.evidence?('依据：'+x.evidence):'', x.suggestion?('建议：'+x.suggestion):''].filter(Boolean).join(' ');
         return {level:level,title:x.title||'巡检结论',body:body,by:x.by||'',pages:(x.pages||[]).map(pageName)};
       })};
   }
   function tryGateway(d){
-    var cfg=window.YUTAI_RUNTIME||{}; var base=(cfg.apiBase||'').replace(/\/$/,'');
+    var cfg=window.YUTAI_RUNTIME||{}; var base=(cfg.apiBase||'').replace(/\/$/,''); var isLocal=!!base;
     var ep=window.YUTAI_AI_ENDPOINT || (base ? base+'/api/workbench/ai-inspect' : '/api/workbench/ai-inspect');
-    var ctl=window.AbortController?new AbortController():null; var tm=ctl?setTimeout(function(){ctl.abort();},8000):null;
-    return fetch(ep,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},signal:ctl?ctl.signal:undefined,body:JSON.stringify({page:location.pathname.split('/').pop()||'index.html',snapshot:d,read_full_snapshot:true,models:['glm-4.5-air','qwen3-coder','embed']})}).then(function(r){ if(tm) clearTimeout(tm); if(!r.ok) throw new Error('gw '+r.status); return r.json(); }).then(function(j){ return normalizeAI(j); }).catch(function(){ if(tm) clearTimeout(tm); return null; });
+    // 静态站（无本机服务、未显式配置网关）不发送无意义的 POST，直接走只读快照回退
+    if(!isLocal && !window.YUTAI_AI_ENDPOINT) return Promise.resolve(null);
+    var ctl=window.AbortController?new AbortController():null; var tm=ctl?setTimeout(function(){ctl.abort();},240000):null;
+    return fetch(ep,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},signal:ctl?ctl.signal:undefined,body:JSON.stringify({page:location.pathname.split('/').pop()||'index.html',read_full_snapshot:true,models:['glm-4.5-air','qwen3-coder','embed']})}).then(function(r){
+      if(tm) clearTimeout(tm);
+      if(r.status===404||r.status===405) return null;
+      return r.text().then(function(txt){
+        var j=null; try{ j=JSON.parse(txt); }catch(e){}
+        if(!r.ok){
+          // 静态托管（GitHub Pages 等）对未知接口常返回 HTML 错误页（404/405/501 等）：回退只读快照链路
+          if(!isLocal && !j) return null;
+          var msg=(j&&(j.error||j.message))||('HTTP '+r.status);
+          var er=new Error(msg); er.isLive=true; throw er;
+        }
+        var res=normalizeAI(j);
+        if(!res){ var er2=new Error('内网模型返回为空'); er2.isLive=true; throw er2; }
+        return res;
+      });
+    }).catch(function(e){
+      if(tm) clearTimeout(tm);
+      if(e&&e.isLive) throw e;
+      if(isLocal){ var ne=new Error('本地实时服务不可达：'+(e&&e.message||e)); ne.isLive=true; throw ne; }
+      return null;
+    });
   }
   function askLocalModels(d){
     var cfg=window.YUTAI_RUNTIME||{}; var ms=cfg.localModels||[];
@@ -232,7 +255,10 @@
     return fetch(base+'ai-inspect.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('baked '+r.status); return r.json(); }).then(function(j){
       if(!j||!j.findings||!j.findings.length) return null;
       if(d&&d.captured_label&&j.captured&&String(d.captured_label)!==String(j.captured)) return null;
-      return normalizeAI(j);
+      var res=normalizeAI(j);
+      // GitHub Pages 等静态站没有本机实时服务：显式去掉 live 标记，避免把落盘快照伪装成实时结果
+      if(res && !cfg.apiBase){ res._live=false; res.live=false; res.source='GitHub Pages 只读快照'; }
+      return res;
     }).catch(function(){ return null; });
   }
   function localFindings(d){
@@ -290,7 +316,8 @@
     var fs=result.findings||[]; var c=counts(fs);
     var lab=result.captured||(d&&d.captured_label)||'最新'; var date=(result.captured_at||d&&d.captured_at||'').slice(0,10);
     var mlabel=result.model||'内网 AI'; if(result.models&&result.models.length) mlabel='内网多模型 · '+result.models.join(' + ');
-    $('#aiInspectMeta').innerHTML='<span class="ai-inspect-chip ok">只读快照 '+esc(lab)+'</span><span>'+esc(date)+'</span><span class="ai-inspect-chip info">'+esc(mlabel)+'</span>';
+    var isLive=!!(result._live||result.live);
+    $('#aiInspectMeta').innerHTML='<span class="ai-inspect-chip ok">'+(isLive?'PEMS 实时快照 ':'只读快照 ')+esc(lab)+'</span><span>'+esc(date)+'</span><span class="ai-inspect-chip info">'+esc(mlabel)+'</span>';
     $('#aiInspectHero').innerHTML='<div class="ai-stats"><div class="ai-stat bad"><b>'+c.bad+'</b><span>紧急</span></div><div class="ai-stat warn"><b>'+c.warn+'</b><span>关注</span></div><div class="ai-stat good"><b>'+c.good+'</b><span>正常</span></div></div><div class="ai-summary"><b>值班长摘要</b><span>'+esc(result.summary||('共巡检 '+fs.length+' 条，其中紧急 '+c.bad+' 条、关注 '+c.warn+' 条。'))+'</span></div>';
     try{ renderViz(result,d); }catch(e){ var vz=$('#aiInspectViz'); if(vz) vz.innerHTML=''; }
     var roles=result.roles||[]; if(roles.length){ $('#aiInspectRoles').style.display=''; $('#aiInspectRoles').innerHTML='<div class="ai-roles-title"><span>内网模型协同</span><em>本次参与 '+roles.filter(function(r){return r.state==='参与';}).length+' 个 · 待命 '+roles.filter(function(r){return r.state!=='参与';}).length+' 个</em></div><div class="ai-role-grid">'+roles.map(function(r){ return '<div class="ai-role '+(r.state==='参与'?'on':'')+'"><i></i><div><strong>'+esc(r.name)+'</strong><span>'+esc(r.role||'')+(r.count?(' · '+r.count+' 条'):'')+'</span></div></div>'; }).join('')+'</div>'; } else { $('#aiInspectRoles').style.display='none'; }
@@ -331,31 +358,57 @@
   function persistAndApply(d,result){
     try{ localStorage.setItem('YUTAI_LIVE_SNAPSHOT_V1', JSON.stringify(d)); localStorage.setItem('YUTAI_AI_INSPECT_V1', JSON.stringify(result)); }catch(e){}
     if(window.YUTAI_APPLY_LIVE){ try{ window.YUTAI_APPLY_LIVE(d); }catch(e){} }
+    if(window.YUTAI_APPLY_AI){ try{ window.YUTAI_APPLY_AI(result); }catch(e){} }
     try{ renderStrip(d,result); }catch(e){}
-    try{ var bc=new BroadcastChannel('yutai_live'); bc.postMessage({type:'snapshot',data:d}); bc.close(); }catch(e){}
+    try{ var bc=new BroadcastChannel('yutai_live'); bc.postMessage({type:'snapshot',data:d,ai:result}); bc.close(); }catch(e){}
     var gold=document.querySelector('.top-actions .pill.gold'); if(gold) gold.innerHTML='<i></i>数据截至 '+(d.captured_label||'最新');
   }
   function setBusy(btn,b){ if(!btn) return; btn.disabled=b; btn.classList.toggle('is-loading',b); var s=btn.querySelector('span'); if(s) s.textContent=b?'巡检中':'内网AI巡检'; }
   function runInspect(){
-    var btn=$('#aiInspectBtn'); if(state.busy) return; state.busy=true; setBusy(btn,true);
-    ensureModal(); $('#aiInspectMeta').innerHTML='<span class="ai-inspect-chip ok">只读快照读取中…</span>'; $('#aiInspectHero').innerHTML=''; $('#aiInspectRoles').style.display='none'; $('#aiInspectList').innerHTML='<div class="ai-skel"><div></div><div></div><div></div></div>'; $('#aiInspectMask').classList.add('open');
-    fetchLive().then(function(d){ return tryGateway(d).then(function(gw){ if(gw) return {d:d,gw:gw}; return askLocalModels(d).then(function(lm){ if(lm) return {d:d,gw:lm}; return askIntranetLLM(d).then(function(ai){ if(ai) return {d:d,gw:ai}; return tryBaked(d).then(function(bk){ return {d:d,gw:bk}; }); }); }); }); }).then(function(o){
+    var btn=$('#aiInspectBtn'); if(state.busy) return Promise.resolve(null); state.busy=true; setBusy(btn,true);
+    ensureModal(); $('#aiInspectMeta').innerHTML='<span class="ai-inspect-chip ok">PEMS 实时读取 + 内网多模型研判中…</span><span>约 20–40 秒</span>'; $('#aiInspectHero').innerHTML=''; $('#aiInspectRoles').style.display='none'; $('#aiInspectList').innerHTML='<div class="ai-skel"><div></div><div></div><div></div></div>'; $('#aiInspectMask').classList.add('open');
+    return fetchLive().then(function(d){
+      try{ if(window.YUTAI_APPLY_LIVE) window.YUTAI_APPLY_LIVE(d); }catch(e){}
+      var meta=$('#aiInspectMeta'); if(meta) meta.innerHTML='<span class="ai-inspect-chip ok">PEMS 快照 '+esc(d.captured_label||'最新')+'</span><span class="ai-inspect-chip info">内网 GLM-4.5-Air + Qwen3-Coder + Embed 研判中…</span>';
+      return tryGateway(d).then(function(gw){ if(gw) return {d:d,gw:gw}; return askLocalModels(d).then(function(lm){ if(lm) return {d:d,gw:lm}; return askIntranetLLM(d).then(function(ai){ if(ai) return {d:d,gw:ai}; return tryBaked(d).then(function(bk){ return {d:d,gw:bk}; }); }); }); });
+    }).then(function(o){
       var result=o.gw||localFindings(o.d); state.last=result; result._d=o.d; persistAndApply(o.d,result); render(result,o.d);
-      setBusy(btn,false); btn.classList.add('is-done'); setTimeout(function(){ btn.classList.remove('is-done'); },2200); state.busy=false;
+      if(btn){ setBusy(btn,false); btn.classList.add('is-done'); setTimeout(function(){ btn.classList.remove('is-done'); },2200); } state.busy=false;
+      return result;
     }).catch(function(err){
-      state.busy=false; setBusy(btn,false);
-      ensureModal(); $('#aiInspectMeta').innerHTML='<span class="ai-inspect-chip">巡检失败</span>'; $('#aiInspectHero').innerHTML=''; $('#aiInspectRoles').style.display='none'; $('#aiInspectList').innerHTML='<div class="ai-inspect-item bad"><div class="ai-row"><b>无法读取最新只读快照</b><em class="ai-sev bad">失败</em></div><span class="ai-body">'+esc(String(err&&err.message||err))+'</span></div>'; $('#aiInspectMask').classList.add('open');
+      state.busy=false; if(btn) setBusy(btn,false);
+      ensureModal(); $('#aiInspectMeta').innerHTML='<span class="ai-inspect-chip">实时巡检失败</span><span>页面保留上一次成功快照</span>'; $('#aiInspectHero').innerHTML=''; $('#aiInspectRoles').style.display='none'; $('#aiInspectList').innerHTML='<div class="ai-inspect-item bad"><div class="ai-row"><b>实时巡检未完成</b><em class="ai-sev bad">失败</em></div><span class="ai-body">'+esc(String(err&&err.message||err))+'</span></div>'; $('#aiInspectMask').classList.add('open');
+      return null;
     });
   }
   function applyStored(){
+    var cfg=window.YUTAI_RUNTIME||{};
+    // 本地实时版：不信任浏览器旧缓存，直接读取本机服务落盘的最新快照与巡检结果
+    if(cfg.apiBase){
+      var db=cfg.dataBase||'data/';
+      Promise.all([
+        fetch(db+'pems-live.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
+        fetch(db+'ai-inspect.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
+      ]).then(function(arr){
+        var d=arr[0], res=arr[1];
+        if(d && window.YUTAI_APPLY_LIVE){ try{ window.YUTAI_APPLY_LIVE(d); }catch(e){} }
+        if(res){
+          var nr=normalizeAI(res); var result=nr||res; if(d) result._d=d;
+          state.last=result;
+          try{ if(d) renderStrip(d,result); }catch(e){}
+          if(window.YUTAI_APPLY_AI){ try{ window.YUTAI_APPLY_AI(result); }catch(e){} }
+        }
+      });
+      return;
+    }
     try{ var raw=localStorage.getItem('YUTAI_LIVE_SNAPSHOT_V1'); var d=raw?JSON.parse(raw):null; if(d && window.YUTAI_APPLY_LIVE){ window.YUTAI_APPLY_LIVE(d); }
-      var rr=localStorage.getItem('YUTAI_AI_INSPECT_V1'); if(rr && d){ var res=JSON.parse(rr); res._d=d; state.last=res; renderStrip(d,res); } }catch(e){}
+      var rr=localStorage.getItem('YUTAI_AI_INSPECT_V1'); if(rr && d){ var res=JSON.parse(rr); res._d=d; state.last=res; renderStrip(d,res); if(window.YUTAI_APPLY_AI){ try{ window.YUTAI_APPLY_AI(res); }catch(e){} } } }catch(e){}
   }
   function init(){
     css(); ensureButton(); ensureModal();
     var b=$('#aiInspectBtn'); if(b) b.addEventListener('click',function(){ runInspect(); });
     setTimeout(applyStored, 600);
-    try{ var bc=new BroadcastChannel('yutai_live'); bc.onmessage=function(ev){ if(ev.data && ev.data.type==='snapshot' && ev.data.data){ if(window.YUTAI_APPLY_LIVE){ try{ window.YUTAI_APPLY_LIVE(ev.data.data); }catch(e){} } try{ var rr=localStorage.getItem('YUTAI_AI_INSPECT_V1'); if(rr){ var res=JSON.parse(rr); res._d=ev.data.data; state.last=res; renderStrip(ev.data.data,res); } }catch(e){} } }; }catch(e){}
+    try{ var bc=new BroadcastChannel('yutai_live'); bc.onmessage=function(ev){ if(ev.data && ev.data.type==='snapshot' && ev.data.data){ if(window.YUTAI_APPLY_LIVE){ try{ window.YUTAI_APPLY_LIVE(ev.data.data); }catch(e){} } try{ var res=ev.data.ai||null; if(!res){ var rr=localStorage.getItem('YUTAI_AI_INSPECT_V1'); if(rr) res=JSON.parse(rr); } if(res){ res._d=ev.data.data; state.last=res; renderStrip(ev.data.data,res); if(window.YUTAI_APPLY_AI){ try{ window.YUTAI_APPLY_AI(res); }catch(e){} } } }catch(e){} } }; }catch(e){}
   }
   window.YUTAI_AI_INSPECT_SHOW=function(result,d){
     if(!result) return false;
@@ -364,5 +417,6 @@
     render(result,d||result._d||{});
     return true;
   };
+  window.YUTAI_AI_INSPECT_RUN=runInspect;
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();

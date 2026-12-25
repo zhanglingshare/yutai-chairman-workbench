@@ -16,3 +16,10 @@ data/yanpan-seed/
 pems.local.json
 data/live-brief-cache.json
 pems_brief.py
+
+# 本机实时巡检服务与运行态（仅本机，不进公开仓库）
+local_server.py
+pems_live.py
+assets/runtime-local.js
+server.err.log
+server.out.log

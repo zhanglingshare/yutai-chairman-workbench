@@ -1,14 +1,15 @@
 {
   "schema": "yutai-pems-live-v1",
   "source": "PEMS 只读接口",
-  "captured_at": "2026-12-25T17:25:30+08:00",
-  "captured_label": "17:25",
-  "captured_window": "17:25—17:25",
-  "brief_html": "24 台微模块设备在线；1 楼 91 只电表 <b>10 只离线</b>；两条待确认都是<b>规则误报</b>；烟感两路<b>未启用</b>，消防联动链未闭环。",
+  "captured_at": "2026-12-26T00:50:13+08:00",
+  "captured_label": "00:50",
+  "captured_window": "00:50—00:50",
+  "brief_html": "PEMS 实时只读快照：8F 24 台在线，PUE 1.44，冷通道 22.8℃；1F 81/91 只表在线，10 只离线；告警待确认 0 条；烟感 2/2 启用。",
+  "live": true,
   "flow": {
     "grid": {
-      "power": 4.45,
-      "voltage": 237.2,
+      "power": 4.42,
+      "voltage": 232.4,
       "hz": 50.0
     },
     "ups": {
@@ -19,22 +20,29 @@
       "backup_min": 999
     },
     "pdu": {
-      "power": 3.44,
+      "power": 3.4,
       "branches": "24/48",
-      "pf": 0.863
+      "pf": 0.865
     },
     "it": {
-      "power": 3.08,
+      "power": 3.07,
       "cabinet_count": 24
     },
     "pue": 1.44,
-    "ups_loss": 3.6,
-    "rectifier_efficiency": 20.2,
-    "gap": 2.54
+    "ups_loss": 3.5,
+    "rectifier_efficiency": 20.4,
+    "gap": 2.5,
+    "cooling_running": 0,
+    "cooling_total": 2,
+    "cold_temp": 22.8,
+    "hot_temp": 22.5,
+    "humidity": 39.4,
+    "device_online": 24,
+    "device_total": 24
   },
   "power_room": {
-    "total_kw": 122.0,
-    "updated_at": "12-25 17:25:26",
+    "total_kw": 101.6,
+    "updated_at": "12-26 00:50:13",
     "meters_total": 91,
     "meters_online": 81,
     "meters_offline": 10,
@@ -49,22 +57,30 @@
       "3P04-13",
       "3P04-14",
       "FP01-2"
-    ]
+    ],
+    "offline_by_collector": {
+      "采集器1": 6,
+      "采集器2": 3,
+      "采集器3": 1
+    },
+    "pf": 0.9,
+    "freq": 50.0
   },
   "alarms": {
     "total": 500,
     "warning": 423,
     "general": 77,
     "info": 0,
-    "pending": 2,
+    "pending": 0,
     "rows": [
       {
-        "time": "12-25 17:25:26",
+        "time": "12-26 00:41:17",
         "code": "PWR-005",
         "dev": "精密配电 2# (主路2)",
-        "status": "active",
+        "status": "recovered",
         "text": "[PWR-005] 精密配电 2# (主路2)：主路功率因数偏低（当前 0.95 < 0.95）",
-        "ack": false
+        "ack": true,
+        "count": 135
       },
       {
         "time": "12-25 16:15:06",
@@ -72,12 +88,103 @@
         "dev": "精密配电 2# (主路2)",
         "status": "recovered",
         "text": "[PWR-005] 精密配电 2# (主路2)：主路功率因数偏低（当前 0.95 < 0.95）",
-        "ack": false
+        "ack": true,
+        "count": 13
+      },
+      {
+        "time": "12-25 11:55:15",
+        "code": "CRAC-006",
+        "dev": "列间空调2",
+        "status": "recovered",
+        "text": "[CRAC-006] 列间空调2：设备通讯离线",
+        "ack": true,
+        "count": 1
+      },
+      {
+        "time": "12-25 11:55:10",
+        "code": "ENV-002",
+        "dev": "通道后温湿度",
+        "status": "recovered",
+        "text": "[ENV-002] 通道后温湿度：传感器离线",
+        "ack": true,
+        "count": 1
+      },
+      {
+        "time": "12-25 11:55:10",
+        "code": "ENV-002",
+        "dev": "通道前温湿度",
+        "status": "recovered",
+        "text": "[ENV-002] 通道前温湿度：传感器离线",
+        "ack": true,
+        "count": 1
+      },
+      {
+        "time": "12-25 11:55:10",
+        "code": "ENV-002",
+        "dev": "B05温湿度",
+        "status": "recovered",
+        "text": "[ENV-002] B05温湿度：传感器离线",
+        "ack": true,
+        "count": 1
+      },
+      {
+        "time": "12-25 11:55:10",
+        "code": "ENV-002",
+        "dev": "B04温湿度",
+        "status": "recovered",
+        "text": "[ENV-002] B04温湿度：传感器离线",
+        "ack": true,
+        "count": 1
+      },
+      {
+        "time": "12-25 11:55:10",
+        "code": "ENV-002",
+        "dev": "B03温湿度",
+        "status": "recovered",
+        "text": "[ENV-002] B03温湿度：传感器离线",
+        "ack": true,
+        "count": 1
+      },
+      {
+        "time": "12-25 11:55:10",
+        "code": "ENV-002",
+        "dev": "B02温湿度",
+        "status": "recovered",
+        "text": "[ENV-002] B02温湿度：传感器离线",
+        "ack": true,
+        "count": 1
+      },
+      {
+        "time": "12-25 11:55:10",
+        "code": "ENV-002",
+        "dev": "B01温湿度",
+        "status": "recovered",
+        "text": "[ENV-002] B01温湿度：传感器离线",
+        "ack": true,
+        "count": 1
+      },
+      {
+        "time": "12-25 11:55:10",
+        "code": "ENV-002",
+        "dev": "A12温湿度",
+        "status": "recovered",
+        "text": "[ENV-002] A12温湿度：传感器离线",
+        "ack": true,
+        "count": 1
+      },
+      {
+        "time": "12-25 11:55:10",
+        "code": "ENV-002",
+        "dev": "A11温湿度",
+        "status": "recovered",
+        "text": "[ENV-002] A11温湿度：传感器离线",
+        "ack": true,
+        "count": 1
       }
     ]
   },
   "security": {
-    "smoke_enabled": 0,
+    "smoke_enabled": 2,
     "smoke_total": 2,
     "temp_enabled": 2,
     "temp_total": 2,
@@ -87,46 +194,56 @@
     "skylight_status": "开启"
   },
   "scenes": {
-    "gateways_online": 7,
-    "gateways_total": 7,
-    "switch_on": 11,
+    "gateways_online": 6,
+    "gateways_total": 6,
+    "switch_on": 6,
     "switch_total": 31,
     "sensors": 44,
     "points": 182,
     "fish": {
-      "ph": "8.8",
-      "oxygen": "8.78",
-      "temp": "21.2"
+      "ph": "8.3",
+      "oxygen": "8.77",
+      "temp": "20.58",
+      "level": "0.16"
     },
     "garden": {
-      "level": "0.17",
-      "soil_humi": "21.3"
+      "level": "0.16",
+      "soil_humi": "21.5"
     },
     "items": [
       {
         "name": "前台鱼缸",
         "alert": true,
-        "detail": "4/8 开 · 酸碱度 8.8"
+        "detail": "3/8 开 · 酸碱度 8.3",
+        "switches_on": 3,
+        "switches_total": 8,
+        "ph": "8.3",
+        "oxygen": "8.77",
+        "temp": "20.58"
       },
       {
         "name": "董事长园林",
         "alert": true,
-        "detail": "4/6 开 · 液位 0.17 米"
+        "detail": "3/6 开 · 液位 0.16 米",
+        "level": "0.16",
+        "soil_humi": "21.5",
+        "switches_on": 3,
+        "switches_total": 6
       },
       {
         "name": "电梯前厅",
         "alert": false,
-        "detail": "1/2 开 · 16.2 ℃"
+        "detail": "0/2 开 · 15.7℃"
       },
       {
         "name": "贵宾接待室",
         "alert": false,
-        "detail": "1/2 开 · 14.7 ℃"
+        "detail": "0/2 开 · 14.1℃"
       },
       {
         "name": "营销中心",
         "alert": false,
-        "detail": "1/2 开 · 16.9 ℃"
+        "detail": "0/2 开 · 16.5℃"
       },
       {
         "name": "办公室环境",
@@ -136,7 +253,7 @@
       {
         "name": "智慧园林",
         "alert": false,
-        "detail": "0/6 开 · 土湿 25.3%—40.5%"
+        "detail": "0/6 开 · 9 个传感器"
       },
       {
         "name": "供电与网络",
@@ -148,8 +265,11 @@
   "trust": {
     "bms_groups": [
       545.3,
-      545.5
+      545.6
     ],
-    "overview_battery_v": 27.26
+    "overview_battery_v": 27.27,
+    "bms_soc": 100.0,
+    "bms_soh": 90.0,
+    "bms_delta_mv": 1020.0
   }
 }

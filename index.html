@@ -93,7 +93,7 @@
         </a>
         <span class="cmd-chain-arrow">→</span>
         <span class="cmd-chain-step is-now">
-          <span class="n">03</span><span class="t"><b>判断</b><small>7 处数字待核</small></span>
+          <span class="n">03</span><span class="t"><b>判断</b><small id="cmdChainJudge">5 处数字待核</small></span>
         </span>
         <span class="cmd-chain-arrow">→</span>
         <a class="cmd-chain-step is-now" href="decision.html">
@@ -134,7 +134,7 @@
 
               <a class="cmd-quad" id="cmdQuadPower" href="07.html" aria-label="查看 1F 配电房证据">
                 <div class="cmd-quad-head">
-                  <b><i></i>1F 配电房</b><span class="state">10 只离线</span>
+                  <b><i></i>1F 配电房</b><span class="state" id="cmd1State">— 只离线</span>
                 </div>
                 <div class="cmd-quad-main">
                   <b id="cmd1Online">81/91</b><span>在线电表</span><em>· <span id="cmd1Kw">122.0</span> kW</em>
@@ -158,10 +158,10 @@
                   <b id="cmdAlarmTotal">500</b><span>条历史告警</span><em>· 待确认 <span id="cmdAlarmPending">2</span></em>
                 </div>
                 <div class="cmd-bars" aria-label="告警分类条">
-                  <div class="cmd-bar-row"><span>一般告警</span><div class="cmd-bar-track"><div class="cmd-bar-fill" style="width:84.6%"></div></div><b id="cmdAlarmWarn">423</b></div>
-                  <div class="cmd-bar-row"><span>提示告警</span><div class="cmd-bar-track"><div class="cmd-bar-fill" style="width:15.4%"></div></div><b id="cmdAlarmGeneral">77</b></div>
-                  <div class="cmd-bar-row"><span>同一规则</span><div class="cmd-bar-track"><div class="cmd-bar-fill" style="width:100%"></div></div><b>162</b></div>
-                  <div class="cmd-bar-row"><span>待确认</span><div class="cmd-bar-track"><div class="cmd-bar-fill" style="width:2%"></div></div><b>2</b></div>
+                  <div class="cmd-bar-row"><span>一般告警</span><div class="cmd-bar-track"><div class="cmd-bar-fill" id="cmdAlarmWarnFill" style="width:84.6%"></div></div><b id="cmdAlarmWarn">423</b></div>
+                  <div class="cmd-bar-row"><span>提示告警</span><div class="cmd-bar-track"><div class="cmd-bar-fill" id="cmdAlarmGeneralFill" style="width:15.4%"></div></div><b id="cmdAlarmGeneral">77</b></div>
+                  <div class="cmd-bar-row"><span>同一规则</span><div class="cmd-bar-track"><div class="cmd-bar-fill" id="cmdAlarmSameFill" style="width:100%"></div></div><b id="cmdAlarmSame">—</b></div>
+                  <div class="cmd-bar-row"><span>待确认</span><div class="cmd-bar-track"><div class="cmd-bar-fill" id="cmdAlarmPendingFill" style="width:0%"></div></div><b id="cmdAlarmPendingBar">—</b></div>
                 </div>
                 <p class="cmd-quad-sub"><b id="cmdAlarmRule">PWR-005</b> · 主路功率因数偏低<br><span class="warn" id="cmdAlarmRuleState">当前 0.95 &lt; 0.95 规则误报</span></p>
                 <div class="cmd-quad-foot">500 条收敛为 1 条规则核查 · 非设备故障</div>
@@ -169,7 +169,7 @@
 
               <a class="cmd-quad" id="cmdQuadScene" href="07.html" aria-label="查看 A 栋与园林场景证据">
                 <div class="cmd-quad-head">
-                  <b><i></i>A 栋与园林</b><span class="state red">2 项异常</span>
+                  <b><i></i>A 栋与园林</b><span class="state red" id="cmdSceneState">— 项异常</span>
                 </div>
                 <div class="cmd-quad-main">
                   <b id="cmdSceneGate">7/7</b><span>网关在线</span><em>· <span id="cmdSceneSwitch">11/31</span> 开关</em>
@@ -178,7 +178,7 @@
                   <span class="cmd-scene-pill">前台鱼缸<b>pH <span id="cmdFishPh">8.8</span></b></span>
                   <span class="cmd-scene-pill">董事长园林<b>液位 <span id="cmdGardenLevel">0.17</span> m</b></span>
                 </div>
-                <p class="cmd-quad-sub">44 个传感器 · 182 个点位<br>2 个场景触发关注，其余运行正常</p>
+                <p class="cmd-quad-sub" id="cmdSceneSub">— 个传感器 · — 个点位<br>场景状态加载中…</p>
                 <div class="cmd-quad-foot">A 栋物联网场景 · 只读展示</div>
               </a>
             </div>
@@ -211,7 +211,7 @@
             </div>
             <ul class="cmd-feed-list" id="cmdFeedList">
               <li class="now"><b id="cmdFeedPems">PEMS 只读快照已更新 · 91 表 / 500 告警</b><time id="cmdFeedPemsTime">17:25</time></li>
-              <li><b id="cmdFeedAi">内网多模型巡检完成 · 2 紧急 / 4 关注 / 3 正常</b><time id="cmdFeedAiTime">18:55</time></li>
+              <li><b id="cmdFeedAi">等待实时巡检</b><time id="cmdFeedAiTime">—</time></li>
               <li><b>待您回话：宇泰能源-001 数据口径核查</b><time>今日待拍板</time></li>
             </ul>
           </section>
@@ -250,7 +250,7 @@
           <section class="cmd-card cmd-ai" aria-labelledby="aiTitle">
             <div class="cmd-card-h">
               <h2 id="aiTitle"><i data-lucide="cpu"></i>AI 值班线</h2>
-              <span class="note"><span id="cmdAiModel">内网多模型</span> · <span id="cmdAiCount">9 条</span></span>
+              <span class="note"><span id="cmdAiModel">内网多模型</span> · <span id="cmdAiCount">— 条</span></span>
             </div>
             <div class="cmd-ai-stats" aria-label="内网 AI 巡检结论统计">
               <div class="cmd-ai-stat bad"><b id="cmdAiBad">2</b><span>紧急</span></div>
@@ -258,19 +258,19 @@
               <div class="cmd-ai-stat good"><b id="cmdAiGood">3</b><span>正常</span></div>
             </div>
             <div class="cmd-ai-bar" id="cmdAiBar" aria-hidden="true"><i class="bad"></i><i class="warn"></i><i class="good"></i></div>
-            <p class="cmd-ai-summary" id="cmdAiSummary">2 项紧急、4 项关注、3 项正常；消防烟感未启用与 UPS 轻载损耗需优先处理。</p>
+            <p class="cmd-ai-summary" id="cmdAiSummary">点击「实时 AI 巡检」读取 PEMS 并调用内网多模型。</p>
             <div class="cmd-ai-list" id="cmdAiList" aria-live="polite">
               <div class="cmd-ai-item bad"><i></i><span>消防系统未完全启用</span><em>GLM-4.5-Air</em></div>
               <div class="cmd-ai-item bad"><i></i><span>UPS 轻载损耗异常</span><em>Qwen3-Coder</em></div>
               <div class="cmd-ai-item warn"><i></i><span>电表离线监测异常</span><em>GLM-4.5-Air</em></div>
             </div>
-            <p class="cmd-ai-roles" id="cmdAiPemsNote">PEMS 实况：8F 烟感 0/2 启用 · UPS 负载率 4.1% · PUE 1.44</p>
-            <div class="cmd-ai-roles" id="cmdAiRoles"><b>GLM-4.5-Air</b> 主巡检 · 综合研判 (6 条) · <b>Qwen3-Coder</b> 技术审计 · 口径校验 (3 条)<br>模型池 7 个角色 · 只读巡检</div>
+            <p class="cmd-ai-roles" id="cmdAiPemsNote">PEMS 实况：加载最新只读快照…</p>
+            <div class="cmd-ai-roles" id="cmdAiRoles">内网多模型待命<br>模型池 7 个角色 · 只读巡检</div>
             <div class="cmd-ai-actions">
-              <button type="button" class="btn ghost" id="cmdAiBtn"><i data-lucide="scan-search"></i>查看 9 条巡检</button>
+              <button type="button" class="btn ghost" id="cmdAiBtn"><i data-lucide="scan-search"></i><span id="cmdAiBtnLabel">实时 AI 巡检</span></button>
               <button type="button" class="btn ghost voice-btn" id="cmdVoiceBtn" data-src="data/ai-inspect-voice.wav"><i data-lucide="volume-2"></i><span>语音播报</span></button>
             </div>
-            <p class="cmd-ai-boundary"><span id="cmdAiTime">生成 18:55 · 快照 17:25</span> · 只提候选，不控制设备，不替代正式告警</p>
+            <p class="cmd-ai-boundary"><span id="cmdAiTime">等待实时巡检</span> · 只提候选，不控制设备，不替代正式告警</p>
           </section>
         </aside>
       </div>
