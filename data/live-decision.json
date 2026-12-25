@@ -1,0 +1,310 @@
+{
+  "schema": "yutai-decision-v1",
+  "generated_at": "2026-12-26T03:26:48+08:00",
+  "captured_at": "2026-12-26T03:26:34+08:00",
+  "captured_label": "03:26",
+  "live": true,
+  "mode": "live",
+  "source": "PEMS 实时只读 + 规则引擎 + 内网多模型",
+  "policy": {
+    "ruleset": "yutai.rules.v0.1",
+    "decision": "yutai.decision.v0.1",
+    "decision_rule": "R05",
+    "label": "规则引擎 + 内网 AI 预审"
+  },
+  "models": [
+    "GLM-4.5-Air",
+    "Qwen3-Coder"
+  ],
+  "ledger": {
+    "pending": 1,
+    "human": 2,
+    "insufficient": 2,
+    "normal": 0
+  },
+  "decision": {
+    "id": "DECISION-01",
+    "source_rule": "R05",
+    "source_name": "数据完整性与口径",
+    "deadline_days": 3,
+    "hold_days": 7,
+    "title": "批准一次 3 天数据口径核查",
+    "lede": "有 4 处数字口径还不能直接用于经营判断。先请宇泰信息部写成书面确认，再谈优化——不动设备、不停电、不影响运行。",
+    "snapshot_label": "03:26",
+    "snapshot_note": "实时快照 03:26 · 含 1 项 12-23 存档",
+    "evidence": [
+      {
+        "key": "boundary",
+        "label": "计量边界",
+        "badge": "不可相加",
+        "tone": "warn",
+        "kind": "bars",
+        "value_main": "4.78 vs 96.3 kW",
+        "sub": "8F 微模块 vs 1F 1P01 进线 · 差 20.1×",
+        "live": true,
+        "source": "同一快照 03:26",
+        "bars": [
+          {
+            "label": "8F",
+            "value": 4.78,
+            "display": "4.78 kW",
+            "tone": "cyan"
+          },
+          {
+            "label": "1F",
+            "value": 96.3,
+            "display": "96.3 kW",
+            "tone": "amber"
+          }
+        ]
+      },
+      {
+        "key": "office_unit",
+        "label": "办公 5 块分表",
+        "badge": "单位错标 · 存档",
+        "tone": "warn",
+        "kind": "unitline",
+        "value_main": "12,668 → 12.67 kW",
+        "sub": "12-23 存档 · 非实时 · 标 kW 实为 W",
+        "live": false,
+        "source": "12-23 存档",
+        "archive": {
+          "label": "A 栋 8F · 5 块办公分表",
+          "raw_sum_value": 12668,
+          "corrected_kw": 12.668,
+          "source_date": "12-23",
+          "source_at": "2026-12-23 19:48:38",
+          "unit_note": "接口把合相有功功率标成 kW，按电流×电压×功率因数反算实际是 W；工作台展示前已按 W 换算。",
+          "live": false
+        }
+      },
+      {
+        "key": "pue_flow",
+        "label": "8F 能流与 PUE",
+        "badge": "公式待确认",
+        "tone": "warn",
+        "kind": "bars",
+        "value_main": "1.53 PUE",
+        "sub": "市电 4.78 = IT 3.12 + 其余 1.66 kW",
+        "live": true,
+        "source": "同一快照 03:26",
+        "bars": [
+          {
+            "label": "IT",
+            "value": 3.12,
+            "display": "IT 3.12",
+            "tone": "cyan"
+          },
+          {
+            "label": "其余",
+            "value": 1.66,
+            "display": "其余 1.66 kW",
+            "tone": "amber"
+          }
+        ]
+      }
+    ],
+    "options": [
+      {
+        "key": "A",
+        "title": "采纳核查",
+        "desc": "请宇泰信息部 3 个工作日内书面确认 4 项口径；不涉及停送电。",
+        "tag": "推荐",
+        "recommended": true,
+        "workorder": true
+      },
+      {
+        "key": "B",
+        "title": "只核 8F 能流与 PUE",
+        "desc": "范围缩到微模块；1F 与办公分表口径继续挂起。",
+        "tag": "更小范围",
+        "recommended": false,
+        "workorder": true
+      },
+      {
+        "key": "C",
+        "title": "暂缓 7 天",
+        "desc": "仅本机留痕；期间相关数字只标“待核”，不进入经营结论；不自动提醒、不自动重提。",
+        "tag": "暂缓记录",
+        "recommended": false,
+        "workorder": false
+      }
+    ],
+    "workorder": {
+      "title": "数据口径核查交办单",
+      "items": [
+        {
+          "no": "01",
+          "key": "ask1",
+          "title": "确认 A 栋 8F 办公 5 块分表的单位",
+          "ask": "请窗口确认：接口返回统一为 kW，还是保持原始 W 后由工作台换算？",
+          "ref": "12,668 → 12.67 kW",
+          "refnote": "来源 12-23 存档 · 接口标 kW，按反算实为 W",
+          "live": false
+        },
+        {
+          "no": "02",
+          "key": "ask2",
+          "title": "确认 8F 微模块与 1F 1P01 的回路边界",
+          "ask": "确认8F微模块与1F1P01的回路边界（4.78vs96.3kW）。",
+          "ref": "4.78 vs 96.3 kW",
+          "refnote": "同一快照 03:26 · 8F 微模块 / 1F 1P01 进线",
+          "live": true
+        },
+        {
+          "no": "03",
+          "key": "ask3",
+          "title": "确认 1F 进线是否可提供历史曲线作基线",
+          "ask": "确认1F进线是否可提供历史曲线作基线（96.3kW·单点）。",
+          "ref": "96.3 kW · 单点",
+          "refnote": "快照仅提供瞬时值；需要历史曲线才能做基线",
+          "live": true
+        },
+        {
+          "no": "04",
+          "key": "ask4",
+          "title": "确认 PUE、UPS 损耗与整流效率的公式",
+          "ask": "确认PUE、UPS损耗与整流效率的公式（PUE1.53·整流效率18.8%）？",
+          "ref": "PUE 1.53 · 整流效率 18.8%",
+          "refnote": "市电 4.78 = IT 3.12 + 其余 1.66 kW",
+          "live": true
+        }
+      ],
+      "footnote": "这一步不是控制，也不是群发。确认后仅在本机写入一条决策留痕，并生成可复制的交办单文本。实际发送需由您或秘书人工完成；完成核查后由 02 / 01 更新。",
+      "hold_note": "暂缓 7 天：不生成交办单、不通知任何部门；仅在本机写入一条“暂缓”留痕，不自动提醒，到期需您再次查看。"
+    },
+    "ai_status": {
+      "glm": {
+        "used": true,
+        "model": "glm-4.5-air",
+        "fields_used": [
+          "ask2",
+          "ask3",
+          "ask4"
+        ],
+        "elapsed": 8.56,
+        "err": null
+      },
+      "qwen": {
+        "ran": true,
+        "ok": false,
+        "reject_fields": [
+          "lede",
+          "ask1"
+        ],
+        "issues": [
+          "lede中提到办公分表为12-23存档数据，但ask1中却要求确认单位换算（12,668→12.67kW），该数值与事实中提供的corrected_kw=12.668一致，但未明确指出是基于12-23存档数据的换算，存在表述不清问题。",
+          "ask1中将12-23存档的办公分表数据（raw_sum_value=12668）直接用于单位换算，但未说明是否为实时值或是否应使用当前值，存在混淆存档与实时数据的风险。",
+          "lede中提到‘边界是不动设备不停电’，但未在ask中体现相关设备或边界定义，可能造成理解偏差。"
+        ],
+        "model": "qwen3-coder",
+        "elapsed": 5.04,
+        "err": null
+      },
+      "mode": "glm_qwen_partial",
+      "label": "GLM-4.5-Air 起草 · Qwen 退回 2 项已用模板"
+    }
+  },
+  "routing": {
+    "human": [
+      {
+        "id": "R03",
+        "label": "8F 运行策略",
+        "state": "需要核查"
+      },
+      {
+        "id": "R04",
+        "label": "告警阈值口径",
+        "state": "需要核查"
+      }
+    ],
+    "insufficient": [
+      {
+        "id": "R02",
+        "label": "下班后状态",
+        "state": "数据不足"
+      },
+      {
+        "id": "R01",
+        "label": "夜间能耗基线",
+        "state": "数据不足"
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "R05",
+      "name": "数据完整性与口径",
+      "state": "需要核查",
+      "line": "8F 与 1F 口径不可相加；办公 5 块分表单位为 12-23 存档待核；PUE/UPS 公式待确认。"
+    },
+    {
+      "id": "R01",
+      "name": "夜间与日级能耗基线",
+      "state": "数据不足",
+      "line": "缺少 7–30 天连续历史；当前只有瞬时快照与 24h 曲线，不能判断“今晚比平时高/低”。"
+    },
+    {
+      "id": "R02",
+      "name": "下班后办公室状态",
+      "state": "数据不足",
+      "line": "无办公照明回路与办公区门禁，不能判断“是否关灯/有人遗留”。"
+    },
+    {
+      "id": "R03",
+      "name": "8F 数据中心运行",
+      "state": "需要核查",
+      "line": "冷却 0/2 在运；设备 24/24 在线；冷通道 22.7℃。"
+    },
+    {
+      "id": "R04",
+      "name": "告警质量与事件归并",
+      "state": "需要核查",
+      "line": "待确认 1 条；PWR-005 历史累计 159 次，文案为“0.95 < 0.95”，疑似边界规则问题。"
+    }
+  ],
+  "office_archive": {
+    "label": "A 栋 8F · 5 块办公分表",
+    "raw_sum_value": 12668,
+    "corrected_kw": 12.668,
+    "source_date": "12-23",
+    "source_at": "2026-12-23 19:48:38",
+    "unit_note": "接口把合相有功功率标成 kW，按电流×电压×功率因数反算实际是 W；工作台展示前已按 W 换算。",
+    "live": false
+  },
+  "ai": {
+    "glm": {
+      "used": true,
+      "model": "glm-4.5-air",
+      "fields_used": [
+        "ask2",
+        "ask3",
+        "ask4"
+      ],
+      "elapsed": 8.56,
+      "err": null
+    },
+    "qwen": {
+      "ran": true,
+      "ok": false,
+      "reject_fields": [
+        "lede",
+        "ask1"
+      ],
+      "issues": [
+        "lede中提到办公分表为12-23存档数据，但ask1中却要求确认单位换算（12,668→12.67kW），该数值与事实中提供的corrected_kw=12.668一致，但未明确指出是基于12-23存档数据的换算，存在表述不清问题。",
+        "ask1中将12-23存档的办公分表数据（raw_sum_value=12668）直接用于单位换算，但未说明是否为实时值或是否应使用当前值，存在混淆存档与实时数据的风险。",
+        "lede中提到‘边界是不动设备不停电’，但未在ask中体现相关设备或边界定义，可能造成理解偏差。"
+      ],
+      "model": "qwen3-coder",
+      "elapsed": 5.04,
+      "err": null
+    },
+    "mode": "glm_qwen_partial",
+    "label": "GLM-4.5-Air 起草 · Qwen 退回 2 项已用模板"
+  },
+  "generation": {
+    "elapsed_ms": 13603,
+    "server_time": "2026-12-26T03:26:48+08:00"
+  }
+}

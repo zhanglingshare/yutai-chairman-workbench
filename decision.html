@@ -3,452 +3,132 @@
 <head>
 <script src="assets/auth-gate.js"></script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="宇泰李国强工作台 06 今日拍板：PEMS 7 条观察分层呈现，1 件拍板、1 件转人工、2 件正常，并列清未看完边界与 AI 分工；只读观察，不自动控制设备。">
-<title>06 今日拍板 · 宇泰李国强工作台</title>
-<style>
-  :root{
-    --ink:#02070c;--cyan:#73efff;--cyan2:#24b9df;--gold:#ffc36b;--gold2:#f19338;
-    --green:#75edb8;--red:#ff8e83;--paper:#effcff;--muted:#8fa9b7;
-    --line:rgba(146,214,236,.18);--line2:rgba(146,214,236,.28);
-    --sans:"Inter","Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
-    --mono:"Bahnschrift","DIN Alternate","SFMono-Regular",Consolas,"Liberation Mono",monospace;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;min-height:100%;background:#02070c;color:var(--paper);font-family:var(--sans);-webkit-font-smoothing:antialiased}
-  a{color:inherit;text-decoration:none}
-  button{font:inherit;cursor:pointer}
-  ::selection{background:rgba(255,195,107,.28);color:#fff}
-  .app{min-height:100vh}
-  .rail{position:fixed;left:0;top:0;bottom:0;width:54px;z-index:30;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 0 18px;background:rgba(3,10,16,.88);backdrop-filter:blur(16px)}
-  .logo{width:34px;height:34px;border:1px solid rgba(115,239,255,.55);border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--cyan);font-weight:900;letter-spacing:.5px;font-size:13px;background:linear-gradient(145deg,rgba(115,239,255,.15),rgba(115,239,255,.02));box-shadow:inset 0 0 18px rgba(115,239,255,.08),0 0 28px rgba(50,200,240,.08)}
-  .vertical{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--mono);font-size:10px;letter-spacing:3.4px;color:#506b80;white-space:nowrap}
-  .raildot{width:7px;height:7px;border-radius:50%;background:#60d6ff;box-shadow:0 0 14px #36c8ff}
-  .shell{margin-left:54px;min-height:100vh}
-  .top{height:70px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 32px 0 38px;border-bottom:1px solid rgba(155,221,240,.12);background:rgba(2,8,14,.72);backdrop-filter:blur(16px);position:relative;z-index:20}
-  .brand{display:flex;align-items:center;gap:13px;min-width:240px}
-  .brandname{font-size:14px;font-weight:800;letter-spacing:1.1px;color:#f4fdff;white-space:nowrap}
-  .brandsub{font-family:var(--mono);font-size:10px;letter-spacing:1.1px;color:#648091;margin-top:3px;white-space:nowrap}
-  .nav{display:flex;gap:2px;align-items:center;min-width:0}
-  .nav a{font-size:12px;color:#7693a4;padding:8px 10px;border-radius:999px;letter-spacing:.3px;white-space:nowrap}
-  .nav a.active{color:#05212d;background:linear-gradient(135deg,#9af3ff,#4fd9f4);font-weight:800;box-shadow:0 0 26px rgba(80,215,248,.3)}
-  .nav a.portal{color:#8fb3c3}
-  .topmeta{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:10px;color:#7f9ead;white-space:nowrap}
-  .live{display:flex;align-items:center;gap:7px}
-  .livedot{width:7px;height:7px;border-radius:50%;background:#6ff2b8;box-shadow:0 0 12px #4ceca4}
-
-  .hero{position:relative;overflow:hidden;isolation:isolate;border-bottom:1px solid rgba(146,214,236,.16);min-height:600px;padding:46px 54px 44px 58px;display:grid;grid-template-columns:minmax(0,1.14fr) minmax(430px,.86fr);gap:38px;align-items:center}
-  .hero::before{content:"";position:absolute;inset:0;z-index:-3;background:url("assets/decision/hero.webp") center 42%/cover no-repeat;filter:saturate(1.08) contrast(1.04)}
-  .hero::after{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,rgba(2,7,12,.98) 0%,rgba(2,7,12,.94) 32%,rgba(2,7,12,.6) 56%,rgba(2,7,12,.2) 82%,rgba(2,7,12,.35) 100%),linear-gradient(180deg,rgba(2,7,12,.76) 0%,transparent 27%,rgba(2,7,12,.6) 78%,#02070c 100%),radial-gradient(820px 520px at 76% 42%,rgba(76,223,255,.14),transparent 68%)}
-  .hero-left{position:relative;z-index:2;max-width:820px}
-  .kicker{display:flex;align-items:center;gap:11px;font-family:var(--mono);font-size:10px;letter-spacing:1.8px;color:#74dff4;margin-bottom:18px;flex-wrap:wrap}
-  .kicker::before{content:"";width:36px;height:1px;background:linear-gradient(90deg,var(--cyan),transparent)}
-  .kicker i{width:4px;height:4px;border-radius:50%;background:#416475}
-  h1{margin:0;font-size:clamp(48px,4.9vw,76px);line-height:1.05;letter-spacing:-2.6px;font-weight:900;color:#f6fdff;text-shadow:0 0 42px rgba(92,218,255,.08)}
-  h1 .gold{color:transparent;background:linear-gradient(100deg,#fff1c9 4%,#ffc46a 43%,#e7892f 98%);-webkit-background-clip:text;background-clip:text;position:relative;display:inline-block}
-  h1 .gold::after{content:"";position:absolute;left:0;right:2px;bottom:5px;height:2px;background:linear-gradient(90deg,rgba(255,194,104,.75),transparent);opacity:.55}
-  .lede{margin:18px 0 0;max-width:690px;color:#a4bdca;font-size:14.5px;line-height:1.8;letter-spacing:.2px}
-  .lede b{color:#e4f6fd;font-weight:650}
-  .hero-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
-  .tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:.5px;color:#86a6b7;border:1px solid var(--line);border-radius:999px;padding:6px 10px;background:rgba(4,15,24,.52)}
-  .tag + .tag{margin-left:0}
-  .tag.ai{border-color:rgba(255,195,107,.35);color:#ffd392;background:rgba(255,195,107,.06)}
-  .tag.good{border-color:rgba(117,237,184,.28);color:#9af2c9;background:rgba(117,237,184,.05)}
-
-  .hero-right{position:relative;z-index:2;justify-self:end;width:min(100%,500px)}
-  .ladder{position:relative;padding:18px 18px 16px;background:linear-gradient(155deg,rgba(7,23,35,.8),rgba(3,12,20,.89));border:1px solid rgba(160,228,247,.3);border-radius:20px;backdrop-filter:blur(20px) saturate(1.15);box-shadow:0 30px 90px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.1)}
-  .ladder::before{content:"";position:absolute;left:22px;right:22px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(118,236,255,.9),transparent)}
-  .ladder-head{display:flex;justify-content:space-between;align-items:center;padding:0 6px 13px;border-bottom:1px solid var(--line)}
-  .ladder-head span{font-family:var(--mono);font-size:10px;letter-spacing:1.6px;color:#72d8ee}
-  .ladder-head b{font-family:var(--mono);font-size:10px;letter-spacing:1px;color:#6f8c9e;font-weight:500}
-  .layer{display:grid;grid-template-columns:112px 1fr;gap:16px;align-items:center;padding:17px 8px;border-bottom:1px solid rgba(146,214,236,.1)}
-  .layer:last-child{border-bottom:0;padding-bottom:8px}
-  .lnum{display:flex;align-items:baseline;gap:7px;font-family:var(--mono);line-height:1}
-  .lnum strong{font-size:57px;font-weight:500;letter-spacing:-3px}
-  .lnum small{font-size:10px;letter-spacing:1px;color:#6e8b9d}
-  .layer.p1 .lnum strong{font-size:74px;color:#ffd088;text-shadow:0 0 34px rgba(255,171,60,.28)}
-  .layer.p2 .lnum strong{color:#92efff;text-shadow:0 0 26px rgba(80,215,248,.22)}
-  .layer.p3 .lnum strong{color:#8ff0c2;text-shadow:0 0 26px rgba(75,228,160,.18)}
-  .lcopy b{display:block;font-size:15px;color:#e6f7fd;font-weight:650;letter-spacing:.2px}
-  .lcopy span{display:block;color:#7896a8;font-size:11px;line-height:1.55;margin-top:4px}
-  .layer.p1{background:linear-gradient(90deg,rgba(255,195,107,.08),transparent 85%);border-left:2px solid rgba(255,195,107,.7);border-radius:9px;padding-left:10px}
-  .layer.p2{border-left:2px solid rgba(115,239,255,.42);padding-left:10px}
-  .layer.p3{border-left:2px solid rgba(117,237,184,.38);padding-left:10px}
-  .ladder-foot{display:flex;justify-content:space-between;gap:12px;padding:12px 6px 0;border-top:1px solid rgba(146,214,236,.12);font-family:var(--mono);font-size:9px;letter-spacing:.5px;color:#678596}
-  .ladder-foot b{color:#ffce85;font-weight:500}
-
-  .brief{position:relative;padding:42px 54px 80px 58px;background:radial-gradient(900px 600px at 12% 8%,rgba(54,170,208,.08),transparent 64%),linear-gradient(180deg,#02070c 0%,#030a11 36%,#02070c 100%)}
-  .sec-head{display:flex;align-items:flex-end;gap:14px;margin:0 0 17px}
-  .sec-head + .sec-head{margin-top:36px}
-  .sec-no{font-family:var(--mono);font-size:10px;letter-spacing:1.8px;color:#74dff4;padding-bottom:4px}
-  .sec-title{font-size:21px;line-height:1.2;font-weight:800;letter-spacing:-.2px;color:#effcff}
-  .sec-meta{margin-left:auto;font-family:var(--mono);font-size:10px;color:#6f8c9d;letter-spacing:.5px;padding-bottom:4px;white-space:nowrap}
-  .sec-rule{height:1px;background:linear-gradient(90deg,rgba(115,239,255,.4),rgba(146,214,236,.08) 55%,transparent);margin-bottom:16px}
-
-  .decision-band{position:relative;display:grid;grid-template-columns:minmax(0,1.38fr) minmax(330px,.62fr);gap:0;border:1px solid rgba(255,195,107,.3);border-radius:18px;background:linear-gradient(135deg,rgba(20,17,10,.62),rgba(4,15,24,.78) 38%,rgba(3,12,20,.9));overflow:hidden;box-shadow:0 26px 70px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08)}
-  .decision-band::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#ffd899,#e78d2f 48%,rgba(231,141,47,0));box-shadow:0 0 24px rgba(255,178,72,.38)}
-  .db-main{padding:24px 28px 22px 30px;border-right:1px solid rgba(146,214,236,.13)}
-  .db-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:11px}
-  .db-code{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;color:#ffd18b}
-  .pill{display:inline-flex;align-items:center;gap:6px;font-size:10px;letter-spacing:.5px;border-radius:999px;padding:4px 9px;border:1px solid rgba(255,195,107,.4);color:#ffd18b;background:rgba(255,195,107,.08);white-space:nowrap}
-  .pill.cyan{border-color:rgba(115,239,255,.3);color:#90eaff;background:rgba(115,239,255,.06)}
-  .pill.green{border-color:rgba(117,237,184,.3);color:#91efc2;background:rgba(117,237,184,.06)}
-  .pill.red{border-color:rgba(255,142,131,.32);color:#ffab9f;background:rgba(255,142,131,.06)}
-  .db-main h2{margin:0;font-size:29px;line-height:1.28;letter-spacing:-.6px;font-weight:800;color:#fff7e9}
-  .db-main h2 em{font-style:normal;color:#ffc877}
-  .db-sub{margin:9px 0 0;color:#a3bac6;font-size:12.5px;line-height:1.7;max-width:760px}
-  .db-sub b{color:#f0fbfe;font-weight:600}
-  .evidence-list{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;margin-top:19px;border-top:1px solid rgba(146,214,236,.14)}
-  .ev{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:start;padding:13px 0 12px;border-bottom:1px solid rgba(146,214,236,.1)}
-  .ev .n{font-family:var(--mono);font-size:11px;color:#ffcd84;letter-spacing:.5px;padding-top:3px}
-  .ev b{display:block;font-size:13px;color:#e6f7fd;font-weight:650;line-height:1.4}
-  .ev b i{font-style:normal;font-family:var(--mono);color:#ffd28c;font-weight:500}
-  .ev p{margin:4px 0 0;font-size:11.5px;line-height:1.62;color:#819daf}
-  .why{margin-top:16px;padding:10px 12px;border-left:2px solid rgba(255,195,107,.55);background:rgba(255,195,107,.045);color:#cdb084;font-size:11.5px;line-height:1.65}
-  .why b{color:#ffe1b7;font-weight:600}
-  .db-side{padding:23px 24px 22px;display:flex;flex-direction:column;background:linear-gradient(160deg,rgba(255,195,107,.035),rgba(4,14,22,.25))}
-  .side-label{font-family:var(--mono);font-size:9px;letter-spacing:1.6px;color:#6e8c9e;margin-bottom:10px}
-  .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;padding-bottom:15px;border-bottom:1px solid var(--line)}
-  .meta-grid small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:1px;color:#607e91;margin-bottom:4px}
-  .meta-grid b{font-size:12px;color:#cee6f0;font-weight:600;line-height:1.45}
-  .meta-grid b.gold{color:#ffd392}
-  .options{margin-top:14px;display:flex;flex-direction:column;gap:7px}
-  .opt{display:flex;align-items:center;gap:10px;border:1px solid rgba(146,214,236,.18);background:rgba(7,22,33,.56);border-radius:9px;padding:9px 10px;text-align:left;color:inherit;position:relative}
-  .opt .k{width:23px;height:23px;border:1px solid rgba(146,214,236,.26);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;color:#a9c6d5;flex:0 0 23px}
-  .opt b{display:block;font-size:12px;color:#e1f4fb;font-weight:650}
-  .opt small{display:block;font-size:9.5px;color:#708d9e;margin-top:2px}
-  .opt.pick{border-color:rgba(255,195,107,.72);background:linear-gradient(135deg,rgba(255,195,107,.17),rgba(255,195,107,.035));box-shadow:0 0 22px rgba(255,176,64,.08)}
-  .opt.pick .k{background:linear-gradient(145deg,#ffe2a8,#ffb24b);border-color:transparent;color:#231405;font-weight:900}
-  .opt.pick b{color:#fff4e2}.opt.pick small{color:#d7aa72}
-  .opt .rec{margin-left:auto;font-size:8px;color:#221305;background:linear-gradient(90deg,#ffe4b0,#ffb148);border-radius:3px;padding:2px 5px;font-weight:800;white-space:nowrap}
-  .side-status{margin-top:11px;padding-top:10px;border-top:1px solid var(--line);font-size:9.5px;line-height:1.55;color:#6f8c9d}
-  .side-status.done{color:#95e9c2}
-  .reset-link{align-self:flex-start;margin-top:7px;background:none;border:0;padding:0;color:#6fd7f1;font-size:10px;text-decoration:underline;text-underline-offset:2px}
-  .reset-link[hidden]{display:none}
-  .boundary{margin-top:14px;padding:9px 10px;border:1px solid rgba(255,125,125,.17);border-radius:8px;background:rgba(255,125,125,.04);font-size:9.5px;color:#bd9090;line-height:1.6}
-  .boundary b{color:#ffd0c8;font-weight:600}
-
-  .human-row{display:grid;grid-template-columns:58px minmax(0,1fr) 190px 140px;gap:16px;align-items:center;padding:17px 20px;border:1px solid rgba(115,239,255,.2);border-radius:12px;background:linear-gradient(90deg,rgba(9,31,44,.6),rgba(4,15,24,.42));border-left:3px solid rgba(115,239,255,.56)}
-  .human-row .idx{font-family:var(--mono);font-size:21px;color:#8eeeff;letter-spacing:-.5px}
-  .human-row h3{margin:0;font-size:15px;color:#e8f9ff;font-weight:650}
-  .human-row p{margin:5px 0 0;font-size:11.5px;color:#829fb0;line-height:1.65}
-  .human-row p b{color:#d8eef7;font-weight:600}
-  .owner small,.due small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:1px;color:#5f7d90;margin-bottom:4px}
-  .owner b,.due b{font-size:12px;color:#cee7f1;font-weight:600}
-  .due b{color:#8eeeff}
-
-  .normal-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  .normal{display:flex;align-items:flex-start;gap:15px;padding:17px 19px;border:1px solid rgba(117,237,184,.19);border-radius:12px;background:linear-gradient(135deg,rgba(8,33,29,.42),rgba(4,15,18,.38));border-left:3px solid rgba(117,237,184,.5)}
-  .normal .idx{font-family:var(--mono);font-size:20px;color:#8ff0c2;min-width:32px}
-  .normal h3{margin:0;font-size:14px;color:#e9fff7;font-weight:650}
-  .normal p{margin:6px 0 0;font-size:11.5px;color:#82a79d;line-height:1.65}
-  .normal p b{color:#c9f5e4;font-weight:600;font-family:var(--mono);font-weight:500}
-
-  .limits{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-  .limit{padding:15px 16px;border:1px dashed rgba(146,214,236,.24);border-radius:10px;background:rgba(5,16,25,.36)}
-  .limit .lh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-  .limit .lh b{font-size:12px;color:#c7dce6;font-weight:650}
-  .limit p{margin:0;font-size:10.5px;color:#738fa0;line-height:1.65}
-  .limit-note{margin-top:12px;padding:9px 12px;border-left:2px solid rgba(146,214,236,.35);color:#7895a6;font-size:10.5px;line-height:1.6}
-
-  .ai-grid{display:grid;grid-template-columns:1fr 30px 1fr 30px 1fr 30px 1fr;gap:9px;align-items:stretch}
-  .ai-node{padding:16px 15px 14px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(155deg,rgba(8,24,35,.72),rgba(4,14,22,.55));min-height:132px;display:flex;flex-direction:column}
-  .ai-node.ai-hot{border-color:rgba(255,195,107,.28);background:linear-gradient(155deg,rgba(255,195,107,.055),rgba(4,14,22,.6))}
-  .ai-node.ai-future{border-style:dashed;border-color:rgba(115,239,255,.32);background:rgba(6,20,31,.42)}
-  .ai-node .ntag{display:inline-flex;align-self:flex-start;font-family:var(--mono);font-size:8.5px;letter-spacing:.5px;border-radius:999px;padding:3px 7px;border:1px solid rgba(146,214,236,.25);color:#8eaaba;background:rgba(146,214,236,.05);margin-bottom:9px;white-space:nowrap}
-  .ai-node.ai-hot .ntag{border-color:rgba(255,195,107,.38);color:#ffd18b;background:rgba(255,195,107,.07)}
-  .ai-node.ai-future .ntag{border-color:rgba(115,239,255,.35);color:#91eaff;background:rgba(115,239,255,.06)}
-  .ai-node h3{margin:0;font-size:13px;color:#e7f8fe;font-weight:650}
-  .ai-node p{margin:6px 0 0;font-size:10.5px;color:#7d99aa;line-height:1.62}
-  .ai-node p b{color:#c9e4ef;font-weight:600}
-  .arrow{display:flex;align-items:center;justify-content:center;color:#4c7186;font-family:var(--mono);font-size:16px}
-  .ai-note{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:13px}
-  .ai-callout{padding:14px 16px;border-left:2px solid rgba(255,195,107,.62);background:rgba(255,195,107,.045);font-size:11px;line-height:1.7;color:#baa17e}
-  .ai-callout b{color:#ffe0b3;font-weight:650}
-  .ai-sub{padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:rgba(5,16,25,.38);font-size:10.5px;line-height:1.7;color:#839eaf}
-  .ai-sub b{color:#cbe4ee;font-weight:600}
-
-  .foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:24px;margin-top:36px;border-top:1px solid var(--line);font-family:var(--mono);font-size:9px;letter-spacing:.5px;color:#5f7c8f}
-  .foot b{color:#8aa8b8;font-weight:500}
-
-  @media (max-width:1320px){
-    .top{padding:0 20px}.nav a{padding:8px 8px;font-size:11px}.hero{padding:36px 34px 40px 40px;grid-template-columns:minmax(0,1.05fr) minmax(390px,.82fr);gap:22px}h1{font-size:58px}.brief{padding:34px 34px 64px 40px}.decision-band{grid-template-columns:1.25fr .75fr}.db-main{padding:22px 22px 20px 25px}.db-side{padding:21px 20px}.evidence-list{gap:0 18px}
-  }
-  @media (max-width:1080px){
-    .topmeta{display:none}.hero{display:block;padding:32px 24px 34px}.hero-left{max-width:830px}.hero-right{width:100%;max-width:none;margin-top:24px}.ladder{max-width:650px}.brief{padding:30px 24px 54px}.decision-band{grid-template-columns:1fr}.db-main{border-right:0;border-bottom:1px solid var(--line)}.human-row{grid-template-columns:48px 1fr}.human-row .owner,.human-row .due{grid-column:2}.human-row .owner{margin-top:-2px}.human-row .due{margin-top:-8px}.ai-grid{grid-template-columns:1fr}.arrow{transform:rotate(90deg);height:20px}.ai-note{grid-template-columns:1fr}.limits{grid-template-columns:1fr}
-  }
-  @media (max-width:760px){
-    .rail{display:none}.shell{margin-left:0}.top{height:auto;min-height:64px;padding:10px 12px;display:block}.brand{margin-bottom:8px}.nav{overflow-x:auto;white-space:nowrap;padding-bottom:2px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a{font-size:11px;padding:7px 9px}
-    .hero{min-height:0;padding:24px 16px 30px}.hero::before{background-position:center top;opacity:.8}.kicker{font-size:9px;letter-spacing:1.2px;margin-bottom:14px;gap:7px}h1{font-size:35px;letter-spacing:-1.1px}.lede{font-size:13px;margin-top:14px}.hero-foot{margin-top:18px}.hero-right{margin-top:20px}.ladder{padding:14px 12px 10px;border-radius:15px}.layer{grid-template-columns:99px 1fr;gap:10px;padding:13px 6px}.lnum strong{font-size:42px}.layer.p1 .lnum strong{font-size:52px}.lnum small{font-size:9px}.lcopy b{font-size:13px}.lcopy span{font-size:10px}.ladder-foot{font-size:8px;flex-wrap:wrap}
-    .brief{padding:26px 16px 48px}.sec-head{gap:9px;flex-wrap:wrap}.sec-title{font-size:18px}.sec-meta{width:100%;margin-left:0;white-space:normal}.db-main{padding:20px 16px 17px 19px}.db-main h2{font-size:23px}.db-side{padding:18px 16px 17px}.evidence-list{grid-template-columns:1fr}.ev{grid-template-columns:42px 1fr}.db-sub{font-size:11.5px}.meta-grid{grid-template-columns:1fr 1fr}.normal-grid{grid-template-columns:1fr}.human-row{grid-template-columns:42px 1fr;padding:14px 13px;gap:11px}.human-row h3{font-size:13.5px}.human-row p{font-size:10.5px}.human-row .owner,.human-row .due{grid-column:2}.foot{display:block;line-height:1.9}.foot span{display:block}
-  }
-  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-
-  /* 07 园区证据转入拍板池（不放实时图表） */
-  .pems-inbox{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.5fr) auto;gap:20px;align-items:center;margin:0 0 30px;padding:17px 20px 17px 22px;border:1px solid rgba(115,239,255,.2);border-left:3px solid #67d2f4;border-radius:14px;background:linear-gradient(100deg,rgba(7,26,38,.84),rgba(4,16,26,.7));box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
-  .pi-kicker{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:9.5px;letter-spacing:1.4px;color:#74dff4}
-  .pi-kicker i{width:5px;height:5px;border-radius:50%;background:#67d2f4;box-shadow:0 0 0 3px rgba(103,210,244,.14)}
-  .pi-left h2{margin:7px 0 5px;font-size:17px;line-height:1.3;font-weight:750;color:#f0fbff;letter-spacing:-.01em}
-  .pi-left p{margin:0;font-size:11px;line-height:1.6;color:#829dac}
-  .pi-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-  .pi-list li{min-width:0;padding:9px 11px 10px;border:1px solid rgba(146,214,236,.14);border-radius:9px;background:rgba(3,14,22,.52)}
-  .pi-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:9px;color:#6f8c9d;letter-spacing:.5px}
-  .pi-top em{font-style:normal;padding:2px 5px;border-radius:4px;background:rgba(255,193,114,.1);color:#ffd18b;font-size:9px}
-  .pi-list b{display:block;margin-top:5px;font-size:12px;line-height:1.35;font-weight:650;color:#eaf7fc}
-  .pi-list small{display:block;margin-top:4px;font-size:10px;line-height:1.5;color:#7d97a6}
-  .pi-link{display:inline-flex;align-items:center;gap:6px;flex:none;height:34px;padding:0 12px;border:1px solid rgba(115,239,255,.28);border-radius:8px;color:#bcefff;font-size:11px;font-weight:600;white-space:nowrap;text-decoration:none;background:rgba(103,210,244,.07);transition:background .16s,border-color .16s}
-  .pi-link:hover{background:rgba(103,210,244,.14);border-color:rgba(115,239,255,.46)}
-  .pi-link svg{width:13px;height:13px}
-  @media(max-width:1180px){.pems-inbox{grid-template-columns:1fr;gap:12px}.pi-link{justify-self:start}}
-  @media(max-width:760px){.pems-inbox{padding:14px 13px}.pi-list{grid-template-columns:1fr}.pi-left h2{font-size:16px}}
-
-</style>
-<script src="assets/runtime-config.js" defer></script>
-<script src="assets/runtime.js" defer></script>
-<link rel="stylesheet" href="assets/win11.css">
-<script src="assets/win11-shell.js" defer></script>
+<meta name="description" content="宇泰高科云谷董事长工作台 · 06 今日拍板：每天最多一件需要李国强回话的事；提供事由、证据、选项与回执，只读观察，不控制设备。">
+<title>宇泰高科云谷 · 宇泰李国强工作台 · 06 今日拍板</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/decision-06.css">
+<script src="assets/runtime-config.js"></script>
 </head>
-<body class="w11-page">
+<body class="page-06">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.7 12 3.2l9 7.5V20a1 1 0 0 1-1 1h-5v-6.8H9V21H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v15H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v9a2 2 0 0 1-2 2"/><path d="M7.5 9.2h6M7.5 12.7h6M7.5 16.2h4"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.4-7 5.2 14 2.4-7H21"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M3 20h18"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2.8v3.2M15 2.8v3.2M9 18v3.2M15 18v3.2M2.8 9H6M2.8 15H6M18 9h3.2M18 15h3.2"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 3 8-9"/><path d="M15 5h6v6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5s7.8-4 7.8-9.7V5L12 2.2 4.2 5v6.8c0 5.7 7.8 9.7 7.8 9.7z"/><path d="m8.7 12 2.2 2.2 4.4-4.5"/></symbol>
+  <symbol id="i-factory" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9.5l6 3V9.5l6 3V4h6v17z"/><path d="M7 17h1.5M11.5 17H13M16 17h1.5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-3.7 3.7-5.7 7.5-5.7s6.7 2 7.5 5.7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15M13 5.5l6.5 6.5-6.5 6.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+  <symbol id="i-dot" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 14 9l5.8 2-5.8 2-2 5.8-2-5.8L4.2 11 10 9z"/><path d="M19 16v3M17.5 17.5h3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.4v5l3.2 1.9"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h4l1.4 3h5.2L16 13h4"/><path d="M5.5 5.5h13L21 13v5.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V13z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></symbol>
+</svg>
 <div class="app">
-  <aside class="rail" aria-label="工作台侧边标识">
-    <div class="logo">UT</div>
-    <div class="vertical">UTEK · CHAIRMAN WORKBENCH</div>
-    <div class="raildot"></div>
+  <aside class="side" aria-label="工作台导航">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6 20 7.4v9.2L12 21.4 4 16.6V7.4L12 2.6Z" stroke="white" stroke-width="1.5" opacity=".9"/><path d="M8.2 8.4h2.1v7.2H8.2zM13.7 8.4h2.1v7.2h-2.1zM10.3 10.9h3.4v2.1h-3.4z" fill="white" opacity=".92"/></svg></div>
+      <div class="brand-text"><b>宇泰高科云谷</b><span>董事长工作台 · 李国强</span></div>
+    </div>
+    <div class="side-search" role="search"><svg class="ico"><use href="#i-search"/></svg><span>搜索页面与证据</span><kbd>快捷键</kbd></div>
+    <div class="nav-label">老板每天看</div>
+    <nav class="nav" aria-label="老板每天看">
+      <a class="nav-link" href="index.html"><svg class="ico"><use href="#i-house"/></svg>00 指挥中心<span class="num">00</span></a>
+      <a class="nav-link" href="brief.html"><svg class="ico"><use href="#i-news"/></svg>01 晨报<span class="num">01</span></a>
+      <a class="nav-link active" href="decision.html" aria-current="page"><svg class="ico"><use href="#i-shield"/></svg>06 今日拍板<span class="num">06</span></a>
+      <a class="nav-link" href="07.html"><svg class="ico"><use href="#i-factory"/></svg>07 园区证据<span class="num">07</span></a>
+    </nav>
+    <div class="nav-label">专业按需</div>
+    <nav class="nav" aria-label="专业按需">
+      <a class="nav-link" href="observe.html"><svg class="ico"><use href="#i-activity"/></svg>02 技术观察<span class="num">02</span></a>
+      <a class="nav-link" href="yanpan.html"><svg class="ico"><use href="#i-chart"/></svg>03 报告研判<span class="num">03</span></a>
+      <a class="nav-link" href="ai-test.html"><svg class="ico"><use href="#i-cpu"/></svg>04 AI 能力验收<span class="num">04</span></a>
+      <a class="nav-link" href="strategy.html"><svg class="ico"><use href="#i-trend"/></svg>05 战略研究<span class="num">05</span></a>
+    </nav>
+    <div class="nav-label">董事长</div>
+    <nav class="nav" aria-label="董事长">
+      <a class="nav-link" href="profile.html"><svg class="ico"><use href="#i-user"/></svg>李国强画像<span class="num">002</span></a>
+    </nav>
+    <div class="side-spacer"></div>
+    <div class="side-status"><b><i></i>只读观察</b><span>不自动控制设备 · 不替代正式告警</span></div>
+    <div class="side-user"><div class="avatar">李</div><div><b>李国强</b><span>董事长 · 宇泰高科</span></div></div>
   </aside>
-  <div class="shell">
-    <header class="top">
-      <div class="brand">
-        <div>
-          <div class="brandname">宇泰高科云谷</div>
-          <div class="brandsub">李国强工作台 · 06 今日拍板</div>
-        </div>
+
+  <main class="main shell">
+    <header class="topbar">
+      <div class="crumb"><span>董事长工作台</span><svg><use href="#i-chev"/></svg><b>06 今日拍板</b></div>
+      <div class="top-right top-actions">
+        <span class="pill" id="dSnapPill"><i></i>快照读取中 · 只读</span>
+        <span class="pill warm policy"><i></i>规则引擎 + 内网 AI 预审</span>
+        <button class="pill btn-pill refresh" type="button" id="decisionRefreshBtn" title="重新读取 PEMS 实时快照，重算 R01–R05，并请内网 GLM-4.5-Air / Qwen3-Coder 预审">
+          <span class="spin" aria-hidden="true"></span><i></i><span id="decisionRefreshLabel">实时刷新判断</span>
+        </button>
+        <span class="top-date clock" id="clock">--</span>
       </div>
-      <nav class="nav" aria-label="工作台页面切换">
-        <a href="index.html">00 今日结论</a><a href="brief.html">01 晨报</a><a href="observe.html">02 技术观察</a><a href="yanpan.html">03 报告研判</a><a href="ai-test.html">04 AI能力验收</a><a href="strategy.html">05 战略研究</a><a class="active" href="decision.html" aria-current="page">06 今日拍板</a><a href="07.html">07 园区证据</a>
-      </nav>
-      <div class="topmeta top-actions"><span class="live"><i class="livedot"></i>只读观察</span><span>2026.12.25 / 17:25</span></div>
     </header>
 
-    <section class="hero">
-      <div class="hero-left">
-        <div class="kicker">DECISION BRIEF 02 <i></i> 2026.12.25 <i></i> PEMS READ-ONLY SNAPSHOT</div>
-        <h1>PEMS 有 7 条观察，<br>您只拍 <span class="gold">1 个板</span>。</h1>
-        <p class="lede">4 个疑点打包成 <b>1 件核查</b>，1 件转人工，2 件确认正常。<br>不重复 PEMS 的界面，只给<b>结论、证据、责任人和下一步</b>；没看完的，也单独摆出来。</p>
-        <div class="hero-foot">
-          <span class="tag">数据来源 / PEMS 只读快照</span>
-          <span class="tag">只读观察</span>
-          <span class="tag">不控制设备</span>
-          <span class="tag good">老板拍板</span>
-          <span class="tag ai">本页未调用内网 AI</span>
+    <div class="content" id="dContent">
+      <div class="d-progress" id="dProgress" hidden role="status" aria-live="polite">
+        <span class="d-spinner" aria-hidden="true"></span>
+        <span id="dProgressNote">正在请求实时判断…</span>
+        <span class="d-progress-time" id="dProgressTime">0s</span>
+      </div>
+
+      <div class="full-view" id="fullView">
+        <div class="d-skeleton">
+          <div class="eyebrow">Decision Desk / 今日拍板</div>
+          <h1>正在读取今天的<em>拍板</em>…</h1>
+          <p>正在读取实时快照、重算规则，并查看内网 AI 预审结果。</p>
+          <div class="sk-grid"><div class="sk-card"></div><div class="sk-card"></div></div>
         </div>
       </div>
-      <div class="hero-right">
-        <div class="ladder">
-          <div class="ladder-head"><span>SIGNAL LAYERS / 7 条观察</span><b>已分层，不用看原始界面</b></div>
-          <div class="layer p1">
-            <div class="lnum"><strong>01</strong><small>需拍板</small></div>
-            <div class="lcopy"><b>4 个疑点，打包成 1 件核查</b><span>口径 · 离线 · 量级 · 阈值文案</span></div>
-          </div>
-          <div class="layer p2">
-            <div class="lnum"><strong>01</strong><small>转人工</small></div>
-            <div class="lcopy"><b>告警中心数量需要判重</b><span>423 重要 / 77 一般 / 25 页</span></div>
-          </div>
-          <div class="layer p3">
-            <div class="lnum"><strong>02</strong><small>正常</small></div>
-            <div class="lcopy"><b>8F 动环、园区采集链路</b><span>24/24 在线 · 11,635 点位接入</span></div>
-          </div>
-          <div class="ladder-foot"><span>另外 3 项没看完 <b>已列边界</b></span><span>不计入正常</span></div>
-        </div>
-      </div>
-    </section>
 
-    <main class="brief">
-      <section class="pems-inbox" aria-labelledby="pemsInboxTitle">
-        <div class="pi-left">
-          <div class="pi-kicker"><i></i>07 园区证据 · 转入拍板池</div>
-          <h2 id="pemsInboxTitle">园区平台有 3 件事，先归到这里等回话</h2>
-          <p>只接收 07 转来的待答事项，不重复实时图表；已有 7 条观察仍按原分层保留。</p>
-        </div>
-        <ol class="pi-list">
-          <li>
-            <div class="pi-top"><span>01 / 消防</span><em>今天</em></div>
-            <b>烟感两路为何未启用</b>
-            <small>消防联动链未闭环，先要宇泰书面说明。</small>
-          </li>
-          <li>
-            <div class="pi-top"><span>02 / 告警</span><em>本周</em></div>
-            <b>告警为何写“0.95 &lt; 0.95”</b>
-            <small>原始 0.9513 高于阈值；2 号精密配电无独立页面。</small>
-          </li>
-          <li>
-            <div class="pi-top"><span>03 / 能流</span><em>待核</em></div>
-            <b>能流账为何差 2.54 千瓦</b>
-            <small>输出 0.9、下游 3.44；办公五表又放大一千倍。</small>
-          </li>
-        </ol>
-        <a class="pi-link" href="07.html">看 07 园区证据 <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      </section>
+      <div class="empty-view" id="emptyView" aria-live="polite"></div>
+    </div>
+  </main>
+</div>
 
-      <div class="sec-head">
-        <div class="sec-no">LAYER 01 / CALL</div>
-        <div class="sec-title">第一层 · 唯一需要您拍板的事</div>
-        <div class="sec-meta">1 件 · 4 个疑点 · 3 个工作日</div>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
+  <div class="sheet" role="document">
+    <div class="sheet-top">
+      <div>
+        <div class="sheet-eyebrow" id="sheetEyebrow">Receipt Preview / 交办单草稿</div>
+        <h3 class="sheet-title" id="sheetTitle">核查交办单<small id="sheetSub">确认后生成编号</small></h3>
       </div>
-      <div class="sec-rule"></div>
-      <section class="decision-band">
-        <div class="db-main">
-          <div class="db-top"><span class="db-code">YT-PEMS-001 / P1</span><span class="pill" id="dbstate">需您拍板</span><span class="pill cyan">只读核查 · 不动设备</span></div>
-          <h2>批准一次 <em>3 天数据口径核查</em></h2>
-          <p class="db-sub">不是修设备，是把 <b>“数对不对、谁去核”</b> 先定下来。这 4 个疑点都会让能耗、负载、告警判断失真。</p>
-          <div class="evidence-list">
-            <div class="ev"><div class="n">01 / 口径</div><div><b>8F 总览 <i>4.45 kW</i> 只是微模块</b><p>只覆盖 UPS/IT 侧，不是园区总能耗；直接拿去做节能判断会偏。</p></div></div>
-            <div class="ev"><div class="n">02 / 离线</div><div><b>配电房 <i>10 / 91</i> 只电表离线</b><p>停用、检修还是通讯故障？先让运维定性。</p></div></div>
-            <div class="ev"><div class="n">03 / 量级</div><div><b>办公 5 块分表 <i>12.67 kW</i> 口径待统一</b><p>接口原始合计 12,668；按 kW 误读会放大成 12.668 MW，需先统一单位。</p></div></div>
-            <div class="ev"><div class="n">04 / 文案</div><div><b><i>0.95 &lt; 0.95</i> 的阈值告警</b><p>PWR-005 规则 Bug，重复 162 次；不是真实设备故障，但需修规则并确认告警。</p></div></div>
-          </div>
-          <div class="why"><b>为什么打包成一件：</b>4 个疑点都只需要先核数和口径，不需要现场停送电，也不该让老板看 4 遍。</div>
-        </div>
-        <aside class="db-side">
-          <div class="side-label">YOUR CALL / 只需选一个</div>
-          <div class="meta-grid">
-            <div><small>建议时限</small><b class="gold">3 个工作日</b></div>
-            <div><small>责任人</small><b>运维 / 弱电</b></div>
-            <div><small>验收物</small><b>回传核查表</b></div>
-            <div><small id="actionLabel">建议动作</small><b class="gold" id="currentAction">A · 采纳核查</b></div>
-          </div>
-          <div class="options">
-            <button class="opt pick" type="button" data-choice="A" data-label="采纳核查" aria-pressed="true"><span class="k">A</span><span><b>采纳核查</b><small>先核口径，3 个工作日回传</small></span><span class="rec">推荐</span></button>
-            <button class="opt" type="button" data-choice="B" data-label="暂缓 7 天" aria-pressed="false"><span class="k">B</span><span><b>暂缓 7 天</b><small>到期重新推给您</small></span></button>
-            <button class="opt" type="button" data-choice="C" data-label="只核口径" aria-pressed="false"><span class="k">C</span><span><b>只核口径</b><small>不查离线设备</small></span></button>
-            <button class="opt" type="button" data-choice="D" data-label="驳回" aria-pressed="false"><span class="k">D</span><span><b>驳回</b><small>记录理由，不再重复推</small></span></button>
-          </div>
-          <div class="side-status" id="sideStatus">本机记录 · 不自动控制设备</div>
-          <button class="reset-link" type="button" id="resetChoice" hidden>重新选择</button>
-          <div class="boundary"><b>系统边界：</b>不自动开门 · 不自动开关设备 · 不改告警阈值 · 不替代正式报警</div>
-        </aside>
-      </section>
-
-      <div class="sec-head">
-        <div class="sec-no">LAYER 02 / HUMAN</div>
-        <div class="sec-title">第二层 · 转人工核实，不占您时间</div>
-        <div class="sec-meta">1 件 · 值班 / 运维先处理</div>
+      <span class="sheet-status" id="sheetStatus"><i></i><span id="sheetStatusText">草稿 · 尚未发出</span></span>
+    </div>
+    <div class="sheet-meta" id="sheetMeta">
+      <div class="sm"><span>呈报</span><b>李国强 · 董事长</b></div>
+      <div class="sm"><span>承办</span><b>宇泰信息部</b></div>
+      <div class="sm"><span>时限</span><b id="sheetLimit">3 个工作日</b></div>
+      <div class="sm"><span>选择</span><b id="sheetChoice">A · 采纳核查</b></div>
+    </div>
+    <div class="sheet-list" id="sheetList"></div>
+    <div class="sheet-foot">
+      <div class="sheet-note" id="sheetNote"></div>
+      <div class="sheet-actions">
+        <button class="btn-ghost" type="button" id="cancelBtn">返回修改</button>
+        <button class="btn-ghost" type="button" id="copyBtn">复制交办单</button>
+        <button class="btn-primary" type="button" id="confirmBtn"><span>确认并留痕</span><svg><use href="#i-check"/></svg></button>
       </div>
-      <div class="sec-rule"></div>
-      <section class="human-row">
-        <div class="idx">V-01</div>
-        <div><h3>告警中心数量需要判重</h3><p><b>423 重要 / 77 一般 / 0 提示 / 2 待确认，共 25 页。</b>不是让老板看 25 页；值班先判重、合并、收敛，再决定哪些上抛。</p></div>
-        <div class="owner"><small>OWNER</small><b>值班 / 运维</b></div>
-        <div class="due"><small>NEXT</small><b>本周 · 先判重</b></div>
-      </section>
-
-      <div class="sec-head">
-        <div class="sec-no">LAYER 03 / NORMAL</div>
-        <div class="sec-title">第三层 · 已确认正常，不打扰</div>
-        <div class="sec-meta">2 件 · 只读快照已确认</div>
-      </div>
-      <div class="sec-rule"></div>
-      <section class="normal-grid">
-        <div class="normal"><div class="idx">N-01</div><div><h3>8F 动环平台 24/24 在线</h3><p><b>4,353 点 · 8 类设备</b>，全部在线；当前不作为异常上抛。</p></div></div>
-        <div class="normal"><div class="idx">N-02</div><div><h3>园区总览 / 采集链路正常</h3><p><b>11,635 点位 · 24 台设备 · 4 个入口</b>；串口 8 口 20 台、以太网 4 台、TBOS 边缘采集机 11,575 点。</p></div></div>
-      </section>
-
-      <div class="sec-head">
-        <div class="sec-no">COVERAGE / LIMITS</div>
-        <div class="sec-title">全量边界 · 没看完的，先摆出来</div>
-        <div class="sec-meta">3 项未完成 · 不当作正常</div>
-      </div>
-      <div class="sec-rule"></div>
-      <section class="limits">
-        <div class="limit"><div class="lh"><b>91 只电表</b><span class="pill red">未逐表审参数</span></div><p>仅细看 1P01；其余只看了在线状态与 10 只离线名单。</p></div>
-        <div class="limit"><div class="lh"><b>25 页告警</b><span class="pill red">未逐条判重</span></div><p>只汇总数量（422 / 76 / 2 / 1），没有逐条判断重复或误报。</p></div>
-        <div class="limit"><div class="lh"><b>8F 子页</b><span class="pill red">未逐页完整读</span></div><p>UPS、智能 BMS、漏水、烟感、天窗、摄像头等未逐页完整读取。</p></div>
-      </section>
-      <div class="limit-note">以上 3 项不计入“正常”，也不作为拍板依据；下一步可列入只读补采清单。</div>
-
-      <div class="sec-head">
-        <div class="sec-no">AI / DIVISION OF LABOUR</div>
-        <div class="sec-title">AI 分工 · 哪些是内网 AI，哪些不是</div>
-        <div class="sec-meta">本页内网 AI 参与度：0（未接入）</div>
-      </div>
-      <div class="sec-rule"></div>
-      <section class="ai-grid" aria-label="数据与判断分工">
-        <div class="ai-node"><span class="ntag">不是内网 AI</span><h3>PEMS 原系统</h3><p>采集、告警、动环监测；<b>本页不重复它的界面</b>，只引用只读快照。</p></div>
-        <div class="arrow">→</div>
-        <div class="ai-node"><span class="ntag">不是内网 AI</span><h3>只读快照</h3><p>本次人工只读浏览；<b>没有控制设备</b>，也没有改任何参数。</p></div>
-        <div class="arrow">→</div>
-        <div class="ai-node ai-hot"><span class="ntag">不是内网 AI 实时</span><h3>工作台离线整理</h3><p>归并、口径比对、风险排序、老板版改写；<b>本页内容由这一步生成</b>。</p></div>
-        <div class="arrow">→</div>
-        <div class="ai-node"><span class="ntag">人工</span><h3>老板拍板</h3><p>A/B/C/D 由老板选；<b>运维 / 弱电</b>按回执执行并回传核查表。</p></div>
-      </section>
-      <div class="ai-note">
-        <div class="ai-callout"><b>内网 AI 现在做到哪：</b>本页 <b>没有调用宇泰内网 AI</b>。04 页已实测内网 AI 的问答、检索与语音能力；06 页若每天自动跑，需要先给它 <b>PEMS 只读接口</b>，再由内网 AI 做汇总与排序，仍然只读、仍然由老板拍板。</div>
-        <div class="ai-sub"><b>不是内网 AI 的部分：</b>PEMS 采集与告警、现场核验、停送电/检修判断、设备控制、正式报警处置。<br><b>为什么写清楚：</b>不让老板把“离线整理”误当成“内网 AI 已实时接管”。</div>
-      </div>
-
-      <div class="foot"><span><b>06 今日拍板</b> / 全量分层</span><span>只读观察 · 不控制设备 · 老板拍板</span><span>2026.12.25</span></div>
-    </main>
+    </div>
   </div>
 </div>
-<script>
-(() => {
-  const KEY = "yt_decision_YT-PEMS-001_v1";
-  const options = Array.from(document.querySelectorAll(".opt"));
-  const stateEl = document.getElementById("dbstate");
-  const actionLabel = document.getElementById("actionLabel");
-  const currentAction = document.getElementById("currentAction");
-  const sideStatus = document.getElementById("sideStatus");
-  const resetBtn = document.getElementById("resetChoice");
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  function readRecord() {
-    try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; }
-  }
-  function fmt(ts) {
-    const d = new Date(ts);
-    const pad = n => String(n).padStart(2, "0");
-    return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  }
-  function render(record) {
-    options.forEach(btn => {
-      const on = record ? btn.dataset.choice === record.choice : btn.dataset.choice === "A";
-      btn.classList.toggle("pick", on);
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-    if (record) {
-      stateEl.textContent = "已拍板 · " + record.label;
-      stateEl.classList.add("done");
-      actionLabel.textContent = "您的决定";
-      currentAction.textContent = record.choice + " · " + record.label;
-      sideStatus.textContent = "本机已留痕 · " + fmt(record.at) + " · 不自动控制设备";
-      sideStatus.classList.add("done");
-      resetBtn.hidden = false;
-    } else {
-      stateEl.textContent = "需您拍板";
-      stateEl.classList.remove("done");
-      actionLabel.textContent = "建议动作";
-      currentAction.textContent = "A · 采纳核查";
-      sideStatus.textContent = "本机记录 · 不自动控制设备";
-      sideStatus.classList.remove("done");
-      resetBtn.hidden = true;
-    }
-  }
-  options.forEach(btn => btn.addEventListener("click", () => {
-    const record = { choice: btn.dataset.choice, label: btn.dataset.label, at: Date.now() };
-    try { localStorage.setItem(KEY, JSON.stringify(record)); } catch (e) {}
-    render(record);
-  }));
-  resetBtn.addEventListener("click", () => {
-    try { localStorage.removeItem(KEY); } catch (e) {}
-    render(null);
-  });
-  render(readRecord());
-  const activeTab = document.querySelector(".nav a.active");
-  if (activeTab && window.matchMedia("(max-width:760px)").matches) {
-    activeTab.scrollIntoView({ inline: "center", block: "nearest" });
-  }
-})();
-</script>
+<script src="assets/vendor/lucide/lucide.min.js"></script>
 <script src="assets/ai-inspect.js"></script>
-<script src="assets/ia-chrome.js"></script>
+<script src="assets/decision-06.js"></script>
 </body>
 </html>
