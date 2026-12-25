@@ -480,9 +480,9 @@
     if (hg) hg.textContent = '实时只读快照 · ' + dateStr + ' ' + lab;
     if (pt) pt.textContent = '实时只读快照 ' + dateStr + ' ' + lab;
     if (gold) gold.innerHTML = '<i></i>数据截至 ' + lab;
-    var lead = $('.brief-lead'); if (lead) lead.textContent = '园区平台最新只读快照，已刷新到 ' + lab + '；正式环境由内网人工智能研判后形成晨报。';
+    var lead = $('.brief-lead'); if (lead) lead.textContent = '园区平台最新只读快照，已刷新到 ' + lab + '；已由内网多模型读取并形成巡检结论。';
     var foot = $('.foot'); if (foot) { var spans = foot.querySelectorAll('span'); if (spans.length > 1) spans[1].textContent = '依据 ' + dateStr + ' ' + lab + ' 只读快照生成'; }
-    var note = $('.prov-meta b'); if (note) note.textContent = '内网人工智能 · 待启用 · 只读';
+    var note = $('.prov-meta b'); if (note) note.textContent = '内网多模型 · GLM-4.5-Air + Qwen3-Coder · 只读';
     toast('已刷新：' + lab + ' 只读快照');
   }
   function fetchLive(btn){
