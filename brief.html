@@ -8,6 +8,8 @@
 <title>宇泰高科云谷 · 宇泰李国强工作台 · 01 晨报</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/ui-upgrade.css">
+<link rel="stylesheet" href="assets/brief-01.css">
+<script src="assets/runtime-config.js"></script>
 </head>
 <body class="page-01">
 <div class="app">
@@ -19,7 +21,7 @@
     <div class="side-search" role="search"><i data-lucide="search"></i><span>搜索页面与证据</span><kbd>快捷键</kbd></div>
     <div class="nav-label">工作台</div>
     <nav class="nav" aria-label="页面切换">
-      <a class="nav-link" href="index.html"><i data-lucide="house"></i>00 今日结论<span class="num">00</span></a>
+      <a class="nav-link" href="index.html"><i data-lucide="house"></i>00 指挥中心<span class="num">00</span></a>
       <a class="nav-link active" href="brief.html"><i data-lucide="newspaper"></i>01 晨报<span class="num">01</span></a>
       <a class="nav-link" href="observe.html"><i data-lucide="activity"></i>02 技术观察<span class="num">02</span></a>
       <a class="nav-link" href="yanpan.html"><i data-lucide="bar-chart-3"></i>03 报告研判<span class="num">03</span></a>
@@ -45,14 +47,13 @@
       <div class="crumb"><span>董事长工作台</span><i data-lucide="chevron-right"></i><b>01 晨报</b></div>
       <div class="top-actions">
         <span class="pill cyan"><i></i>李国强工作台</span>
-        <span class="pill gold"><i></i>只读快照</span>
+        <span class="pill gold" id="topLivePill"><i></i>读取快照中</span>
         <span class="pill"><i></i>只读观察</span>
-        <button class="btn small ghost" id="refreshBtn" type="button"><i data-lucide="refresh-cw"></i>重放动效</button>
-        <span class="clock" id="clock">2026-12-25 · 16:46</span>
+        <span class="clock" id="clock">--</span>
       </div>
     </header>
     <nav class="mobile-nav" aria-label="移动端页面切换">
-      <a href="index.html">00 今日结论</a>
+      <a href="index.html">00 指挥中心</a>
       <a href="brief.html" class="active">01 晨报</a>
       <a href="observe.html">02 技术观察</a>
       <a href="yanpan.html">03 报告研判</a>
@@ -63,85 +64,106 @@
       <a href="profile.html">李国强画像</a>
     </nav>
 
-    <main class="page brief-page">
-      <div class="brief-hero">
-        <div>
+    <main class="page b1-page" id="b1Main">
+      <header class="b1-head page-head">
+        <div class="b1-head-main">
           <div class="eyebrow">宇泰高科云谷 · 董事长晨报</div>
           <h1>今天，先看<em>三条简报</em>。</h1>
-          <p class="brief-lead">园区平台只读快照，经内网多模型研判后形成晨报；只读采集，不执行任何设备控制。</p>
-          <div class="meta-row">
-            <span><i data-lucide="shield-check"></i>只读采集 · 不执行任何设备控制</span>
-            <span><i data-lucide="list-filter"></i>每条：一句事实 / 一句还不能信 / 一句下一步找谁</span>
-            <span><i data-lucide="calendar-check"></i><span id="heroGenerated">只读快照 · 生成于 12月25日 17:25</span></span>
+          <p class="b1-sub">只读采集，不控制设备；每条只回答三件事：什么值得知道、什么还不能信、下一步找谁。</p>
+          <div class="b1-chips" id="b1Chips" aria-label="本份晨报的数据与模型来源">
+            <span class="b1-chip"><i data-lucide="database"></i>PEMS 实时只读</span>
+            <span class="b1-chip"><i data-lucide="sparkles"></i>GLM-4.5-Air 主编</span>
+            <span class="b1-chip"><i data-lucide="shield-check"></i>Qwen3-Coder 校验</span>
+            <span class="b1-chip"><i data-lucide="audio-lines"></i>内网 TTS</span>
           </div>
         </div>
-        <aside class="card hero-side" aria-label="运行状态">
-          <div class="kicker"><span>运行状态</span><span>只读快照</span></div>
-          <div class="clock-big" id="heroClock">16:46</div>
-          <div class="date" id="heroDate">2026年12月24日 · 北京时间</div>
-          <div class="rows">
-            <div class="row"><span>运行态</span><b>规则待核</b></div>
-            <div class="row"><span>数据来源</span><b>园区能源系统 · 只读快照</b></div>
-            <div class="row"><span>智能研判</span><b>内网多模型并行</b></div>
+        <aside class="b1-timecard" aria-label="快照时间与晨报操作">
+          <div class="b1-time-top"><span class="b1-pulse" aria-hidden="true"></span><span id="b1TimeKicker">只读快照 · 生成中</span></div>
+          <div class="b1-time-main"><strong id="b1Captured">--:--</strong><span id="b1Date">北京时间</span></div>
+          <div class="b1-time-meta" id="b1CapturedAt">正在读取晨报快照…</div>
+          <div class="b1-time-actions">
+            <button id="briefRefreshBtn" class="btn primary" type="button"><i data-lucide="refresh-cw"></i><span>实时刷新晨报</span></button>
+            <button id="briefVoiceBtn" class="btn ghost" type="button"><i data-lucide="volume-2"></i><span>AI 播报</span></button>
           </div>
+          <div class="b1-time-note">刷新会指挥本地 HCY02 读 PEMS，在同一快照上跑巡检并调用内网模型，通常 45–75 秒。</div>
         </aside>
+      </header>
+
+      <div class="b1-progress" id="b1Progress" role="status" aria-live="polite" hidden>
+        <span class="b1-spinner" aria-hidden="true"></span>
+        <div class="b1-progress-text"><b id="b1ProgressTitle">正在生成实时晨报…</b><span id="b1ProgressNote">读取 PEMS 实时快照</span></div>
+        <span class="b1-progress-time" id="b1ProgressTime">0s</span>
       </div>
 
-      <section class="card pems-night" aria-labelledby="pemsNightTitle">
-        <div class="pn-left">
-          <span class="pn-kicker"><i data-lucide="moon-star"></i>园区夜巡</span>
-          <b id="pemsNightTitle">今天没有新增已核实的真异常</b>
-          <span class="pn-time">截至 12-25 17:25 · 园区平台只读快照</span>
-        </div>
-        <div class="pn-mid">
-          <span class="pn-dot" aria-hidden="true"></span>
-          <div><b>2 条待确认，都是同一规则误报</b><span>精密配电 2 号功率因数 0.9513，文案却写“0.95 &lt; 0.95”</span></div>
-        </div>
-        <div class="pn-right">
-          <span class="pn-tag">要您知道</span>
-          <p>烟感两路未启用，消防联动链没闭环。</p>
-        </div>
-        <a class="pn-link" href="07.html">看园区证据 <i data-lucide="arrow-right"></i></a>
-      </section>
+      <div class="b1-content" id="b1Content">
+        <section class="b1-summary card" aria-labelledby="b1SummaryLabel">
+          <div class="b1-summary-main">
+            <div class="eyebrow" id="b1SummaryLabel">一分钟摘要 <span class="b1-summary-tag" id="b1SummaryTag">读取中</span></div>
+            <p class="b1-headline" id="b1Headline">正在读取只读快照…</p>
+            <div class="b1-voice" id="b1VoiceBar" aria-label="晨报语音播报">
+              <span class="b1-voice-wait">语音将在读取快照后可用</span>
+            </div>
+          </div>
+          <div class="b1-tally" id="b1Tally" aria-label="内网巡检结论构成">
+            <span class="b1-tally-skel"></span>
+          </div>
+        </section>
 
-      <div class="brief-head">
-        <div>
-          <div class="eyebrow">晨报正文</div>
-          <h2>三条简报，每条三句话</h2>
-        </div>
-        <p>不给仪表盘搬家：先事实，再标出“还不能信”，最后落到“找谁”。</p>
+        <section class="b1-now" aria-labelledby="b1NowTitle">
+          <div class="b1-sec-head">
+            <div><div class="eyebrow">此刻园区</div><h2 id="b1NowTitle">四个数，先看全貌</h2></div>
+            <span class="b1-sec-meta" id="b1NowMeta">PEMS 实时只读 · 字段原值</span>
+          </div>
+          <div class="b1-now-grid" id="b1NowGrid">
+            <div class="b1-now-card is-skel"></div><div class="b1-now-card is-skel"></div><div class="b1-now-card is-skel"></div><div class="b1-now-card is-skel"></div>
+          </div>
+        </section>
+
+        <section class="b1-stories-sec" aria-labelledby="b1StoriesTitle">
+          <div class="b1-sec-head">
+            <div><div class="eyebrow">晨报正文</div><h2 id="b1StoriesTitle">三条简报，每条三句话</h2></div>
+            <p class="b1-legend"><span class="b1-dot bad"></span>紧急 <span class="b1-dot warn"></span>关注 <span class="b1-dot good"></span>正常 <span class="b1-legend-sep">·</span> 右栏是每条的证据驾驶舱</p>
+          </div>
+          <div class="b1-stories" id="b1Stories">
+            <div class="b1-story is-skel"></div><div class="b1-story is-skel"></div><div class="b1-story is-skel"></div>
+          </div>
+        </section>
+
+        <section class="b1-delta card" id="b1Delta" aria-labelledby="b1DeltaTitle">
+          <div class="b1-card-head">
+            <div><div class="eyebrow">变化核对</div><h2 id="b1DeltaTitle">相比上一份快照</h2></div>
+            <span class="b1-card-meta" id="b1DeltaMeta">读取中…</span>
+          </div>
+          <div class="b1-delta-grid" id="b1DeltaGrid"><div class="b1-delta-empty">读取中…</div></div>
+        </section>
+
+        <section class="b1-pipeline card" id="b1Pipeline" aria-labelledby="b1PipeTitle">
+          <div class="b1-card-head">
+            <div><div class="eyebrow">证据链</div><h2 id="b1PipeTitle">这篇晨报怎么来的</h2></div>
+            <span class="b1-card-meta">PEMS 实时数据 → 8 条巡检 → 3 条简报 → 责任去向 · 悬停联动三张卡</span>
+          </div>
+          <div class="b1-pipe-wrap" id="b1PipeWrap">
+            <div class="b1-pipe-skel">正在读取模型与证据链…</div>
+          </div>
+          <div class="b1-pipe-roles" id="b1PipeRoles" aria-label="本份晨报的模型分工"></div>
+        </section>
+
+        <footer class="b1-foot">
+          <div class="b1-foot-left">
+            <b>只读观察 · 不控制设备 · 不替代正式报警</b>
+            <span id="b1FootNote">来源：PEMS 实时只读 + 内网多模型；AI 只做归并、数字回查与归类，不编造数据。</span>
+          </div>
+          <a class="b1-foot-cta" href="decision.html">去 06 看是否进入拍板池 <i data-lucide="arrow-right"></i></a>
+        </footer>
       </div>
-
-      <div class="brief-list" id="briefList">
-        <div class="card brief-card"><div class="brief-index"><b>01</b><span>读取中</span></div><div class="brief-body"><h3>正在读取只读快照…</h3></div><div></div></div>
-      </div>
-
-      <div class="rule-ribbon" id="ruleRibbon" aria-label="规则评估摘要"></div>
-
-      <div class="provenance">
-        <div class="prov-main">
-          <div class="quote">“</div>
-          <p><strong>这套工作台把 11,635 个点位收敛成董事长能直接过问的三句话。</strong> 只观察、不控制；证据与口径都留在宇泰自己的系统里。</p>
-        </div>
-        <div class="prov-meta"><b>内网多模型 · 只读</b><br><span id="provTime">只读快照 12月25日 17:25</span></div>
-      </div>
-
-      <footer class="foot">
-        <span>只读观察 · 不控制设备 · 不替代正式报警</span>
-        <span>依据 2026年12月25日 只读快照生成</span>
-        <span>宇泰高科云谷 · 界面升级</span>
-      </footer>
     </main>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/vendor/echarts/echarts.min.js"></script>
-<script src="assets/vendor/motion/motion.js"></script>
 <script src="assets/vendor/lucide/lucide.min.js"></script>
-<script src="assets/ui-upgrade-01.js"></script>
-<script src="assets/runtime-config.js"></script>
 <script src="assets/ai-inspect.js"></script>
+<script src="assets/brief-01.js"></script>
 <script src="assets/ia-chrome.js"></script>
 </body>
 </html>

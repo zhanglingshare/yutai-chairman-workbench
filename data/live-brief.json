@@ -1,112 +1,384 @@
 {
-  "generated_at": "2026-12-25T17:25:30+08:00",
-  "mode": "readonly",
-  "runtime": {
-    "ai_model": "qwen2.5:32b",
-    "ai_called": true,
-    "source": "PEMS 只读接口（只读快照）",
-    "pems_captured_at": "2026-12-25T17:25:30+08:00",
-    "elapsed_sec": 237.6
+  "schema": "yutai-brief-v1",
+  "generated_at": "2026-12-26T02:47:28+08:00",
+  "captured_at": "2026-12-26T02:46:28+08:00",
+  "captured_label": "02:46",
+  "captured_window": "02:46—02:46",
+  "live": true,
+  "mode": "live",
+  "source": "PEMS 实时只读 + 内网多模型",
+  "models": [
+    "GLM-4.5-Air",
+    "Qwen3-Coder",
+    "Qwen3-Embed",
+    "内网语音服务"
+  ],
+  "headline": "8F微模块能流链异常",
+  "tally": {
+    "total": 8,
+    "bad": 1,
+    "warn": 5,
+    "good": 2
   },
-  "strips": [
+  "stories": [
     {
-      "eyebrow": "01 / 8F 微模块",
-      "short": "8F 微模块",
-      "state": "需要核查",
-      "title": "设备全在线，但空调 0/2、烟感 0/2",
-      "fact": "8F 微模块 24/24 在线；市电进线 4.45 kW、PUE 1.44；IT 负载 3.08 kW。",
-      "uncertain": "列间空调 0/2 在运、烟感 0/2 启用，可能是消防/制冷策略配置，也可能是故障；工作台不能直接判正常。",
-      "next": "请宇泰信息部会同空调、消防负责人确认 0/2 是策略还是故障，并书面确认烟感/温感启用状态。"
+      "id": "energy",
+      "area": "8F 微模块",
+      "index": 1,
+      "title": "8F微模块能流缺口达2.5kW",
+      "fact": "8F微模块市电进线5.55kW，IT负载仅2.93kW，能流缺口2.5kW，PUE为1.89，UPS负载率仅4.0%，整流效率14.4%。",
+      "uncertain": "空调系统未运行，冷热通道温差小，可能影响能效评估准确性。",
+      "next": "请运维团队排查设备功耗异常点，优化负载分配。",
+      "level": "bad",
+      "model": "GLM-4.5-Air",
+      "checked_by": "Qwen3-Coder",
+      "evidence_pages": [
+        [
+          "07 园区证据",
+          "07.html"
+        ],
+        [
+          "02 技术观察",
+          "observe.html"
+        ]
+      ]
     },
     {
-      "eyebrow": "02 / 1F 配电房",
-      "short": "1F 配电",
-      "state": "需要核查",
-      "title": "91 只表 81 在线，10 只离线",
-      "fact": "1F 91 只电表 81 在线、10 离线；1F 总进线 122.0 kW；离线集中在备用、电容柜和未命名回路。",
-      "uncertain": "10 只离线集中在备用、电容柜和未命名回路，不等于 10 个故障；1F 与 8F 是两块计量边界。",
-      "next": "请宇泰配电运维核对 10 只离线表的回路归属和采集链路；要判断趋势，需导出 7–30 天历史曲线。"
+      "id": "power",
+      "area": "1F 配电房",
+      "index": 2,
+      "title": "1F配电房10只电表离线",
+      "fact": "1F配电房91只电表中81只在线，10只离线，总进线96.7kW，功率因数0.9，采集器1有6只离线。",
+      "uncertain": "离线电表分布不均，可能影响局部区域能效监测准确性。",
+      "next": "请网络团队检查离线表计通信状态，特别是采集器1区域。",
+      "level": "warn",
+      "model": "GLM-4.5-Air",
+      "checked_by": "Qwen3-Coder",
+      "evidence_pages": [
+        [
+          "02 技术观察",
+          "observe.html"
+        ],
+        [
+          "07 园区证据",
+          "07.html"
+        ]
+      ]
     },
     {
-      "eyebrow": "03 / 告警中心",
-      "short": "告警中心",
-      "state": "需要核查",
-      "title": "500 条告警，待确认 2 条均为规则误报",
-      "fact": "历史告警 500 条（warning 423、一般 77、待确认 2）；两条待确认均为 PWR-005 规则误报。",
-      "uncertain": "PWR-005 文本仍是“0.95 < 0.95”，重复 162 次更像比较条件 Bug，不能当真实低功率因数故障。",
-      "next": "请宇泰信息部修复 PWR-005 阈值/比较符，并确认 12-22 17:59 批量离线的根因；8F 前门 :57:58 无效认证也需确认来源。"
+      "id": "alarms",
+      "area": "告警中心",
+      "index": 3,
+      "title": "告警中心PWR-005累计159次",
+      "fact": "告警中心共500条，其中警告422条，一般78条，待确认1条，PWR-005累计发生159次，当前不活跃。",
+      "uncertain": "0.95<0.95口径告警文案存在差异，需确认阈值标准是否统一。",
+      "next": "请告警管理员核实PWR-005告警文案口径，统一阈值标准。",
+      "level": "warn",
+      "model": "GLM-4.5-Air",
+      "checked_by": "Qwen3-Coder",
+      "evidence_pages": [
+        [
+          "02 技术观察",
+          "observe.html"
+        ],
+        [
+          "07 园区证据",
+          "07.html"
+        ]
+      ]
     }
   ],
-  "viz": {
-    "captured_at": "2026-12-25T17:25:30+08:00",
-    "dc": {
-      "total_kw": 4.45,
-      "pue": 1.44,
-      "it_kw": 3.08,
-      "cold_temp": 23.1,
-      "humidity": 57.1,
-      "battery_soc": 100,
-      "online": 24,
-      "total": 24,
-      "flow": {
-        "grid_in": 4.45,
-        "ups": 0.9,
-        "pdu": 3.44,
-        "it": 3.08
-      }
+  "pems": {
+    "captured_at": "2026-12-26T02:46:28+08:00",
+    "captured_label": "02:46",
+    "captured_window": "02:46—02:46",
+    "flow": {
+      "grid_kw": 5.55,
+      "grid_v": 234.6,
+      "ups_kw": 0.8,
+      "ups_load_rate": 4.0,
+      "ups_backup_min": 999.0,
+      "pdu_kw": 3.3,
+      "it_kw": 2.93,
+      "pue": 1.89,
+      "ups_loss": 4.8,
+      "rectifier_efficiency": 14.4,
+      "gap": 2.5,
+      "cooling_running": 0,
+      "cooling_total": 2,
+      "cold_temp": 22.9,
+      "hot_temp": 22.4,
+      "humidity": 36.2,
+      "device_online": 24,
+      "device_total": 24
     },
     "power_room": {
-      "total": 91,
-      "online": 81,
-      "offline": 10,
-      "p_kw": 122.0,
-      "prev_kw": 122.0,
-      "pf": 0.86,
-      "offline_breakdown": {
-        "备用": 4,
-        "电容柜": 2,
-        "未命名": 4
-      },
-      "collectors": [
-        {
-          "name": "采集器1",
-          "offline": 6
-        },
-        {
-          "name": "采集器2",
-          "offline": 3
-        },
-        {
-          "name": "采集器3",
-          "offline": 2
-        }
-      ],
-      "offline_switch_nos": [
-        "1P04-1",
-        "1P04-2",
-        "1P04-3",
-        "1P05-3",
-        "2P02",
-        "2P03",
+      "total_kw": 96.7,
+      "updated_at": "12-26 02:46:28",
+      "meters_total": 91,
+      "meters_online": 81,
+      "meters_offline": 10,
+      "offline": [
+        "1P04-1（备用）",
+        "1P04-2（备用）",
+        "1P04-3（备用）",
+        "1P05-3（备用）",
+        "2P02（电容柜）",
+        "2P03（电容柜）",
         "3P03-11",
         "3P04-13",
         "3P04-14",
-        "3P05-9",
         "FP01-2"
-      ]
+      ],
+      "offline_by_collector": {
+        "采集器1": 6,
+        "采集器2": 3,
+        "采集器3": 1
+      },
+      "pf": 0.9,
+      "freq": 50.0
     },
     "alarms": {
       "total": 500,
-      "warning": 423,
+      "warning": 422,
+      "general": 78,
       "info": 0,
-      "pending": 2,
-      "active": 2,
-      "pwr005": {
-        "code": "PWR-005",
-        "count": 162,
-        "status": "active",
-        "share": 76.2
-      }
+      "pending": 1,
+      "pwr005_count": 159,
+      "pwr005_active": false,
+      "rows": [
+        {
+          "time": "12-26 02:26:02",
+          "code": "PWR-005",
+          "dev": "精密配电 2# (主路2)",
+          "status": "recovered",
+          "text": "[PWR-005] 精密配电 2# (主路2)：主路功率因数偏低（当前 0.96 < 0.95）",
+          "ack": false,
+          "count": 11
+        },
+        {
+          "time": "12-26 00:41:17",
+          "code": "PWR-005",
+          "dev": "精密配电 2# (主路2)",
+          "status": "recovered",
+          "text": "[PWR-005] 精密配电 2# (主路2)：主路功率因数偏低（当前 0.95 < 0.95）",
+          "ack": true,
+          "count": 135
+        },
+        {
+          "time": "12-25 16:15:06",
+          "code": "PWR-005",
+          "dev": "精密配电 2# (主路2)",
+          "status": "recovered",
+          "text": "[PWR-005] 精密配电 2# (主路2)：主路功率因数偏低（当前 0.95 < 0.95）",
+          "ack": true,
+          "count": 13
+        }
+      ]
+    },
+    "security": {
+      "smoke_enabled": 2,
+      "smoke_total": 2,
+      "temp_enabled": 2,
+      "temp_total": 2,
+      "leak_enabled": 2,
+      "leak_total": 2,
+      "skylight_actions": 17,
+      "skylight_status": "开启"
+    },
+    "scenes": {
+      "gateways_online": 6,
+      "gateways_total": 6,
+      "fish": {
+        "ph": "8.2",
+        "oxygen": "8.78",
+        "temp": "20.35",
+        "level": "0.15"
+      },
+      "garden": {
+        "level": "0.16",
+        "soil_humi": "21.6"
+      },
+      "alert_items": [
+        {
+          "name": "前台鱼缸",
+          "alert": true,
+          "detail": "3/8 开 · 酸碱度 8.2",
+          "switches_on": 3,
+          "switches_total": 8,
+          "ph": "8.2",
+          "oxygen": "8.78",
+          "temp": "20.35"
+        },
+        {
+          "name": "董事长园林",
+          "alert": true,
+          "detail": "3/6 开 · 液位 0.16 米",
+          "level": "0.16",
+          "soil_humi": "21.6",
+          "switches_on": 3,
+          "switches_total": 6
+        }
+      ]
     }
+  },
+  "baseline": {
+    "captured_at": "2026-12-26T02:44:54+08:00",
+    "label": "12-26 02:44",
+    "values": {
+      "pue": 1.75,
+      "grid_kw": 5.7,
+      "power_room_kw": 101.5,
+      "pending": 1.0
+    }
+  },
+  "deltas": [
+    {
+      "key": "pue",
+      "label": "PUE",
+      "unit": "",
+      "from": 1.75,
+      "to": 1.89,
+      "change": 0.14,
+      "dir": "up",
+      "digits": 2
+    },
+    {
+      "key": "grid_kw",
+      "label": "市电进线",
+      "unit": "kW",
+      "from": 5.7,
+      "to": 5.55,
+      "change": -0.15,
+      "dir": "down",
+      "digits": 2
+    },
+    {
+      "key": "power_room_kw",
+      "label": "1F 总进线",
+      "unit": "kW",
+      "from": 101.5,
+      "to": 96.7,
+      "change": -4.8,
+      "dir": "down",
+      "digits": 1
+    },
+    {
+      "key": "pending",
+      "label": "待确认告警",
+      "unit": "条",
+      "from": 1.0,
+      "to": 1.0,
+      "change": 0.0,
+      "dir": "flat",
+      "digits": 0
+    }
+  ],
+  "pipeline": [
+    {
+      "key": "pems",
+      "label": "PEMS 实时只读",
+      "detail": "8F 微模块 / 1F 配电房 / 告警 / 消防",
+      "model": "只读接口",
+      "state": "参与"
+    },
+    {
+      "key": "glm",
+      "label": "GLM-4.5-Air · 主编",
+      "detail": "8 条巡检 → 3 条晨报 · 采用 3 条",
+      "model": "GLM-4.5-Air",
+      "state": "参与",
+      "elapsed": 21.46
+    },
+    {
+      "key": "qwen",
+      "label": "Qwen3-Coder · 口径校验",
+      "detail": "通过",
+      "model": "qwen3-coder",
+      "state": "参与",
+      "elapsed": 1.46
+    },
+    {
+      "key": "embed",
+      "label": "Qwen3-Embed · 归类",
+      "detail": "检出去向：02 技术观察 / 07 园区证据",
+      "model": "Qwen3-Embed",
+      "state": "参与"
+    },
+    {
+      "key": "tts",
+      "label": "内网 TTS · 语音",
+      "detail": "开场 + 三条 · 4/4 段合成",
+      "model": "内网语音服务",
+      "state": "参与"
+    }
+  ],
+  "voice": {
+    "engine": "内网 TTS · zf_xiaoxiao",
+    "voice": "zf_xiaoxiao",
+    "segments": [
+      {
+        "id": "intro",
+        "label": "开场",
+        "src": "data/brief-voice-0.wav?v=1798224434",
+        "text": "宇泰园区晨报。快照时间凌晨二点四十六分。今天三条简报，共8条内网巡检结论：紧急1项，关注5项，正常2项。",
+        "bytes": 168478,
+        "fallback": false
+      },
+      {
+        "id": "energy",
+        "label": "01 8F 微模块",
+        "src": "data/brief-voice-1.wav?v=1798224434",
+        "text": "第一条，8F微模块。8F微模块市电进线5.55kW，IT负载仅2.93kW，能流缺口2.5kW，PUE为1.89，UPS负载率仅4.0%，整流效率14.4%。空调系统未运行，冷热通道温差小，可能影响能效评估准确性。下一步，请运维团队排查设备功耗异常点，优化负载分配。",
+        "bytes": 493134,
+        "fallback": false
+      },
+      {
+        "id": "power",
+        "label": "02 1F 配电房",
+        "src": "data/brief-voice-2.wav?v=1798224434",
+        "text": "第二条，1F配电房。1F配电房91只电表中81只在线，10只离线，总进线96.7kW，功率因数0.9，采集器1有6只离线。离线电表分布不均，可能影响局部区域能效监测准确性。下一步，请网络团队检查离线表计通信状态，特别是采集器1区域。",
+        "bytes": 320478,
+        "fallback": false
+      },
+      {
+        "id": "alarms",
+        "label": "03 告警中心",
+        "src": "data/brief-voice-3.wav?v=1798224434",
+        "text": "第三条，告警中心。告警中心共500条，其中警告422条，一般78条，待确认1条，PWR-005累计发生159次，当前不活跃。0.95<0.95口径告警文案存在差异，需确认阈值标准是否统一。下一步，请告警管理员核实PWR-005告警文案口径，统一阈值标准。",
+        "bytes": 479694,
+        "fallback": false
+      }
+    ],
+    "live": true
+  },
+  "audit": {
+    "model": "qwen3-coder",
+    "ok": true,
+    "rejected": [],
+    "issues": [],
+    "ran": true,
+    "err": null
+  },
+  "generation": {
+    "ai_reused": false,
+    "ai_captured": "02:46",
+    "glm": {
+      "used": true,
+      "adopted": 3,
+      "model": "glm-4.5-air",
+      "elapsed": 21.46,
+      "err": null
+    },
+    "qwen": {
+      "ran": true,
+      "ok": true,
+      "rejected": [],
+      "elapsed": 1.46,
+      "err": null
+    },
+    "voice_ok": 4,
+    "elapsed_ms": 60091,
+    "server_time": "2026-12-26T02:47:28+08:00"
   }
 }
