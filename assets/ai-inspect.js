@@ -5,6 +5,8 @@
   var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
   var state={last:null,busy:false};
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  var PAGE_NAMES={'00 指挥中心':'00 今日结论','01 晨报':'01 晨报','02 观察台':'02 技术观察','03 研判室':'03 报告研判','04 AI测试':'04 AI能力验收','04 AI 测试':'04 AI能力验收','05 战略决策':'05 战略研究','06 决策建议':'06 今日拍板','07 园区实况':'07 园区证据','李国强画像':'李国强画像'};
+  function pageName(n){ var k=String(n==null?'':n).trim(); return PAGE_NAMES[k]||k; }
   function css(){
     if($('#aiInspectStyle')) return;
     var st=document.createElement('style'); st.id='aiInspectStyle';
@@ -165,7 +167,7 @@
       findings:fs.map(function(x){
         var lv=x.level; var level=(lv==='紧急'||lv==='bad'||lv==='high')?'bad':((lv==='正常'||lv==='ok'||lv==='good'||lv==='low')?'good':'warn');
         var body=x.body||[x.detail||x.summary||'', x.evidence?('依据：'+x.evidence):'', x.suggestion?('建议：'+x.suggestion):''].filter(Boolean).join(' ');
-        return {level:level,title:x.title||'巡检结论',body:body,by:x.by||'',pages:x.pages||[]};
+        return {level:level,title:x.title||'巡检结论',body:body,by:x.by||'',pages:(x.pages||[]).map(pageName)};
       })};
   }
   function tryGateway(d){
@@ -203,7 +205,7 @@
   }
   function assignPagesLocal(fs,cfg){
     var e=cfg.embed; if(!e||!e.endpoint) return Promise.resolve(fs);
-    var themes=[['00 指挥中心','园区总体运行态势 指挥中心 关键指标 能效 设备在线'],['01 晨报','每日晨报 值班摘要 重点风险'],['02 观察台','实时观察台 电表 告警 传感 数据质量'],['06 决策建议','需领导拍板的决策建议 风险 处置'],['07 园区实况','园区实况 能流 UPS 消防 场景 鱼缸 园林']];
+    var themes=[['00 今日结论','今日结论 园区总体运行态势 关键指标 能效 设备在线'],['01 晨报','每日晨报 值班摘要 重点风险'],['02 技术观察','技术观察 电表 告警 传感 数据质量 规则边界'],['06 今日拍板','今日拍板 需领导拍板 决策 风险 处置'],['07 园区证据','园区证据 能流 UPS 消防 场景 鱼缸 园林']];
     var items=fs.map(function(x){ return x.title+' '+x.body; }); var inputs=themes.map(function(t){return t[1];}).concat(items);
     var ctl=window.AbortController?new AbortController():null; var tm=ctl?setTimeout(function(){ctl.abort();},20000):null;
     return fetch(e.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl?ctl.signal:undefined,body:JSON.stringify({model:e.model,input:inputs})}).then(function(r){ if(tm) clearTimeout(tm); if(!r.ok) throw new Error('embed '+r.status); return r.json(); }).then(function(j){

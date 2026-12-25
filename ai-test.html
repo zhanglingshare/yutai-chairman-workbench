@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>宇泰高科云谷 · 宇泰李国强工作台 · 04 AI测试 · 总览</title>
+<title>宇泰高科云谷 · 宇泰李国强工作台 · 04 AI能力验收 · 总览</title>
 <link rel="stylesheet" href="assets/ai-test.css">
 <script src="assets/runtime-config.js" defer></script>
 <script src="assets/runtime.js" defer></script>
@@ -21,16 +21,16 @@
   <main class="shell">
     <header class="topbar">
       <div class="brandline">
-        <div class="brand-copy"><b>宇泰高科云谷</b><span>/ 李国强工作台 · 04 AI测试</span></div>
+        <div class="brand-copy"><b>宇泰高科云谷</b><span>/ 李国强工作台 · 04 AI能力验收</span></div>
         <nav class="tabs" aria-label="工作台页面切换">
-          <a class="tab" href="index.html">00 指挥中心</a>
+          <a class="tab" href="index.html">00 今日结论</a>
           <a class="tab" href="brief.html">01 晨报</a>
-          <a class="tab" href="observe.html">02 观察台</a>
-          <a class="tab" href="yanpan.html">03 研判室</a>
-          <a class="tab active" href="ai-test.html">04 AI测试</a>
-          <a class="tab" href="strategy.html">05 战略决策</a>
-          <a class="tab" href="decision.html">06 决策建议</a>
-          <a class="tab" href="07.html">07 园区实况</a>
+          <a class="tab" href="observe.html">02 技术观察</a>
+          <a class="tab" href="yanpan.html">03 报告研判</a>
+          <a class="tab active" href="ai-test.html">04 AI能力验收</a>
+          <a class="tab" href="strategy.html">05 战略研究</a>
+          <a class="tab" href="decision.html">06 今日拍板</a>
+          <a class="tab" href="07.html">07 园区证据</a>
           <a class="tab" href="profile.html">李国强画像</a>
         </nav>
       </div>
@@ -308,7 +308,7 @@ async function boot(){
   try {
     const rep = await AT.loadReport();
     AT.setGenTime(rep);
-    root.innerHTML = renderOverview(rep) + AT.foot(rep, "04 AI测试 · 总览");
+    root.innerHTML = renderOverview(rep) + AT.foot(rep, "04 AI能力验收 · 总览");
   } catch (e) {
     root.innerHTML = '<div class="error-box">暂时读不到测试报告（' + AT.esc(e.message) + '）。<br>请确认 data/ai-test-report.json 已随页面部署。<button class="more-btn" onclick="location.reload()">重新加载</button></div>';
   }
@@ -316,5 +316,6 @@ async function boot(){
 boot();
 </script>
 <script src="assets/ai-inspect.js"></script>
+<script src="assets/ia-chrome.js"></script>
 </body>
 </html>

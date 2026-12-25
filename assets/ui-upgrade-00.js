@@ -7,7 +7,7 @@
   var $$ = function(s, root){ return Array.prototype.slice.call((root || document).querySelectorAll(s)); };
   var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var BASE = { total:91, online:80, offline:11, key:3, dq:7, devices:24, dc:5.09, pr:162.4, office:12.668 };
+  var BASE = { total:91, online:81, offline:10, key:2, dq:7, devices:24, dc:4.45, pr:122.0, office:12.668 };
   var state = { filter:'all', selected:null, repaired:false, busy:false };
 
   var OFFLINE_SLOTS = [2,10,14,21,26,33,37,41,60,68,82];
@@ -139,10 +139,11 @@
     }
     setText('#onlineTotal', '/ ' + s.total);
     setText('#subDq', s.dq + ' 处');
+    setText('#prevNow', s.dq); setText('#prevAfter', after);
     var desc = $('.meter-desc');
     if (desc) {
       if (state.repaired) {
-        desc.innerHTML = '演示：关键 3 只已恢复在线。共 <b>' + s.offline + '</b> 只离线，待核项降至 <b>' + s.dq + '</b>。';
+        desc.innerHTML = '演示：关键 2 只已恢复在线。共 <b>' + s.offline + '</b> 只离线，待核项降至 <b>' + s.dq + '</b>。';
       } else {
         desc.innerHTML = '共 <b>' + s.offline + '</b> 只离线，其中 <b>' + s.key + '</b> 只影响配电统计口径。<br>修好这 <b>' + s.key + '</b> 只，待核项 <b><span id="dqNow">' + s.dq + '</span> → <span id="dqAfter">' + after + '</span></b>。';
       }
@@ -190,15 +191,15 @@
   // ---------- ECharts ----------
   var scopeChart = null, alarmChart = null;
   var scopeData = [
-    { name:'8层微模块', value:5.09, display:'5.09', color:'#57c8ee', desc:'8层微模块 · 不间断电源与机房负载 · 5.09 千瓦 · 只覆盖机房，不含一层配电' },
-    { name:'1层配电房', value:162.4, display:'162.4', color:'#f0b467', desc:'1层配电房 · 一路进线 · 162.4 千瓦 · 进线实时值，波动大' },
+    { name:'8层微模块', value:4.45, display:'4.45', color:'#57c8ee', desc:'8层微模块 · 市电进线 · 4.45 千瓦 · 只覆盖机房，不含一层配电' },
+    { name:'1层配电房', value:122.0, display:'122.0', color:'#f0b467', desc:'1层配电房 · 一路进线 · 122.0 千瓦 · 进线实时值，波动大' },
     { name:'甲栋8层办公', value:12.67, display:'12.67', color:'#63cf9a', desc:'甲栋8层办公 · 五块分表 · 12.67 千瓦 · 办公分表合计，已做单位修正' }
   ];
   var alarmData = [
     { name:'历史告警', value:500, label:'500 条', color:'#63c6e6' },
     { name:'同一规则重复触发', value:162, label:'162 条', color:'#7ea9d8' },
     { name:'同一分钟同一原因', value:19, label:'19 条', color:'#8fa3b8' },
-    { name:'待确认（疑似规则异常）', value:1, label:'1 条', color:'#f0b467' }
+    { name:'待确认（疑似规则异常）', value:2, label:'2 条', color:'#f0b467' }
   ];
 
   function initCharts(){
@@ -344,13 +345,13 @@
       updateNumbers(true);
       var focusMeter = keyDots.length ? meters[Number(keyDots[0].dataset.i)] : defaultMeter;
       if (focusMeter) showMeter(focusMeter, { pulse:true });
-      toast('演示：关键 3 只恢复在线，待核项 7 → 4；本次演示不写入任何系统');
+      toast('演示：关键 2 只恢复在线，待核项 7 → 5；本次演示不写入任何系统');
       setTimeout(function(){
         state.repaired = false;
         updateNumbers(true);
         if (state.selected != null) showMeter(meters[state.selected]);
         if (btn) btn.disabled = false;
-        if (label) label.textContent = '演示：关键 3 只恢复在线';
+        if (label) label.textContent = '演示：关键 2 只恢复在线';
         state.busy = false;
         toast('演示结束：已回到初始快照');
       }, 1850);
@@ -361,14 +362,6 @@
     var primary = $('#primaryBtn');
     if (primary) primary.addEventListener('click', function(e){
       if (!prefersReduced && window.Motion) { e.preventDefault(); Motion.animate(primary, { scale:[1, .97, 1] }, { duration:0.22 }); setTimeout(function(){ window.location.href = 'decision.html'; }, 140); }
-    });
-    var snooze = $('#snoozeBtn');
-    if (snooze) snooze.addEventListener('click', function(){
-      var pressed = this.getAttribute('aria-pressed') === 'true';
-      this.setAttribute('aria-pressed', String(!pressed));
-      this.textContent = pressed ? '搁置' : '已搁置';
-      toast(pressed ? '已取消搁置' : '已记下搁置；只在本机留痕，不自动改任何状态');
-      if (!prefersReduced && window.Motion) Motion.animate(this, { scale:[1, .96, 1] }, { duration:0.2 });
     });
     $$('.q-row[href^="#"]').forEach(function(a){
       a.addEventListener('click', function(e){

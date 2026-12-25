@@ -9,7 +9,7 @@
   var charts = {};
 
   var FALLBACK_LB = {
-    generated_at: '2026-12-24T16:46:15+08:00',
+    generated_at: '2026-12-25T17:25:30+08:00',
     mode: 'demo',
     strips: [
       {
@@ -17,7 +17,7 @@
         short: '8F 微模块',
         state: '需要核查',
         title: '设备全在线，但空调 0/2、烟感 0/2',
-        fact: '8F 微模块 24/24 在线；总功率 5.18 kW、PUE 1.68；冷通道 23.1℃、湿度 57.1%；IT 负载 3.08 kW。',
+        fact: '8F 微模块 24/24 在线；市电进线 4.45 kW、PUE 1.44；冷通道 23.1℃、湿度 57.1%；IT 负载 3.08 kW。',
         uncertain: '列间空调 0/2 在运、烟感 0/2 启用，可能是消防/制冷策略配置，也可能是故障；工作台不能直接判正常。',
         next: '请宇泰信息部会同空调、消防负责人确认 0/2 是策略还是故障，并书面确认烟感/温感启用状态。'
       },
@@ -25,34 +25,34 @@
         eyebrow: '02 / 1F 配电房',
         short: '1F 配电',
         state: '需要核查',
-        title: '91 只表 80 在线，1P01 单点波动大',
-        fact: '1F 91 只电表 80 在线、11 离线；1P01 有功 146.6 kW、功率因数 0.90；比昨日快照 162.4 kW 低 15.8 kW。',
-        uncertain: '11 只离线集中在备用、电容柜和未命名回路，不等于 11 个故障；1P01 在 16:40–16:46 间从 112.3 波动到 146.6 kW，单点不能当基线。',
-        next: '请宇泰配电运维核对 11 只离线表的回路归属和采集链路；要判断趋势，需导出 7–30 天历史曲线。'
+        title: '91 只表 81 在线，10 只离线',
+        fact: '1F 91 只电表 81 在线、10 离线；1F 总进线 122.0 kW；离线集中在备用、电容柜和未命名回路。',
+        uncertain: '10 只离线集中在备用、电容柜和未命名回路，不等于 10 个故障；1F 与 8F 是两块计量边界。',
+        next: '请宇泰配电运维核对 10 只离线表的回路归属和采集链路；要判断趋势，需导出 7–30 天历史曲线。'
       },
       {
         eyebrow: '03 / 告警中心',
         short: '告警中心',
         state: '需要核查',
-        title: '500 条告警，只剩 PWR-005 还在响',
-        fact: '历史告警 500 条（warning 422、info 2、pending 0）；当前仅 PWR-005 活跃，重复 381 次，已人工确认。',
-        uncertain: 'PWR-005 文本仍是“0.95 < 0.95”，重复 381 次更像比较条件 Bug，不能当真实低功率因数故障；12-22 批量离线应归并为一个共同原因事件。',
+        title: '500 条告警，待确认 2 条均为规则误报',
+        fact: '历史告警 500 条（warning 423、一般 77、待确认 2）；两条待确认均为 PWR-005 规则误报。',
+        uncertain: 'PWR-005 文本仍是“0.95 < 0.95”，重复 162 次更像比较条件 Bug，不能当真实低功率因数故障；12-22 批量离线应归并为一个共同原因事件。',
         next: '请宇泰信息部修复 PWR-005 阈值/比较符，并确认 12-22 17:59 批量离线的根因；8F 前门 :57:58 无效认证也需确认来源。'
       }
     ],
     viz: {
-      captured_at: '2026-12-24T16:46:15+08:00',
+      captured_at: '2026-12-25T17:25:30+08:00',
       dc: {
-        total_kw: 5.18, pue: 1.68, it_kw: 3.08, cold_temp: 23.1, humidity: 57.1, battery_soc: 100,
+        total_kw: 4.45, pue: 1.44, it_kw: 3.08, cold_temp: 23.1, humidity: 57.1, battery_soc: 100,
         online: 24, total: 24,
-        flow: { grid_in: 5.18, ups: 0.8, pdu: 3.38, it: 3.08 }
+        flow: { grid_in: 4.45, ups: 0.9, pdu: 3.44, it: 3.08 }
       },
       power_room: {
-        total: 91, online: 80, offline: 11, p_kw: 146.6, prev_kw: 162.4, pf: 0.9,
-        offline_breakdown: { '备用': 4, '电容柜': 2, '未命名': 5 },
+        total: 91, online: 81, offline: 10, p_kw: 122.0, prev_kw: 122.0, pf: 0.86,
+        offline_breakdown: { '备用': 4, '电容柜': 2, '未命名': 4 },
         collectors: [ { name: '采集器1', offline: 6 }, { name: '采集器2', offline: 3 }, { name: '采集器3', offline: 2 } ]
       },
-      alarms: { total: 500, warning: 422, info: 2, pending: 0, active: 1, pwr005: { code: 'PWR-005', count: 381, status: 'active', share: 76.2 } }
+      alarms: { total: 500, warning: 423, info: 0, pending: 2, active: 2, pwr005: { code: 'PWR-005', count: 162, status: 'active', share: 76.2 } }
     }
   };
 
@@ -151,8 +151,8 @@
     if (i === 0) {
       return '<div class="brief-viz">' +
         '<div class="ev-head"><b>证据 01 · 四项运行指标</b><span>' + cap.time + ' 快照 · ' + (dc.online != null ? dc.online : 24) + ' / ' + (dc.total != null ? dc.total : 24) + ' 在线</span></div>' +
-        '<div class="gauge-box" id="gaugeChart" role="img" aria-label="四项运行指标仪表：电能使用效率 1.68，冷通道 23.1 摄氏度，湿度 57.1%，电池余量 100%"></div>' +
-        '<div class="gauge-note"><i data-lucide="triangle-alert"></i><span><b>电能使用效率 1.68，高于 1.5 警戒线。</b>四项指标各自独立计量；悬停仪表查看量程。</span></div>' +
+        '<div class="gauge-box" id="gaugeChart" role="img" aria-label="四项运行指标仪表：电能使用效率 1.44，冷通道 23.1 摄氏度，湿度 57.1%，电池余量 100%"></div>' +
+        '<div class="gauge-note"><i data-lucide="triangle-alert"></i><span><b>电能使用效率 1.44，低于 1.5 警戒线。</b>四项指标各自独立计量；悬停仪表查看量程。</span></div>' +
       '</div>';
     }
 
@@ -168,7 +168,7 @@
       for (var d = 0; d < total; d++) dotsHtml += '<i' + (offSet[d] ? ' class="off"' : '') + '></i>';
       var collectors = Array.isArray(pr.collectors) ? pr.collectors.slice(0, 3) : [];
       var chips = collectors.map(function(c){ return '<span>' + zh(c.name || '采集器') + ' <b>' + Math.round(Number(c.offline) || 0) + '</b></span>'; }).join('');
-      var p = Number(pr.p_kw) || 146.6, prev = Number(pr.prev_kw) || 162.4;
+      var p = Number(pr.p_kw) || 122.0, prev = Number(pr.prev_kw) || 122.0;
       var delta = prev ? (p - prev) / prev * 100 : 0;
       var barNow = prev ? clamp(p / prev * 100, 0, 100) : 0;
       var pf = Number(pr.pf) || 0.9;
@@ -201,8 +201,8 @@
       var cnt = Number(p5.count) || 381;
       return '<div class="brief-viz">' +
         '<div class="ev-head"><b>证据 03 · 500 条告警收敛</b><span>500 → 1</span></div>' +
-        '<div class="funnel-box" id="funnelChart" role="img" aria-label="告警收敛漏斗：历史告警 500 条，同一规则重复 162 条，同一分钟同因 19 条，待确认 1 条"></div>' +
-        '<div class="alarm-callout"><span>告警规则 005 仍活跃 · 重复 ' + cnt + ' 次 · 占全部告警 ' + share.toFixed(1) + '%</span><b>待确认 1 件</b></div>' +
+        '<div class="funnel-box" id="funnelChart" role="img" aria-label="告警收敛漏斗：历史告警 500 条，同一规则重复 162 条，同一分钟同因 19 条，待确认 2 条"></div>' +
+        '<div class="alarm-callout"><span>告警规则 005 仍活跃 · 重复 ' + cnt + ' 次 · 占全部告警 ' + share.toFixed(1) + '%</span><b>待确认 2 件</b></div>' +
         '<p class="ev-note">漏斗宽度按数量压缩；为使最末一级仍可见，最小层级做过放大显示。</p>' +
       '</div>';
     }
@@ -257,7 +257,7 @@
     var el = $('#gaugeChart'); if (!el || !window.echarts) return;
     var dc = viz.dc || {};
     var font = '"Segoe UI","Microsoft YaHei","Noto Sans SC",sans-serif';
-    var pue = Number(dc.pue) || 1.68;
+    var pue = Number(dc.pue) || 1.44;
     var temp = Number(dc.cold_temp) || 23.1;
     var hum = Number(dc.humidity) || 57.1;
     var soc = Number(dc.battery_soc) != null ? Number(dc.battery_soc) : 100;
@@ -310,7 +310,7 @@
       { value: total, name:'历史告警', itemStyle:{ color:'#4fb6d9' } },
       { value: 162, name:'同一规则重复', itemStyle:{ color:'#5c9bc6' } },
       { value: 19, name:'同一分钟同因', itemStyle:{ color:'#8a9fb3' } },
-      { value: 1, name:'待确认', itemStyle:{ color:'#f0b467' } }
+      { value: 2, name:'待确认', itemStyle:{ color:'#f0b467' } }
     ];
     var option = {
       backgroundColor:'transparent',
@@ -379,7 +379,7 @@
     initGauge(lb.viz || {});
     initFunnel(lb.viz || {});
     playEntrance();
-    toast('已按同一示范快照重放动效');
+    toast('已按同一只读快照重放动效');
   }
 
   function updateHeader(lb){
@@ -387,8 +387,8 @@
     var hc = $('#heroClock'), hd = $('#heroDate'), hg = $('#heroGenerated'), pt = $('#provTime');
     if (hc) hc.textContent = gen.time;
     if (hd) hd.textContent = gen.ymd + ' · 北京时间';
-    if (hg) hg.textContent = '示范快照 · 生成于 ' + gen.full;
-    if (pt) pt.textContent = '示范快照 ' + gen.full;
+    if (hg) hg.textContent = '只读快照 · 生成于 ' + gen.full;
+    if (pt) pt.textContent = '只读快照 ' + gen.full;
   }
 
   async function loadData(){
@@ -501,7 +501,12 @@
   }
 
   window.YUTAI_APPLY_LIVE = applyLivePems;
-  function applyStored01(){ try { var raw=localStorage.getItem('YUTAI_LIVE_SNAPSHOT_V1'); if(raw) applyLivePems(JSON.parse(raw)); } catch(e){} }
+  function applyStored01(){
+    try { var raw=localStorage.getItem('YUTAI_LIVE_SNAPSHOT_V1'); if(raw){ applyLivePems(JSON.parse(raw)); return; } } catch(e){}
+    try {
+      fetch('data/pems-live.json?ts=' + Date.now(), { cache:'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if(d && d.flow) applyLivePems(d); }).catch(function(){});
+    } catch(e){}
+  }
   document.addEventListener('DOMContentLoaded', function(){
     var btn=addLiveButton(); if (btn) btn.addEventListener('click', function(){ fetchLive(btn); });
     setTimeout(applyStored01, 1200);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>宇泰高科云谷 · 宇泰李国强工作台 · 02 观察台</title>
+<title>宇泰高科云谷 · 宇泰李国强工作台 · 02 技术观察</title>
 <style>
 :root{
   --bg:#05090f;
@@ -118,7 +118,7 @@ button{font:inherit;cursor:pointer}
 .pill.error{color:var(--red);border-color:rgba(255,110,110,.3);background:rgba(255,110,110,.07)}
 .pill.neutral{color:#91aaba}
 
-/* ===== 00 指挥中心 ===== */
+/* ===== 00 今日结论 ===== */
 .home-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(420px,.95fr);gap:34px;align-items:stretch;padding:10px 0 22px}
 .home-copy{display:flex;flex-direction:column;justify-content:center;padding:8px 0}
 .home-copy h1{margin:16px 0 18px;font-size:clamp(46px,6.1vw,88px);line-height:.98;letter-spacing:-.05em;font-weight:660;color:#f3fbff}
@@ -401,7 +401,7 @@ button{font:inherit;cursor:pointer}
 .quote-band strong{color:#e0f4fb;font-weight:600}
 .quote-band .api-mini{font-family:var(--mono);font-size:10px;color:#6c91a6;white-space:nowrap}
 
-/* ===== 01 观察台 ===== */
+/* ===== 01 技术观察 ===== */
 .obs-head{display:flex;align-items:end;justify-content:space-between;gap:24px;padding:6px 0 26px}
 .obs-head h2{margin:12px 0 8px;font-size:clamp(32px,4.2vw,56px);line-height:1.03;letter-spacing:-.045em;font-weight:650}
 .obs-head p{margin:0;max-width:620px;color:#8ea6b5;font-size:14px}
@@ -612,16 +612,16 @@ button{font:inherit;cursor:pointer}
   <main class="shell">
     <header class="topbar">
       <div class="brandline">
-        <div class="brand-copy"><b>宇泰高科云谷</b><span>/ 李国强工作台 · 02 观察台</span></div>
+        <div class="brand-copy"><b>宇泰高科云谷</b><span>/ 李国强工作台 · 02 技术观察</span></div>
         <nav class="tabs" aria-label="工作台页面切换">
-          <a class="tab" href="index.html">00 指挥中心</a>
+          <a class="tab" href="index.html">00 今日结论</a>
           <a class="tab" href="brief.html">01 晨报</a>
-          <a class="tab active" href="observe.html">02 观察台</a>
-          <a class="tab" href="yanpan.html">03 研判室</a>
-          <a class="tab" href="ai-test.html">04 AI测试</a>
-          <a class="tab" href="strategy.html">05 战略决策</a>
-          <a class="tab" href="decision.html">06 决策建议</a>
-          <a class="tab" href="07.html">07 园区实况</a>
+          <a class="tab active" href="observe.html">02 技术观察</a>
+          <a class="tab" href="yanpan.html">03 报告研判</a>
+          <a class="tab" href="ai-test.html">04 AI能力验收</a>
+          <a class="tab" href="strategy.html">05 战略研究</a>
+          <a class="tab" href="decision.html">06 今日拍板</a>
+          <a class="tab" href="07.html">07 园区证据</a>
           <a class="tab" href="profile.html">李国强画像</a>
         </nav>
       </div>
@@ -633,11 +633,11 @@ button{font:inherit;cursor:pointer}
     </header>
 
     <div class="page">
-<!-- ===== 视图：01 观察台 ===== -->
+<!-- ===== 视图：01 技术观察 ===== -->
       <section id="view-observe" class="view active">
         <div class="obs-head">
           <div>
-            <div class="kicker">OBSERVATION DECK<span class="slash">/</span>园区观察台</div>
+            <div class="kicker">OBSERVATION DECK<span class="slash">/</span>园区技术观察</div>
             <h2>三个窗，不是三张仪表盘。</h2>
             <p>能耗、下班后状态、数据中心运行——每个窗都标出“能看见什么”和“还不能下什么结论”。</p>
           </div>
@@ -651,7 +651,7 @@ button{font:inherit;cursor:pointer}
         <section class="section" id="energy">
           <div class="section-top">
             <div class="section-title"><span class="section-index">01</span><h3>能耗边界</h3></div>
-            <div class="section-note">同一张图上，先说清三个口径；不把 5.09kW 当园区总能耗。</div>
+            <div class="section-note">同一张图上，先说清三个口径；不把 4.45kW 当园区总能耗。</div>
           </div>
           <div class="scope-grid" id="scopeGrid"></div>
           <div class="add-warning"><span>口径不可直接相加</span><span>8F / 1F / 办公分表是三套计量边界</span></div>
@@ -758,11 +758,11 @@ button{font:inherit;cursor:pointer}
             <div class="panel-pad" style="display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:start">
               <div>
                 <div class="chart-title">告警质量 · 把“条数”拆成“事件”</div>
-                <div class="chart-sub">500 条历史告警里，当前待确认 1 条；最近 19 条重要离线集中在同一分钟级窗口。</div>
+                <div class="chart-sub">500 条历史告警里，当前待确认 2 条；最近 19 条重要离线集中在同一分钟级窗口。</div>
               </div>
               <div id="alarmFacts" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"></div>
             </div>
-            <div class="panel-foot">当前唯一待确认：<span class="mono" style="color:#e7c08c">PWR-005</span> · “0.95 &lt; 0.95”重复 162 次，疑似规则边界 Bug，不应直接呈现为真实故障。告警归并属于规则 API 的核心能力，不依赖大模型。</div>
+            <div class="panel-foot">当前 2 条待确认均为 <span class="mono" style="color:#e7c08c">PWR-005</span> · “0.95 &lt; 0.95”重复 162 次，疑似规则边界 Bug，不应直接呈现为真实故障。告警归并属于规则 API 的核心能力，不依赖大模型。</div>
           </div>
         </section>
 
@@ -935,7 +935,7 @@ function renderObserve(){
   // ---- 能耗 scope ----
   $('#scopeGrid').innerHTML = `
     <div class="scope-card"><div class="label">8F 微模块 · UPS/IT 侧</div><div class="number">${fmt(e.datacenter.total_power_kw,2)}<small>kW</small></div><div class="sub">IT 负载 ${fmt(e.datacenter.it_power_kw,2)} kW · PUE ${fmt(e.datacenter.pue,2)}</div><div class="hint">只覆盖 8F 微模块，不是全园区总能耗。</div></div>
-    <div class="scope-card amber"><div class="label">1F 配电房 · 1P01 进线</div><div class="number">${fmt(e.power_room.p_total_kw,1)}<small>kW</small></div><div class="sub">19:35 快照约 ${fmt(e.power_room.previous_snapshot_kw,1)} kW · 瞬时值在波动</div><div class="hint">91 块表 · ${e.power_room.devices_online}/${e.power_room.devices_total} 在线 · 11 离线多为备用/未命名/电容柜</div></div>
+    <div class="scope-card amber"><div class="label">1F 配电房 · 1P01 进线</div><div class="number">${fmt(e.power_room.p_total_kw,1)}<small>kW</small></div><div class="sub">${esc((state.live && state.live.captured_label) || '只读')} 独立采样快照 · 瞬时值在波动</div><div class="hint">91 块表 · ${e.power_room.devices_online}/${e.power_room.devices_total} 在线 · ${e.power_room.devices_offline} 离线多为备用/未命名/电容柜</div></div>
     <div class="scope-card blue"><div class="label">A 栋 8F · 办公 5 块分表</div><div class="number">${fmt(e.office.corrected_kw,2)}<small>kW</small></div><div class="sub">单位修正后合计 · 原始数值 ${Number(e.office.raw_sum_value).toLocaleString()}</div><div class="hint">接口标 kW，实际按 W 换算；未修正会误读成“12,668kW”。</div></div>`;
 
   // ---- meter chart ----
@@ -1042,6 +1042,20 @@ async function loadData(manual=false){
           if(snap.energy && snap.energy.datacenter){ snap.energy.datacenter.total_power_kw = f.grid.power; snap.energy.datacenter.it_power_kw = f.it.power; snap.energy.datacenter.pue = f.pue; }
           if(snap.energy && snap.energy.power_room){ snap.energy.power_room.p_total_kw = pr.total_kw; snap.energy.power_room.previous_snapshot_kw = pr.total_kw; snap.energy.power_room.devices_online = pr.meters_online; snap.energy.power_room.devices_offline = pr.meters_offline; snap.energy.power_room.devices_total = pr.meters_total; }
           if(snap.datacenter){ snap.datacenter.devices_online = '24/24'; }
+          const ratio = (pr.total_kw && f.grid.power) ? (pr.total_kw / f.grid.power).toFixed(1) : '—';
+          const r05 = ev.rules && ev.rules.find(r => r.id === 'R05');
+          if(r05 && r05.evidence){
+            const setEv = (label, val) => { const it = r05.evidence.find(x => x.label === label); if(it) it.value = val; };
+            setEv('8F 与 1F 口径', `园区总览 ${f.grid.power} kW 只覆盖 8F 微模块；1F 1P01 快照为 ${pr.total_kw} kW，差 ${ratio} 倍`);
+            setEv('1F 瞬时波动', `${lv.captured_label || '17:25'} 只读快照 ${pr.total_kw} kW；需历史曲线，不能拿单点当基线`);
+            setEv('PUE/损耗口径', `PUE ${f.pue}；UPS 输出 ${f.ups.power} kW、下游配电 ${f.pdu.power} kW、IT 负载 ${f.it.power} kW；UPS 损耗 ${f.ups_loss}%、整流效率 ${f.rectifier_efficiency}% 仍需公式确认`);
+          }
+          const r04 = ev.rules && ev.rules.find(r => r.id === 'R04');
+          if(r04 && r04.evidence){
+            const setEv4 = (label, val) => { const it = r04.evidence.find(x => x.label === label); if(it) it.value = val; };
+            setEv4('总量', `${al.total || 500} 条历史告警；重要 ${al.warning != null ? al.warning : 423} / 一般 ${al.general != null ? al.general : 77} / 待确认 ${al.pending != null ? al.pending : 2}`);
+            setEv4('当前待确认', `${al.pending != null ? al.pending : 2} 条，均为 [PWR-005] 精密配电 2# 主路功率因数偏低（0.95 < 0.95）规则误报`);
+          }
           state.live = lv;
         }
       }
@@ -1078,5 +1092,6 @@ const _cr = $('#copyRules'); if(_cr) _cr.addEventListener('click', async () => {
 
 </script>
 <script src="assets/ai-inspect.js"></script>
+<script src="assets/ia-chrome.js"></script>
 </body>
 </html>
