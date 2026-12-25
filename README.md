@@ -4,6 +4,7 @@
 
 ## 页面
 
+- 登录：https://zhanglingshare.github.io/yutai-chairman-workbench/login.html （全站统一登录入口，账号由管理员分配）
 - 00 指挥中心：https://zhanglingshare.github.io/yutai-chairman-workbench/
 - 01 晨报：https://zhanglingshare.github.io/yutai-chairman-workbench/brief.html
 - 02 观察台：https://zhanglingshare.github.io/yutai-chairman-workbench/observe.html
