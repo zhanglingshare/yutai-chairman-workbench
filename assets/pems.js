@@ -173,5 +173,13 @@
     next();
   }
   if (liveBtn) liveBtn.addEventListener('click', fetchLive);
+  window.YUTAI_APPLY_LIVE = applyLive;
+  function applyStoredLive(){
+    try { var raw = localStorage.getItem('YUTAI_LIVE_SNAPSHOT_V1'); if (raw) applyLive(JSON.parse(raw)); } catch(e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(applyStoredLive, 120); });
+  else setTimeout(applyStoredLive, 120);
+  window.addEventListener('storage', function(e){ if (e.key === 'YUTAI_LIVE_SNAPSHOT_V1' && e.newValue) { try { applyLive(JSON.parse(e.newValue)); } catch(_) {} } });
+
 
 })();

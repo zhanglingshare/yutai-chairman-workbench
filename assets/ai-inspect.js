@@ -68,11 +68,17 @@
     if(window.lucide&&window.lucide.createIcons) window.lucide.createIcons();
     $('#aiInspectMask').classList.add('open');
   }
+  function persistAndApply(d,result){
+    try{ localStorage.setItem('YUTAI_LIVE_SNAPSHOT_V1', JSON.stringify(d)); localStorage.setItem('YUTAI_AI_INSPECT_V1', JSON.stringify(result)); }catch(e){}
+    if(window.YUTAI_APPLY_LIVE){ try{ window.YUTAI_APPLY_LIVE(d); }catch(e){} }
+    try{ var bc=new BroadcastChannel('yutai_live'); bc.postMessage({type:'snapshot',data:d}); bc.close(); }catch(e){}
+    var gold=document.querySelector('.top-actions .pill.gold'); if(gold) gold.innerHTML='<i></i>数据截至 '+(d.captured_label||'最新');
+  }
   function runInspect(force){
     var btn=$('#aiInspectBtn'); if(state.busy) return; state.busy=true;
     if(btn){ btn.classList.add('is-loading'); btn.disabled=true; var s=btn.querySelector('span'); if(s) s.textContent='巡检中'; }
     fetchLive().then(function(d){ return tryGateway(d).then(function(gw){ return {d:d, gw:gw}; }); }).then(function(o){
-      var result=o.gw||localFindings(o.d); state.last=result; render(result,o.d);
+      var result=o.gw||localFindings(o.d); state.last=result; persistAndApply(o.d,result); render(result,o.d);
       if(btn){ btn.disabled=false; btn.classList.remove('is-loading'); btn.classList.add('is-done'); var s=btn.querySelector('span'); if(s) s.textContent='内网AI巡检'; setTimeout(function(){ btn.classList.remove('is-done'); },2200); }
       state.busy=false;
     }).catch(function(err){
@@ -80,6 +86,14 @@
       ensureModal(); $('#aiInspectMeta').innerHTML='<span class="ai-inspect-chip">巡检失败</span>'; $('#aiInspectList').innerHTML='<div class="ai-inspect-item bad"><b>无法读取最新只读快照</b><span>'+String(err&&err.message||err)+'</span></div>'; $('#aiInspectMask').classList.add('open');
     });
   }
-  function init(){ css(); ensureButton(); ensureModal(); var b=$('#aiInspectBtn'); if(b) b.addEventListener('click',function(){ runInspect(); }); }
+  function applyStored(){
+    try{ var raw=localStorage.getItem('YUTAI_LIVE_SNAPSHOT_V1'); if(raw && window.YUTAI_APPLY_LIVE){ window.YUTAI_APPLY_LIVE(JSON.parse(raw)); } }catch(e){}
+  }
+  function init(){
+    css(); ensureButton(); ensureModal();
+    var b=$('#aiInspectBtn'); if(b) b.addEventListener('click',function(){ runInspect(); });
+    setTimeout(applyStored, 600);
+    try{ var bc=new BroadcastChannel('yutai_live'); bc.onmessage=function(ev){ if(ev.data && ev.data.type==='snapshot' && ev.data.data){ if(window.YUTAI_APPLY_LIVE){ try{ window.YUTAI_APPLY_LIVE(ev.data.data); }catch(e){} } } }; }catch(e){}
+  }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();

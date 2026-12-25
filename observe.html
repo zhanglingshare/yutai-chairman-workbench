@@ -1064,6 +1064,7 @@ async function loadData(manual=false){
 }
 const _refresh = $('#refreshBtn'); if(_refresh) _refresh.addEventListener('click', () => loadData(true));
 loadData();
+window.addEventListener('storage', (e) => { if(e.key === 'YUTAI_LIVE_SNAPSHOT_V1' && e.newValue){ loadData(true); } });
 
 const _rr = $('#refreshRules'); if(_rr) _rr.addEventListener('click', () => loadData(true));
 const _cr = $('#copyRules'); if(_cr) _cr.addEventListener('click', async () => {
