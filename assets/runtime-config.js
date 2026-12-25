@@ -2,7 +2,9 @@
 window.YUTAI_RUNTIME = window.YUTAI_RUNTIME || {
   mode: "live",                 // demo | trial | live
   label: "只读 · 园区快照",
-  apiBase: "",                  // Trial / Live 私有 API 地址
+  apiBase: "",                  // 本机实时服务地址（仅本地版由 runtime-local.js 注入；GitHub Pages 为空）
+  relayUrl: "https://svbe9spn1dmdam37g1l48.apigateway-cn-beijing.volceapi.com", // 火山引擎中转：GitHub Pages 可指挥本地 HCY02 做只读巡检
+  relayClientKey: "ytc_4hGNFuauOGdQXxedBglo8jV-", // 公开客户端标识，仅用于向中转下发只读巡检任务；不含任何内网凭据
   dataBase: "data/",            // 静态演示数据目录
   readOnly: true,
   trial: null                   // { tenantId, days, endsAt, inviteRequired, dailyCallLimit, totalBudget }

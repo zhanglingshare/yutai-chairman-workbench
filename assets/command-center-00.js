@@ -156,13 +156,22 @@
     if(modelEl){ modelEl.textContent='内网多模型'; modelEl.title=j.model||''; }
     txt('#cmdAiTime', '生成 '+isoHM(j.generated_at)+' · 快照 '+isoHM(j.captured_at));
     txt('#cmdAiCount', fs.length+' 条');
-    var liveTag=((j.live||j._live) && window.YUTAI_RUNTIME && window.YUTAI_RUNTIME.apiBase)?'实时 ':'';
+    var cfgRt=window.YUTAI_RUNTIME||{}; var liveRuntime=!!(cfgRt.apiBase || (cfgRt.relayUrl && cfgRt.relayClientKey));
+    var liveTag=((j.live||j._live) && liveRuntime)?'实时 ':'';
     txt('#cmdFeedAi', liveTag+'内网多模型巡检完成 · '+counts.bad+' 紧急 / '+counts.warn+' 关注 / '+counts.good+' 正常');
     txt('#cmdFeedAiTime', isoHM(j.generated_at));
     txt('#cmdAiFeedLine', counts.bad+' 紧急 / '+counts.warn+' 关注 / '+counts.good+' 正常');
     var voice=j.voice&&j.voice.src?j.voice.src:'data/ai-inspect-voice.wav';
     var audioBtn=$('#cmdVoiceBtn');
-    if(audioBtn){ audioBtn.dataset.src=voice; audioBtn.dataset.fallbackTried=''; if(audioBtn.title!==undefined) audioBtn.title=j.voice&&j.voice.text?j.voice.text:''; }
+    if(audioBtn){
+      if(audioBtn.dataset.src && audioBtn.dataset.src!==voice){
+        audioBtn.classList.remove('playing');
+        if(state.audio){ try{state.audio.pause();}catch(e){} state.audio=null; }
+        var vlab=audioBtn.querySelector('span'); if(vlab && vlab.textContent==='停止播报') vlab.textContent='语音播报';
+      }
+      audioBtn.dataset.src=voice; audioBtn.dataset.fallbackTried='';
+      if(audioBtn.title!==undefined) audioBtn.title=j.voice&&j.voice.text?j.voice.text:'';
+    }
     var aiBtn=$('#cmdAiBtn');
     if(aiBtn) aiBtn.title='最近巡检：生成 '+isoFull(j.generated_at)+' · 快照 '+isoFull(j.captured_at);
   }
@@ -256,26 +265,45 @@
     var liveBtn=$('#liveBtn');
     if(liveBtn){
       liveBtn.addEventListener('click',function(){
+        if(liveBtn.disabled) return;
         liveBtn.classList.add('is-loading');
         liveBtn.disabled=true;
+        var label=liveBtn.querySelector('span');
+        function finish(ok){
+          liveBtn.classList.remove('is-loading');
+          liveBtn.disabled=false;
+          if(label) label.textContent=ok?'已刷新':'刷新失败';
+          setTimeout(function(){ if(label) label.textContent='刷新'; },1500);
+        }
+        var cfg=window.YUTAI_RUNTIME||{}; var relayReady=!cfg.apiBase && cfg.relayUrl && cfg.relayClientKey && typeof window.YUTAI_RELAY_RUN==='function';
+        if(relayReady){
+          if(label) label.textContent='刷新中…';
+          window.YUTAI_RELAY_RUN('pems').then(function(out){
+            var pems=out && out.result && out.result.pems;
+            if(!pems||!pems.flow) throw new Error('本地电脑回传缺少 PEMS 数据');
+            renderPems(pems);
+            if(state.snapshot) renderTrust(state.snapshot);
+            finish(true);
+          }).catch(function(err){ console.warn('relay pems refresh failed',err); finish(false); });
+          return;
+        }
         loadAll().then(function(r){
           if(r.pems) renderPems(r.pems);
           if(r.ai) renderAI(r.ai);
           if(r.snapshot) renderTrust(r.snapshot);
-          liveBtn.classList.remove('is-loading');
-          liveBtn.disabled=false;
-          var label=liveBtn.querySelector('span'); if(label) label.textContent='已刷新';
-          setTimeout(function(){ if(label) label.textContent='刷新'; },1400);
-        });
+          finish(true);
+        }).catch(function(err){ console.warn('snapshot refresh failed',err); finish(false); });
       });
     }
-    // 交互：点击 AI 巡检 → 直读 PEMS + 内网多模型 → 同时刷新页面与弹层
-    var isLiveRuntime=!!(window.YUTAI_RUNTIME && window.YUTAI_RUNTIME.apiBase);
+    // 交互：点击 AI 巡检 → 本地直连（优先）或火山引擎中转指挥 HCY02 实时巡检
+    var cfgRun=window.YUTAI_RUNTIME||{}; var relayRuntime=!!(cfgRun.relayUrl && cfgRun.relayClientKey);
+    var isLiveRuntime=!!(cfgRun.apiBase || relayRuntime);
     var btnIdleLabel=isLiveRuntime?'实时 AI 巡检':'AI 巡检（快照）';
     var btnBusyLabel=isLiveRuntime?'实时巡检中…':'读取快照中…';
     var aiBtn=$('#cmdAiBtn');
     if(aiBtn){
       if(!isLiveRuntime){ var l0=$('#cmdAiBtnLabel')||aiBtn.querySelector('span'); if(l0) l0.textContent=btnIdleLabel; aiBtn.title='GitHub Pages 静态站：读取最新只读快照，非实时内网巡检'; }
+      else if(!cfgRun.apiBase && relayRuntime){ var l1=$('#cmdAiBtnLabel')||aiBtn.querySelector('span'); if(l1) l1.textContent=btnIdleLabel; aiBtn.title='通过火山引擎中转指挥本地 HCY02：实时读取 PEMS 并调用内网 GLM-4.5-Air / Qwen3-Coder / Embed / TTS（只读巡检）'; }
       aiBtn.addEventListener('click',function(){
       if(aiBtn.disabled) return;
       var label=$('#cmdAiBtnLabel')||aiBtn.querySelector('span');
@@ -346,7 +374,7 @@
   };
   window.YUTAI_APPLY_AI=function(result){
     if(!result) return;
-    if(state.ai && !newerOrEqual(result,state.ai)) return;
+    if(state.ai && !newerOrEqual(result,state.ai) && !result._relay) return;
     renderAI(result);
   };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
