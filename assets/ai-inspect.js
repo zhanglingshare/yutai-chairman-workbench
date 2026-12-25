@@ -42,6 +42,33 @@
     var ep=window.YUTAI_AI_ENDPOINT || (base ? base+'/api/workbench/ai-inspect' : '/api/workbench/ai-inspect');
     return fetch(ep,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({page:location.pathname.split('/').pop()||'index.html',snapshot:d,read_full_snapshot:true})}).then(function(r){ if(!r.ok) throw new Error('gw '+r.status); return r.json(); }).then(function(j){ return j && (j.findings||j.summary) ? j : null; }).catch(function(){ return null; });
   }
+  function normalizeAI(j,model){
+    var fs=j.findings||j.data||[]; if(!Array.isArray(fs)||!fs.length) return null;
+    return {model:model||j.model||'内网AI', captured:j.captured, captured_at:j.captured_at, findings:fs.map(function(x){
+      var lv=x.level; var level=(lv==='紧急'||lv==='bad'||lv==='high')?'bad':((lv==='正常'||lv==='ok'||lv==='good'||lv==='low')?'good':'warn');
+      var body=x.body||[x.detail||x.summary||'', x.evidence?('依据：'+x.evidence):'', x.suggestion?('建议：'+x.suggestion):''].filter(Boolean).join(' ');
+      return {level:level,title:x.title||'巡检结论',body:body};
+    })};
+  }
+  function askIntranetLLM(d){
+    var cfg=window.YUTAI_RUNTIME||{}; var ep=window.YUTAI_LLM_ENDPOINT||cfg.llmEndpoint||'';
+    var model=window.YUTAI_LLM_MODEL||cfg.llmModel||'glm-4.5-air';
+    if(!ep) return Promise.resolve(null);
+    if(location.protocol==='https:' && ep.indexOf('https://')!==0) return Promise.resolve(null);
+    var sys='你是宇泰园区工作台的只读巡检助手。只能依据给定快照作判断，禁止编造数据，禁止给出控制设备或替代正式告警的指令。只输出JSON数组，6条，每条字段：level(紧急/关注/正常)、title(18字内)、detail(60字内)、evidence(40字内)、suggestion(40字内)。全部使用中文。';
+    var ctl=window.AbortController?new AbortController():null; var tm=ctl?setTimeout(function(){ctl.abort();},8000):null;
+    return fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl?ctl.signal:undefined,body:JSON.stringify({model:model,temperature:0.2,max_tokens:1800,messages:[{role:'system',content:sys},{role:'user',content:'请巡检以下园区实时只读快照并输出6条结论：\n'+JSON.stringify(d)}]})}).then(function(r){ if(tm) clearTimeout(tm); if(!r.ok) throw new Error('llm '+r.status); return r.json(); }).then(function(j){
+      var txt=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||''; var m=txt.match(/\[[\s\S]*\]/); if(!m) return null; var arr=JSON.parse(m[0]); return normalizeAI({findings:arr},'内网 GLM-4.5-Air');
+    }).catch(function(){ return null; });
+  }
+  function tryBaked(d){
+    var cfg=window.YUTAI_RUNTIME||{}; var base=cfg.dataBase||'data/';
+    return fetch(base+'ai-inspect.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('baked '+r.status); return r.json(); }).then(function(j){
+      if(!j||!j.findings||!j.findings.length) return null;
+      if(d&&d.captured_label&&j.captured&&String(d.captured_label)!==String(j.captured)) return null;
+      return j;
+    }).catch(function(){ return null; });
+  }
   function localFindings(d){
     var f=d.flow||{}, pr=d.power_room||{}, al=d.alarms||{}, sc=d.scenes||{}, tr=d.trust||{};
     var f1=Number(f.grid&&f.grid.power||0), up=Number(f.ups&&f.ups.power||0), pdu=Number(f.pdu&&f.pdu.power||0), it=Number(f.it&&f.it.power||0);
@@ -77,7 +104,7 @@
   function runInspect(force){
     var btn=$('#aiInspectBtn'); if(state.busy) return; state.busy=true;
     if(btn){ btn.classList.add('is-loading'); btn.disabled=true; var s=btn.querySelector('span'); if(s) s.textContent='巡检中'; }
-    fetchLive().then(function(d){ return tryGateway(d).then(function(gw){ return {d:d, gw:gw}; }); }).then(function(o){
+    fetchLive().then(function(d){ return tryGateway(d).then(function(gw){ if(gw) return {d:d, gw:normalizeAI(gw)}; return askIntranetLLM(d).then(function(ai){ if(ai) return {d:d, gw:ai}; return tryBaked(d).then(function(bk){ return {d:d, gw:normalizeAI(bk)}; }); }); }); }).then(function(o){
       var result=o.gw||localFindings(o.d); state.last=result; persistAndApply(o.d,result); render(result,o.d);
       if(btn){ btn.disabled=false; btn.classList.remove('is-loading'); btn.classList.add('is-done'); var s=btn.querySelector('span'); if(s) s.textContent='内网AI巡检'; setTimeout(function(){ btn.classList.remove('is-done'); },2200); }
       state.busy=false;
