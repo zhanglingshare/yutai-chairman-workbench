@@ -39,8 +39,8 @@
   }
   function tryGateway(d){
     var cfg=window.YUTAI_RUNTIME||{}; var base=(cfg.apiBase||'').replace(/\/$/,'');
-    if(!base) return Promise.resolve(null);
-    return fetch(base+'/api/workbench/ai-inspect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:location.pathname.split('/').pop()||'index.html',snapshot:d})}).then(function(r){ if(!r.ok) throw new Error('gw '+r.status); return r.json(); }).then(function(j){ return j && (j.findings||j.summary) ? j : null; }).catch(function(){ return null; });
+    var ep=window.YUTAI_AI_ENDPOINT || (base ? base+'/api/workbench/ai-inspect' : '/api/workbench/ai-inspect');
+    return fetch(ep,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({page:location.pathname.split('/').pop()||'index.html',snapshot:d,read_full_snapshot:true})}).then(function(r){ if(!r.ok) throw new Error('gw '+r.status); return r.json(); }).then(function(j){ return j && (j.findings||j.summary) ? j : null; }).catch(function(){ return null; });
   }
   function localFindings(d){
     var f=d.flow||{}, pr=d.power_room||{}, al=d.alarms||{}, sc=d.scenes||{}, tr=d.trust||{};
