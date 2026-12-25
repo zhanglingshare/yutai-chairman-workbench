@@ -9,8 +9,11 @@
   function pageName(n){ var k=String(n==null?'':n).trim(); return PAGE_NAMES[k]||k; }
   // 火山引擎中转：GitHub Pages 无本机 apiBase 时，由云端中转把只读巡检任务下发给 HCY02 本地电脑。
   // 本机直连 apiBase 存在时始终优先本机直连，不走中转。
+  // 公开中转配置兜底：即使 runtime-config.js 偶发加载失败，实时中转仍可用（不含任何内网凭据）。
+  window.YUTAI_RELAY_DEFAULT=window.YUTAI_RELAY_DEFAULT||{url:'https://svbe9spn1dmdam37g1l48.apigateway-cn-beijing.volceapi.com',key:'ytc_4hGNFuauOGdQXxedBglo8jV-'};
   function relayCfg(){
-    var cfg=window.YUTAI_RUNTIME||{}; var url=String(cfg.relayUrl||'').replace(/\/$/,''); var key=cfg.relayClientKey||'';
+    var cfg=window.YUTAI_RUNTIME||{}; var d=window.YUTAI_RELAY_DEFAULT||{};
+    var url=String(cfg.relayUrl||d.url||'').replace(/\/$/,''); var key=cfg.relayClientKey||d.key||'';
     if(!url||!key) return null;
     return {url:url,key:key,direct:!!cfg.apiBase};
   }

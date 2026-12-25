@@ -14,6 +14,11 @@
   function fetchJSON(url){
     return fetch(url,{cache:'no-store'}).then(function(r){if(!r.ok) throw new Error('HTTP '+r.status); return r.json();});
   }
+  function relayDefaults(){ var d=window.YUTAI_RELAY_DEFAULT||{}; return {url:d.url||'',key:d.key||''}; }
+  function relayRuntimeOn(cfg){
+    cfg=cfg||window.YUTAI_RUNTIME||{}; var d=relayDefaults();
+    return !!((cfg.relayUrl||d.url) && (cfg.relayClientKey||d.key));
+  }
 
   function renderMatrix(room){
     var grid=$('#cmdMatrix'); if(!grid) return;
@@ -156,7 +161,7 @@
     if(modelEl){ modelEl.textContent='内网多模型'; modelEl.title=j.model||''; }
     txt('#cmdAiTime', '生成 '+isoHM(j.generated_at)+' · 快照 '+isoHM(j.captured_at));
     txt('#cmdAiCount', fs.length+' 条');
-    var cfgRt=window.YUTAI_RUNTIME||{}; var liveRuntime=!!(cfgRt.apiBase || (cfgRt.relayUrl && cfgRt.relayClientKey));
+    var cfgRt=window.YUTAI_RUNTIME||{}; var liveRuntime=!!(cfgRt.apiBase || relayRuntimeOn(cfgRt));
     var liveTag=((j.live||j._live) && liveRuntime)?'实时 ':'';
     txt('#cmdFeedAi', liveTag+'内网多模型巡检完成 · '+counts.bad+' 紧急 / '+counts.warn+' 关注 / '+counts.good+' 正常');
     txt('#cmdFeedAiTime', isoHM(j.generated_at));
@@ -275,7 +280,7 @@
           if(label) label.textContent=ok?'已刷新':'刷新失败';
           setTimeout(function(){ if(label) label.textContent='刷新'; },1500);
         }
-        var cfg=window.YUTAI_RUNTIME||{}; var relayReady=!cfg.apiBase && cfg.relayUrl && cfg.relayClientKey && typeof window.YUTAI_RELAY_RUN==='function';
+        var cfg=window.YUTAI_RUNTIME||{}; var rd=relayDefaults(); var relayReady=!cfg.apiBase && (cfg.relayUrl||rd.url) && (cfg.relayClientKey||rd.key) && typeof window.YUTAI_RELAY_RUN==='function';
         if(relayReady){
           if(label) label.textContent='刷新中…';
           window.YUTAI_RELAY_RUN('pems').then(function(out){
@@ -296,7 +301,7 @@
       });
     }
     // 交互：点击 AI 巡检 → 本地直连（优先）或火山引擎中转指挥 HCY02 实时巡检
-    var cfgRun=window.YUTAI_RUNTIME||{}; var relayRuntime=!!(cfgRun.relayUrl && cfgRun.relayClientKey);
+    var cfgRun=window.YUTAI_RUNTIME||{}; var relayRuntime=relayRuntimeOn(cfgRun);
     var isLiveRuntime=!!(cfgRun.apiBase || relayRuntime);
     var btnIdleLabel=isLiveRuntime?'实时 AI 巡检':'AI 巡检（快照）';
     var btnBusyLabel=isLiveRuntime?'实时巡检中…':'读取快照中…';
