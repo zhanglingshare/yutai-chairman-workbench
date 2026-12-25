@@ -1,8 +1,8 @@
 {
   "schema": "yutai-decision-v1",
-  "generated_at": "2026-12-26T03:31:36+08:00",
-  "captured_at": "2026-12-26T03:31:23+08:00",
-  "captured_label": "03:31",
+  "generated_at": "2026-12-26T03:45:26+08:00",
+  "captured_at": "2026-12-26T03:45:13+08:00",
+  "captured_label": "03:45",
   "live": true,
   "mode": "live",
   "source": "PEMS 实时只读 + 规则引擎 + 内网多模型",
@@ -29,31 +29,37 @@
     "deadline_days": 3,
     "hold_days": 7,
     "title": "批准一次 3 天数据口径核查",
-    "lede": "有 4 处数字口径还不能直接用于经营判断。先请宇泰信息部写成书面确认，再谈优化——不动设备、不停电、不影响运行。",
-    "snapshot_label": "03:31",
-    "snapshot_note": "实时快照 03:31 · 含 1 项 12-23 存档",
+    "why_me": "这是跨部门数据口径授权：信息部无法单方定口径，只有您能定责任人、范围与 3 个工作日时限。",
+    "if_not_decide": "不停电、不影响设备运行；但 4 项继续挂“待核”，8F 能耗/PUE 暂不能进入经营结论。选 C 则 7 天后需您再看一次。",
+    "recommend_reason": "推荐 A：一次锁死 4 项口径，避免 B 之后再为 1F 与办公分表二次拍板。",
+    "owner": "宇泰信息部",
+    "sender": "您或秘书",
+    "lede": "有 4 处数字口径还不能直接用于经营判断；先请宇泰信息部写成书面确认，再谈优化。",
+    "snapshot_label": "03:45",
+    "snapshot_note": "实时快照 03:45 · 含 1 项 12-23 存档",
     "evidence": [
       {
         "key": "boundary",
         "label": "计量边界",
-        "badge": "不可相加",
-        "tone": "warn",
+        "badge": "口径待确认",
+        "tone": "neutral",
         "kind": "bars",
-        "value_main": "5.68 vs 132.1 kW",
-        "sub": "8F 微模块 vs 1F 1P01 进线 · 差 23.3×",
+        "value_main": "5.7 vs 113 kW",
+        "sub": "8F 微模块 vs 1F 1P01 进线",
+        "verdict": "两把尺子量不同对象：差 19.8× 不是能耗异常，但口径确认前不可相加、不能据此下结论。",
         "live": true,
-        "source": "同一快照 03:31",
+        "source": "同一快照 03:45",
         "bars": [
           {
             "label": "8F",
-            "value": 5.68,
-            "display": "5.68 kW",
+            "value": 5.7,
+            "display": "5.7 kW",
             "tone": "cyan"
           },
           {
             "label": "1F",
-            "value": 132.1,
-            "display": "132.1 kW",
+            "value": 113.0,
+            "display": "113 kW",
             "tone": "amber"
           }
         ]
@@ -65,7 +71,8 @@
         "tone": "warn",
         "kind": "unitline",
         "value_main": "12,668 → 12.67 kW",
-        "sub": "12-23 存档 · 非实时 · 标 kW 实为 W",
+        "sub": "12-23 存档 · 标 kW 实为 W",
+        "verdict": "不代表当前实时值；只说明办公分表口径存在待核风险。",
         "live": false,
         "source": "12-23 存档",
         "archive": {
@@ -82,23 +89,34 @@
         "key": "pue_flow",
         "label": "8F 能流与 PUE",
         "badge": "公式待确认",
-        "tone": "warn",
+        "tone": "neutral",
         "kind": "bars",
-        "value_main": "1.87 PUE",
-        "sub": "市电 5.68 = IT 3.04 + 其余 2.64 kW",
+        "value_main": "1.85 PUE",
+        "sub": "市电 5.7 = IT 3.08 + 其余 2.62 kW",
+        "verdict": "瞬时读数，波动较大；单点 PUE 不能作为经营结论，需结合连续趋势。",
+        "trend": [
+          {
+            "label": "03:43",
+            "pue": 1.86
+          },
+          {
+            "label": "03:45",
+            "pue": 1.85
+          }
+        ],
         "live": true,
-        "source": "同一快照 03:31",
+        "source": "同一快照 03:45",
         "bars": [
           {
             "label": "IT",
-            "value": 3.04,
-            "display": "IT 3.04",
+            "value": 3.08,
+            "display": "IT 3.08",
             "tone": "cyan"
           },
           {
             "label": "其余",
-            "value": 2.64,
-            "display": "其余 2.64 kW",
+            "value": 2.62,
+            "display": "其余 2.62 kW",
             "tone": "amber"
           }
         ]
@@ -108,7 +126,7 @@
       {
         "key": "A",
         "title": "采纳核查",
-        "desc": "请宇泰信息部 3 个工作日内书面确认 4 项口径；不涉及停送电。",
+        "desc": "3 个工作日内书面确认 4 项口径；一次锁死、不再二次拍板；不涉及停送电。",
         "tag": "推荐",
         "recommended": true,
         "workorder": true
@@ -116,7 +134,7 @@
       {
         "key": "B",
         "title": "只核 8F 能流与 PUE",
-        "desc": "范围缩到微模块；1F 与办公分表口径继续挂起。",
+        "desc": "只确认 8F 能流边界与 PUE 公式；1F 与办公分表继续挂起；可能需二次拍板。",
         "tag": "更小范围",
         "recommended": false,
         "workorder": true
@@ -124,7 +142,7 @@
       {
         "key": "C",
         "title": "暂缓 7 天",
-        "desc": "仅本机留痕；期间相关数字只标“待核”，不进入经营结论；不自动提醒、不自动重提。",
+        "desc": "仅本机留痕；期间相关数字只标“待核”，不进经营结论；不自动提醒、不自动重提。",
         "tag": "暂缓记录",
         "recommended": false,
         "workorder": false
@@ -146,17 +164,17 @@
           "no": "02",
           "key": "ask2",
           "title": "确认 8F 微模块与 1F 1P01 的回路边界",
-          "ask": "请书面说明两者是上下级还是并列关系；工作台当前按“两套口径、不可相加”展示。",
-          "ref": "5.68 vs 132.1 kW",
-          "refnote": "同一快照 03:31 · 8F 微模块 / 1F 1P01 进线",
+          "ask": "确认8F微模块与1F 1P01的回路边界是否为5.7kW与113kW？",
+          "ref": "5.7 vs 113 kW",
+          "refnote": "同一快照 03:45 · 8F 微模块 / 1F 1P01 进线",
           "live": true
         },
         {
           "no": "03",
           "key": "ask3",
           "title": "确认 1F 进线是否可提供历史曲线作基线",
-          "ask": "当前仅拿到 03:31 的瞬时值；单点不能用来判断“今晚比平时高/低”，请确认可提供的历史取值粒度与字段。",
-          "ref": "132.1 kW · 单点",
+          "ask": "确认1F进线能否提供历史曲线作为基线（113kW·单点）？",
+          "ref": "113 kW · 单点",
           "refnote": "快照仅提供瞬时值；需要历史曲线才能做基线",
           "live": true
         },
@@ -164,21 +182,25 @@
           "no": "04",
           "key": "ask4",
           "title": "确认 PUE、UPS 损耗与整流效率的公式",
-          "ask": "请核对取数点与公式，解释 UPS 输出 0.8 kW、下游配电 3.41 kW、IT 3.04 kW 之间的关系。",
-          "ref": "PUE 1.87 · 整流效率 14.1%",
-          "refnote": "市电 5.68 = IT 3.04 + 其余 2.64 kW",
+          "ask": "确认PUE 1.85、UPS损耗与整流效率15.8%的计算公式是否正确？",
+          "ref": "PUE 1.85 · 整流效率 15.8%",
+          "refnote": "市电 5.7 = IT 3.08 + 其余 2.62 kW",
           "live": true
         }
       ],
       "footnote": "这一步不是控制，也不是群发。确认后仅在本机写入一条决策留痕，并生成可复制的交办单文本。实际发送需由您或秘书人工完成；完成核查后由 02 / 01 更新。",
-      "hold_note": "暂缓 7 天：不生成交办单、不通知任何部门；仅在本机写入一条“暂缓”留痕，不自动提醒，到期需您再次查看。"
+      "hold_note": "暂缓 7 天：不生成交办单、不通知任何部门；仅在本机写入一条“暂缓”留痕，不自动提醒；到期日=确认日起第 7 天，到期需您再次查看。"
     },
     "ai_status": {
       "glm": {
-        "used": false,
+        "used": true,
         "model": "glm-4.5-air",
-        "fields_used": [],
-        "elapsed": 9.18,
+        "fields_used": [
+          "ask2",
+          "ask3",
+          "ask4"
+        ],
+        "elapsed": 8.72,
         "err": null
       },
       "qwen": {
@@ -186,22 +208,19 @@
         "ok": false,
         "reject_fields": [
           "lede",
-          "ask1",
-          "ask2",
-          "ask3",
-          "ask4"
+          "ask1"
         ],
         "issues": [
-          "lede中提到办公分表是12-23存档，但决策单草稿未明确说明该值为存档值而非实时值，存在误导可能。",
-          "ask1中将12,668换算为12.67kW，但实际应为12.668kW，存在数值不一致问题。",
-          "ask2中比较5.68kW与132.1kW，但未说明是否为同一设备或回路，存在逻辑不清问题。"
+          "lede中提及的'4项核查口径'在事实中未体现，且未提供对应核查项的具体内容。",
+          "ask1中将办公分表的值写为'12.67kW'，但事实中为'12.668kW'，存在数值不一致。",
+          "ask1中将办公分表的来源写为'12-23存档'，但决策单草稿中未明确说明该值为存档值，存在表述不清问题。"
         ],
         "model": "qwen3-coder",
-        "elapsed": 4.21,
+        "elapsed": 3.88,
         "err": null
       },
-      "mode": "template_fallback",
-      "label": "内网 AI 已预审 · 模板兜底（退回 5 项）"
+      "mode": "glm_qwen_partial",
+      "label": "GLM-4.5-Air 起草 · Qwen 退回 2 项已用模板"
     }
   },
   "routing": {
@@ -273,10 +292,14 @@
   },
   "ai": {
     "glm": {
-      "used": false,
+      "used": true,
       "model": "glm-4.5-air",
-      "fields_used": [],
-      "elapsed": 9.18,
+      "fields_used": [
+        "ask2",
+        "ask3",
+        "ask4"
+      ],
+      "elapsed": 8.72,
       "err": null
     },
     "qwen": {
@@ -284,25 +307,22 @@
       "ok": false,
       "reject_fields": [
         "lede",
-        "ask1",
-        "ask2",
-        "ask3",
-        "ask4"
+        "ask1"
       ],
       "issues": [
-        "lede中提到办公分表是12-23存档，但决策单草稿未明确说明该值为存档值而非实时值，存在误导可能。",
-        "ask1中将12,668换算为12.67kW，但实际应为12.668kW，存在数值不一致问题。",
-        "ask2中比较5.68kW与132.1kW，但未说明是否为同一设备或回路，存在逻辑不清问题。"
+        "lede中提及的'4项核查口径'在事实中未体现，且未提供对应核查项的具体内容。",
+        "ask1中将办公分表的值写为'12.67kW'，但事实中为'12.668kW'，存在数值不一致。",
+        "ask1中将办公分表的来源写为'12-23存档'，但决策单草稿中未明确说明该值为存档值，存在表述不清问题。"
       ],
       "model": "qwen3-coder",
-      "elapsed": 4.21,
+      "elapsed": 3.88,
       "err": null
     },
-    "mode": "template_fallback",
-    "label": "内网 AI 已预审 · 模板兜底（退回 5 项）"
+    "mode": "glm_qwen_partial",
+    "label": "GLM-4.5-Air 起草 · Qwen 退回 2 项已用模板"
   },
   "generation": {
-    "elapsed_ms": 13425,
-    "server_time": "2026-12-26T03:31:36+08:00"
+    "elapsed_ms": 12609,
+    "server_time": "2026-12-26T03:45:26+08:00"
   }
 }

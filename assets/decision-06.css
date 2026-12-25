@@ -421,3 +421,76 @@ body.view-empty .empty-view{display:flex;flex:1;flex-direction:column;min-height
   .sitem{grid-template-columns:24px minmax(0,1fr)}
   .sitem .sevidence{grid-column:2}
 }
+
+/* ---------- boss readability / compact pass ---------- */
+.ai-live-strip{display:none!important}
+.content{padding:14px 30px 10px}
+.hero{padding:0 0 12px;gap:22px}
+.eyebrow{font-family:var(--sans);font-size:10.5px;letter-spacing:.08em;color:#8fa1af}
+h1{margin-top:7px;font-size:46px}
+.hero-sub{margin-top:6px;font-size:12px;line-height:1.6;color:#8193a1}
+.hero-why{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px;max-width:980px}
+.hw{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;border:1px solid rgba(255,255,255,.065);border-radius:9px;background:rgba(255,255,255,.022)}
+.hw>span{flex:none;font-size:9.5px;font-weight:600;color:#f3c994;border:1px solid rgba(255,190,111,.22);background:rgba(255,190,111,.065);border-radius:4px;padding:2px 6px;margin-top:1px;white-space:nowrap}
+.hw p{margin:0;font-size:11.8px;line-height:1.58;color:#b2c2ce}
+.decision{padding:20px 26px 18px}
+.d-title{margin-top:10px;font-size:30px}
+.d-lead{margin-top:7px;font-size:13.2px;line-height:1.65}
+.evidence{margin-top:12px;gap:10px}
+.ev{padding:10px 13px 10px}
+.ev-head{font-size:10.5px}
+.ev-head .flag{font-size:9.5px;padding:2px 6px}
+.ev-head .flag.neutral{background:rgba(255,255,255,.04);color:#aebfcb;border-color:rgba(255,255,255,.11)}
+.ev-main{margin-top:6px;font-size:25px}
+.ev-main-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.ev-main-row .ev-main{min-width:0}
+.spark{display:inline-flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none;padding-bottom:2px}
+.spark svg{width:54px;height:18px;display:block;overflow:visible}
+.spark em{font-style:normal;font-family:var(--mono);font-size:8.2px;color:#6f8494;letter-spacing:.02em}
+.ev-viz{margin-top:5px;height:31px}
+.ev-sub{margin-top:2px;font-size:10.4px;color:#8799a7}
+.ev-verdict{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.075);font-size:11px;line-height:1.5;color:#bfd0dc}
+.options{margin-top:12px;margin-bottom:6px;gap:7px}
+.opt{padding:9px 12px 9px 9px;gap:10px}
+.opt b{font-size:13.6px}
+.opt small{font-size:11.6px;line-height:1.42;color:#8b9ca9}
+.opt .opt-tag{font-size:9.8px}
+.opt.selected small{color:#c7b195}
+.rec-note{display:flex;align-items:flex-start;gap:6px;margin:0 2px;font-size:11px;line-height:1.5;color:#c9ae87}
+.rec-note svg{width:11px;height:11px;flex:none;margin-top:3px;color:#e5b979}
+.rec-note b{font-weight:600;color:#f0c58d;margin-right:6px}
+.impact{padding-top:8px}
+.istep b{font-size:11.2px}
+.istep i{font-size:9.8px}
+.d-foot{padding-top:10px}
+.d-note{font-size:10.6px;line-height:1.5}
+.rail-card{padding:14px 17px 13px}
+.rail-head{margin-bottom:10px}
+.rail-eyebrow{font-family:var(--sans);font-size:10px;font-weight:600;letter-spacing:.06em;color:#d8a96f;text-transform:none}
+.rail-badge{font-size:9.4px}
+.pnode{padding-bottom:9px}
+.p-label{font-size:12.4px}
+.p-detail{margin-top:3px;font-size:11.4px;line-height:1.55;color:#8b9ca9}
+.ai-raw{margin-top:4px;font-size:9.8px;line-height:1.55;color:#748897}
+.ai-raw summary{cursor:pointer;color:#8ea5b6;list-style:none;display:inline-flex;align-items:center;gap:4px}
+.ai-raw summary::-webkit-details-marker{display:none}
+.ai-raw summary:before{content:"+";font-family:var(--mono);color:#7f96a7}
+.ai-raw[open] summary:before{content:"–"}
+.ai-raw>div{margin-top:4px;padding:6px 8px;border-radius:6px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.055)}
+.flow{margin:4px 0 9px}
+.fstep b{font-size:11.6px}
+.fstep small{font-size:9.8px;line-height:1.4}
+.receipt-stub{padding:9px 11px 8px}
+.rs-grid b{font-size:10.2px}
+.rail-note{font-size:10.3px;line-height:1.58;color:#8295a4;padding-top:8px;margin-top:8px}
+.prov-foot{margin-top:8px;padding-top:8px;font-size:9.8px}
+.rest{margin-top:12px;padding:9px 16px;min-height:54px}
+.pagefoot{padding:8px 96px 0 2px;font-size:10px}
+@media (max-width:1420px){
+  .content{padding:12px 20px 8px}
+  h1{font-size:40px}
+}
+@media (max-width:720px){
+  .hero-why{grid-template-columns:1fr}
+  .pagefoot{padding-right:2px}
+}

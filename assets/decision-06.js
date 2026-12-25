@@ -153,6 +153,24 @@
   }
 
   /* ---------- evidence ---------- */
+  function sparkSvg(points) {
+    if (!Array.isArray(points) || points.length < 2) return '';
+    var vals = points.map(function (p) { return num(p.pue, 0); }).filter(function (v) { return v > 0; });
+    if (vals.length < 2) return '';
+    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    var span = max - min; if (span <= 0) span = 0.05;
+    var w = 54, h = 18, pad = 2.5;
+    var pts = vals.map(function (v, i) {
+      var x = pad + (w - pad * 2) * i / (vals.length - 1);
+      var y = pad + (h - pad * 2) * (1 - (v - min) / span);
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    });
+    var last = pts[pts.length - 1].split(',');
+    var title = points.map(function (p) { return (p.label || '—') + ' ' + p.pue; }).join(' → ');
+    return '<span class="spark" title="' + esc(title) + '">' +
+      '<svg viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true"><polyline points="' + pts.join(' ') + '" fill="none" stroke="rgba(120,215,246,.85)" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + last[0] + '" cy="' + last[1] + '" r="2" fill="#ffbe6f"/></svg>' +
+      '<em>近 ' + vals.length + ' 次</em></span>';
+  }
   function evHtml(ev) {
     var blue = ev.key === 'pue_flow';
     var archive = ev.live === false;
@@ -184,11 +202,19 @@
     } else {
       viz = '<div class="unitline"><span>' + esc(archive ? '存档值' : '快照值') + '</span><i></i><span class="warm">' + esc(archive ? '非实时' : '只读') + '</span></div>';
     }
+    var flagCls = (ev.tone === 'neutral' || blue) ? ' blue' : '';
+    var mainHtml = '<div class="ev-main">' + formatMain(ev.value_main) + '</div>';
+    if (blue) {
+      var spark = sparkSvg(ev.trend);
+      if (spark) mainHtml = '<div class="ev-main-row">' + mainHtml + spark + '</div>';
+    }
+    var verdict = ev.verdict ? '<div class="ev-verdict">' + esc(ev.verdict) + '</div>' : '';
     return '<div class="ev">' +
-      '<div class="ev-head"><span>' + esc(ev.label || '') + '</span><span class="flag' + (blue ? ' blue' : '') + '">' + esc(ev.badge || '') + '</span></div>' +
-      '<div class="ev-main">' + formatMain(ev.value_main) + '</div>' +
+      '<div class="ev-head"><span>' + esc(ev.label || '') + '</span><span class="flag' + flagCls + '">' + esc(ev.badge || '') + '</span></div>' +
+      mainHtml +
       '<div class="ev-viz">' + viz + '</div>' +
       '<div class="ev-sub" title="' + esc(ev.sub || '') + '">' + esc(ev.sub || '') + '</div>' +
+      verdict +
       '</div>';
   }
 
@@ -270,27 +296,36 @@
     var mode = ai.mode || '';
     var q = ai.qwen || {}, g = ai.glm || {};
     var rejected = (q.reject_fields || []).length;
-    var issues = (q.issues || []).join('；');
+    var issues = (q.issues || []).filter(Boolean).join('；');
+    var rawParts = [];
+    if (g.model) rawParts.push('起草：' + esc(g.model));
+    else if (g.err) rawParts.push('起草模型异常：' + esc(g.err));
+    if (q.ran) rawParts.push('复核：' + esc(q.model || 'Qwen3-Coder') + (rejected ? '（退回 ' + rejected + ' 项）' : '（通过）'));
+    else if (q.err) rawParts.push('复核模型异常：' + esc(q.err));
+    if (issues) rawParts.push('复核意见：' + esc(issues));
+    rawParts.push('只写清楚，不改规则；退回字段用规则模板原文。');
+    var raw = rawParts.join('<br>');
     if (mode === 'glm_qwen') {
-      return { state: 'green', label: '数字复核通过', title: issues, detail: 'GLM-4.5-Air 起草；Qwen3-Coder 复核通过；<b>只写清楚，不改规则</b>。' };
+      return { state: 'green', label: '复核通过', boss: '预审完成：起草中的数字全部通过复核，未改规则。', raw: raw, title: issues };
     }
     if (mode === 'glm_qwen_partial') {
-      return { state: 'amber', label: '复核退回 ' + rejected + ' 项', title: issues, detail: 'GLM-4.5-Air 起草；Qwen3-Coder 退回 ' + rejected + ' 项已用规则模板；<b>只写清楚，不改规则</b>。' };
+      return { state: 'amber', label: '部分用原文', boss: '预审完成：' + rejected + ' 处表述未通过数字复核，已改用规则模板原文，不影响判断。', raw: raw, title: issues };
     }
     if (mode === 'glm_only') {
-      return { state: 'green', label: '本地回查通过', title: issues || g.err || '', detail: 'GLM-4.5-Air 起草；Qwen3-Coder 未完成，本地数字白名单已回查；<b>只写清楚，不改规则</b>。' };
+      return { state: 'green', label: '本地回查通过', boss: '预审完成：数字已按本地白名单回查，未改规则。', raw: raw, title: issues || g.err || '' };
     }
     if (mode === 'rules_only') {
-      return { state: 'blue', label: '无需拍板', title: '', detail: '本次规则引擎未产出需要拍板的事项。' };
+      return { state: 'blue', label: '无需拍板', boss: '本次规则引擎未产出需要拍板的事项。', raw: '', title: '' };
     }
     var hasAI = !!(g.model || q.ran);
     return {
       state: hasAI ? 'amber' : 'blue',
       label: '模板兜底',
       title: issues || g.err || q.err || '',
-      detail: hasAI
-        ? '内网 AI 已预审（退回 ' + rejected + ' 项）；已用规则模板与本地数字回查兜底；<b>只写清楚，不改规则</b>。'
-        : '内网模型未完成；已用规则模板与本地数字回查兜底；<b>只写清楚，不改规则</b>。'
+      boss: hasAI
+        ? (rejected ? '预审完成：' + rejected + ' 处表述未通过数字复核，已改用规则模板原文，不影响判断。' : '预审完成；未产出可用模型文案，已用规则模板原文，不影响判断。')
+        : '内网模型未完成；已用规则模板原文与本地数字回查兜底。',
+      raw: raw
     };
   }
   function railHtml(pkg) {
@@ -319,7 +354,7 @@
         '<div class="fstep"><div class="fdot">02</div><b>仅本机留痕</b><small>不生成交办单</small></div>' +
         '<div class="fstep"><div class="fdot">03</div><b>暂缓 ' + hold + ' 天</b><small>不自动提醒、不自动重提</small></div>'
       : '<div class="fstep"><div class="fdot">01</div><b>您确认</b><small>选 A/B 并预览</small></div>' +
-        '<div class="fstep"><div class="fdot">02</div><b>生成交办单</b><small>本地留痕 · 可复制</small></div>' +
+        '<div class="fstep"><div class="fdot">02</div><b>生成交办单</b><small>本地留痕 · 待发出</small></div>' +
         '<div class="fstep"><div class="fdot">03</div><b>信息部回传</b><small>' + days + ' 个工作日内</small></div>';
     var stubLabel = isC ? '暂缓期' : '回执时限';
     var stubValue = isC ? (hold + ' 天') : (days + ' 个工作日');
@@ -327,9 +362,21 @@
     var stubId = rec ? ('RECEIPT · ' + esc(rec.id)) : 'RECEIPT · 待生成';
     var badge2 = rec ? (isC ? '已留痕 · 暂缓' : '已留痕 · 待人工发出') : '先预览，再确认';
     var snapshotNote = pkg.office_archive ? ('快照 ' + label + ' · 含 ' + esc(pkg.office_archive.source_date) + ' 存档') : ('快照 ' + label);
+    var owner = d.owner || '宇泰信息部';
+    var sender = d.sender || '您或秘书';
+    var railNote;
+    if (isC) {
+      railNote = rec
+        ? '<b>已留痕暂缓 ' + hold + ' 天。</b>到期日=确认日起第 ' + hold + ' 天；不通知部门、不自动提醒；到期请回本页再看一次。'
+        : '<b>暂缓不发单。</b>仅本机留痕，不通知部门；到期日=确认日起第 ' + hold + ' 天，到期需您回本页查看（不自动提醒）。';
+    } else if (rec) {
+      railNote = '<b>交办单已生成，待人工发出。</b>请由' + esc(sender) + '发给' + esc(owner) + '；自确认日起 ' + days + ' 个工作日内回传，进度看本卡回执。';
+    } else {
+      railNote = '<b>确认后谁去干：</b>发给' + esc(owner) + '（' + esc(sender) + '发出）；自确认日起 ' + days + ' 个工作日内回传；进度在本卡更新。不自动发送。';
+    }
 
     return '<div class="rail-card">' +
-      '<div class="rail-head"><div><div class="rail-eyebrow">Provenance</div><div class="rail-title">这件事从哪里来</div></div>' +
+      '<div class="rail-head"><div><div class="rail-eyebrow">来源可查</div><div class="rail-title">这件事从哪里来</div></div>' +
       '<span class="rail-badge">' + snapshotNote + '</span></div>' +
       '<div class="prov">' +
         '<div class="pnode done"><div class="pdot"><svg><use href="#i-check"/></svg></div><div>' +
@@ -343,7 +390,8 @@
         '</div></div>' +
         '<div class="pnode done"><div class="pdot"><svg><use href="#i-ai"/></svg></div><div>' +
           '<div class="p-top"><div class="p-label"><small>03</small>内网 AI 预审</div><span class="p-state ' + ai.state + '"' + (ai.title ? ' title="' + esc(ai.title) + '"' : '') + '>' + esc(ai.label) + '</span></div>' +
-          '<div class="p-detail">' + ai.detail + '</div>' +
+          '<div class="p-detail">' + esc(ai.boss) + '</div>' +
+          (ai.raw ? '<details class="ai-raw"><summary>查看模型与复核明细</summary><div>' + ai.raw + '</div></details>' : '') +
         '</div></div>' +
         '<div class="pnode active"><div class="pdot"><svg><use href="#i-shield"/></svg></div><div>' +
           '<div class="p-top"><div class="p-label"><small>04</small>等您回话 · 唯一拍板</div><span class="p-state amber">现在</span></div>' +
@@ -354,7 +402,7 @@
       '</div>' +
 
       '<div class="rail-card receipt-card">' +
-      '<div class="rail-head"><div><div class="rail-eyebrow">Receipt</div><div class="rail-title">回执怎么走</div></div>' +
+      '<div class="rail-head"><div><div class="rail-eyebrow">回执去向</div><div class="rail-title">回执怎么走</div></div>' +
       '<span class="rail-badge">' + badge2 + '</span></div>' +
       '<div class="flow">' + flow + '</div>' +
       '<div class="receipt-stub' + (rec ? ' is-done' : '') + '">' +
@@ -365,7 +413,7 @@
           '<div><span>' + stubLabel + '</span><b>' + stubValue + '</b></div>' +
         '</div>' +
       '</div>' +
-      '<div class="rail-note"><svg><use href="#i-lock"/></svg><span><b>不自动发送。</b>本机留痕后由您或秘书人工发出；正式派单渠道可后续接入。</span></div>' +
+      '<div class="rail-note"><svg><use href="#i-lock"/></svg><span>' + railNote + '</span></div>' +
       '</div>';
   }
   function noteHtml(choice) {
@@ -396,13 +444,20 @@
       ? (choice === 'C' ? '查看暂缓记录 · 已留痕' : '查看交办单 · 已留痕')
       : (choice === 'C' ? '预览暂缓记录' : '预览核查交办单');
     var heroSub = info.total > 0
-      ? '其余 ' + info.total + ' 条已分流，<b>不进入拍板池，不占您的时间</b>。每件进入这里的事，都只给您：事由、证据、选项和回执。'
-      : '其余事项已按责任分流，<b>不进入拍板池</b>。每件进入这里的事，都只给您：事由、证据、选项和回执。';
+      ? '其余 ' + info.total + ' 条已分流，<b>不占您的时间</b>；进入这里的事，只给您：事由、证据、选项与回执。'
+      : '其余事项已按责任分流，<b>不进入拍板池</b>；进入这里的事，只给您：事由、证据、选项与回执。';
+    var whyMe = d.why_me || '这是跨部门数据口径授权：信息部无法单方定口径，只有您能定责任人、范围与时限。';
+    var ifNot = d.if_not_decide || '不停电、不影响设备运行；但 4 项继续挂“待核”，8F 能耗/PUE 暂不能进入经营结论。';
+    var recReason = d.recommend_reason || '推荐 A：一次锁死 4 项口径，避免二次拍板。';
 
     return '<section class="hero"><div>' +
-      '<div class="eyebrow">Decision Desk / 今日拍板</div>' +
+      '<div class="eyebrow">拍板台 / 今日唯一一件事</div>' +
       '<h1>今天，只需要您<em>回一次话</em>。</h1>' +
       '<p class="hero-sub">' + heroSub + '</p>' +
+      '<div class="hero-why">' +
+        '<div class="hw"><span>为什么是您</span><p>' + esc(whyMe) + '</p></div>' +
+        '<div class="hw"><span>不拍会怎样</span><p>' + esc(ifNot) + '</p></div>' +
+      '</div>' +
       '</div>' + ledgerHtml(led) + '</section>' +
 
       '<section class="grid">' +
@@ -413,6 +468,7 @@
         '<p class="d-lead">' + emphasizeLede(d.lede) + '</p>' +
         '<div class="evidence">' + evs + '</div>' +
         '<div class="options" id="options">' + opts + '</div>' +
+        '<div class="rec-note"><svg><use href="#i-arrow"/></svg><span><b>本页建议</b>' + esc(recReason.replace(/^推荐\s*/, '')) + '</span></div>' +
         '<div class="impact"><div class="impact-label"><span>选 ' + esc(choice) + ' 之后</span><small>流程示意</small></div>' +
         '<div class="impact-steps">' +
           '<div class="istep"><span>' + esc(imp[0][0]) + '</span><b>' + esc(imp[0][1]) + '</b><i>' + esc(imp[0][2]) + '</i></div>' +
