@@ -5,7 +5,7 @@
   var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
   var state={last:null,busy:false};
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
-  var PAGE_NAMES={'00 指挥中心':'00 今日结论','01 晨报':'01 晨报','02 观察台':'02 技术观察','03 研判室':'03 报告研判','04 AI测试':'04 AI能力验收','04 AI 测试':'04 AI能力验收','05 战略决策':'05 战略研究','06 决策建议':'06 今日拍板','07 园区实况':'07 园区证据','李国强画像':'李国强画像'};
+  var PAGE_NAMES={'00 今日结论':'00 指挥中心','00 指挥中心':'00 指挥中心','01 晨报':'01 晨报','02 观察台':'02 技术观察','03 研判室':'03 报告研判','04 AI测试':'04 AI能力验收','04 AI 测试':'04 AI能力验收','05 战略决策':'05 战略研究','06 决策建议':'06 今日拍板','07 园区实况':'07 园区证据','李国强画像':'李国强画像'};
   function pageName(n){ var k=String(n==null?'':n).trim(); return PAGE_NAMES[k]||k; }
   function css(){
     if($('#aiInspectStyle')) return;
@@ -357,5 +357,12 @@
     setTimeout(applyStored, 600);
     try{ var bc=new BroadcastChannel('yutai_live'); bc.onmessage=function(ev){ if(ev.data && ev.data.type==='snapshot' && ev.data.data){ if(window.YUTAI_APPLY_LIVE){ try{ window.YUTAI_APPLY_LIVE(ev.data.data); }catch(e){} } try{ var rr=localStorage.getItem('YUTAI_AI_INSPECT_V1'); if(rr){ var res=JSON.parse(rr); res._d=ev.data.data; state.last=res; renderStrip(ev.data.data,res); } }catch(e){} } }; }catch(e){}
   }
+  window.YUTAI_AI_INSPECT_SHOW=function(result,d){
+    if(!result) return false;
+    state.last=result;
+    if(d) result._d=d;
+    render(result,d||result._d||{});
+    return true;
+  };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();

@@ -3,7 +3,7 @@
   'use strict';
   var ORDER = ['index.html','brief.html','decision.html','07.html','observe.html','yanpan.html','ai-test.html','strategy.html','profile.html'];
   var LABELS = {
-    'index.html': { main:'00 今日结论', tab:'00 今日结论' },
+    'index.html': { main:'00 指挥中心', tab:'00 指挥中心' },
     'brief.html': { main:'01 晨报', tab:'01 晨报' },
     'observe.html': { main:'02 技术观察', tab:'02 技术观察' },
     'yanpan.html': { main:'03 报告研判', tab:'03 报告研判' },
@@ -14,7 +14,7 @@
     'profile.html': { main:'李国强画像', tab:'画像' }
   };
   var META = {
-    'index.html': { group:'main', label:'00 今日结论', desc:'30 秒看今天最要紧的 1 件事', next:[['decision.html','去 06 今日拍板'],['07.html','看 07 园区证据']] },
+    'index.html': { group:'main', label:'00 指挥中心', desc:'只看今天 1 件待拍板、PEMS 四象限与 AI 值班线', next:[['decision.html','去 06 今日拍板'],['07.html','看 07 园区证据']] },
     'brief.html': { group:'main', label:'01 晨报', desc:'三条简报：一句事实 / 一句还不能信 / 下一步找谁', next:[['decision.html','去 06 今日拍板'],['07.html','看 07 园区证据']] },
     'decision.html': { group:'main', label:'06 今日拍板', desc:'全站唯一回话处：批准 / 暂缓 / 驳回都在这里', next:[['07.html','先看 07 证据']] },
     '07.html': { group:'main', label:'07 园区证据', desc:'所有数字的只读底稿；有疑问从这里下钻', next:[['decision.html','去 06 今日拍板']] },
