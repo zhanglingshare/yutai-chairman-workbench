@@ -231,3 +231,16 @@
 @media (prefers-reduced-motion:reduce){
   .pems-head,.pems-card,.decide-card{animation:none}
 }
+/* 实时刷新按钮 */
+.live-btn{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:14px;border:1px solid rgba(103,210,244,.42);background:linear-gradient(180deg,rgba(103,210,244,.18),rgba(103,210,244,.07));color:#d9f4ff;font-size:11px;font-weight:600;letter-spacing:.04em;cursor:pointer;white-space:nowrap;transition:transform .15s,border-color .15s,background .15s}
+.live-btn svg{width:13px;height:13px}
+.live-btn:hover{border-color:rgba(103,210,244,.8);background:rgba(103,210,244,.24)}
+.live-btn:active{transform:scale(.97)}
+.live-btn.is-loading{cursor:wait;opacity:.75}
+.live-btn.is-loading svg{animation:pemsSpin .8s linear infinite}
+.live-btn.is-done{border-color:rgba(114,211,154,.55);background:rgba(114,211,154,.16);color:#b9f3d0}
+.live-btn.is-error{border-color:rgba(255,128,128,.6);background:rgba(255,128,128,.12);color:#ffc9c9}
+@keyframes pemsSpin{to{transform:rotate(360deg)}}
+@media(max-width:620px){.live-btn{height:26px;padding:0 9px;font-size:10.5px}.live-btn svg{width:12px;height:12px}}
+.ai-summary{margin-top:8px;padding:8px 10px;border:1px solid rgba(103,210,244,.25);background:rgba(103,210,244,.07);border-radius:8px;display:flex;gap:7px;align-items:flex-start;font-size:10.5px;line-height:1.5;color:#b9e9fa}
+.ai-summary svg{width:13px;height:13px;flex:none;margin-top:1px}

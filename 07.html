@@ -46,7 +46,8 @@
       <div class="crumb"><span>董事长工作台</span><i data-lucide="chevron-right"></i><b>07 园区实况</b></div>
       <div class="top-actions">
         <span class="pill cyan"><i></i>宇泰园区平台 · 只读快照</span>
-        <span class="pill gold"><i></i>数据截至 16:37</span>
+        <span class="pill gold"><i></i><span id="dataStamp">数据截至 17:25</span></span>
+        <button type="button" class="live-btn" id="liveBtn" title="立即拉取最新园区只读数据"><i data-lucide="refresh-cw"></i><span>实时</span></button>
         <span class="pill"><i></i>只读观察</span>
         <span class="clock" id="clock">2026-12-25 · 16:52</span>
       </div>
@@ -68,10 +69,10 @@
         <div>
           <div class="eyebrow">园区实况 · 老板版</div>
           <h1>园区在转，但 <em>6 处</em> 数字还不能直接信。</h1>
-          <p class="pems-sub">24 台微模块设备在线；1 楼 91 只电表 <b>10 只离线</b>；两条待确认都是<b>规则误报</b>；烟感两路<b>未启用</b>，消防联动链未闭环。</p>
+          <p class="pems-sub" id="pemsBrief">24 台微模块设备在线；1 楼 91 只电表 <b>10 只离线</b>；两条待确认都是<b>规则误报</b>；烟感两路<b>未启用</b>，消防联动链未闭环。</p>
         </div>
         <div class="pems-head-right">
-          <div class="pems-stamp"><b>16:37—16:41</b><span>园区平台采样窗口 · 2026-12-25</span></div>
+          <div class="pems-stamp"><b id="stampWindow">17:25—17:25</b><span id="stampDate">园区平台采样窗口 · 2026-12-25</span></div>
           <a class="btn primary pems-head-btn" href="decision.html"><i data-lucide="shield-check"></i>转 06 决策建议</a>
         </div>
       </div>
@@ -88,50 +89,50 @@
                 <span class="card-note">点击任一节点看差异</span>
               </div>
             </div>
-            <div class="flow-chain" role="group" aria-label="8 楼微模块能流：市电进线 4.4 千瓦，不间断电源输出 0.8 千瓦，精密配电合计 3.38 千瓦，信息设备负载 3.05 千瓦">
+            <div class="flow-chain" role="group" aria-label="8 楼微模块能流：市电进线 4.45 千瓦，不间断电源输出 0.9 千瓦，精密配电合计 3.44 千瓦，信息设备负载 3.08 千瓦">
               <button type="button" class="flow-node selected" data-node="grid" aria-pressed="true">
                 <span class="fn-k"><span>市电进线</span><i data-lucide="plug-zap"></i></span>
-                <span class="fn-v">4.4<small>千瓦</small></span>
-                <span class="fn-d">233.8 伏 · 50 赫兹</span>
+                <span class="fn-v">4.45<small>千瓦</small></span>
+                <span class="fn-d">237.2 伏 · 50 赫兹</span>
                 <i class="fn-state"></i>
               </button>
               <span class="flow-link" aria-hidden="true"><i data-lucide="arrow-right"></i></span>
               <button type="button" class="flow-node warn" data-node="ups" aria-pressed="false">
                 <span class="fn-k"><span>不间断电源输出</span><i data-lucide="battery-charging"></i></span>
-                <span class="fn-v">0.8<small>千瓦</small></span>
+                <span class="fn-v">0.9<small>千瓦</small></span>
                 <span class="fn-d">负载率 4.1% · 额定 150 千伏安</span>
                 <i class="fn-state"></i>
               </button>
               <span class="flow-link bad" aria-hidden="true"><i data-lucide="arrow-right"></i></span>
               <button type="button" class="flow-node bad" data-node="pdu" aria-pressed="false">
                 <span class="fn-k"><span>精密配电合计</span><i data-lucide="server"></i></span>
-                <span class="fn-v">3.38<small>千瓦</small></span>
-                <span class="fn-d">1 号 1.77 + 2 号 1.61</span>
+                <span class="fn-v">3.44<small>千瓦</small></span>
+                <span class="fn-d">24 路分支 · 功率因数 0.863</span>
                 <i class="fn-state"></i>
               </button>
               <span class="flow-link" aria-hidden="true"><i data-lucide="arrow-right"></i></span>
               <button type="button" class="flow-node" data-node="it" aria-pressed="false">
                 <span class="fn-k"><span>信息设备负载</span><i data-lucide="monitor-cog"></i></span>
-                <span class="fn-v">3.05<small>千瓦</small></span>
+                <span class="fn-v">3.08<small>千瓦</small></span>
                 <span class="fn-d">总览写 24 机柜 · 剖面 12 柜位</span>
                 <i class="fn-state"></i>
               </button>
             </div>
             <div class="flow-verdict">
               <i data-lucide="triangle-alert"></i>
-              <div><b>账对不上：</b>不间断电源输出 0.8 千瓦，下游精密配电合计 3.38 千瓦；同屏又写损耗 3.6 千瓦、整流效率 18.2%，轻载下损耗比输出还大。</div>
+              <div><b>账对不上：</b>不间断电源输出 0.9 千瓦，下游精密配电合计 3.44 千瓦；同屏又写损耗 3.6 千瓦、整流效率 20.2%，轻载下损耗比输出还大。</div>
               <span class="pems-chip amber">待宇泰核对</span>
             </div>
             <div class="flow-detail" id="flowDetail" aria-live="polite">
-              <span class="fd-tag">口径</span><span><b>市电进线 4.4 千瓦</b>来自 8 楼微模块总表；1 楼总进线 117.8 千瓦是另一块计量边界，不能与 8 楼相加。</span>
+              <span class="fd-tag">口径</span><span><b>市电进线 4.45 千瓦</b>来自 8 楼微模块总表；1 楼总进线 122.0 千瓦是另一块计量边界，不能与 8 楼相加。</span>
             </div>
             <div class="pems-subrow">
               <div><span class="sub-flag">另账 · 1 楼配电房</span></div>
-              <div><span class="mono">117.8</span><b>千瓦</b> · 91 只电表，<b>81 在线 / 10 离线</b> · 采样 16:37:18</div>
+              <div><span class="mono" id="pwrTotal">122.0</span><b>千瓦</b> · <span id="pwrMeters">91 只电表，<b>81 在线 / 10 离线</b></span> · 采样 <span id="pwrUpdated">17:25:26</span></div>
               <button type="button" class="sub-link" id="offlineToggle" aria-expanded="false"><span>看 10 只离线</span><i data-lucide="chevron-down"></i></button>
             </div>
             <div class="flow-detail" id="offlineDetail" hidden style="margin-top:6px">
-              <span class="fd-tag">离线</span><span>1P04-1 / 2 / 3、1P05-3（备用）；2P02 / 2P03（电容柜）；3P03-11、3P04-13 / 14、FP01-2（无名回路）。多为备用、电容或未命名回路。</span>
+              <span class="fd-tag">离线</span><span id="offlineList">1P04-1 / 2 / 3、1P05-3（备用）；2P02 / 2P03（电容柜）；3P03-11、3P04-13 / 14、FP01-2（无名回路）。多为备用、电容或未命名回路。</span>
             </div>
           </section>
 
@@ -148,7 +149,7 @@
             <div class="alarm-body">
               <div class="alarm-list" id="alarmList" aria-live="polite">
                 <div class="alarm-row">
-                  <span class="ar-time">12-25 16:27</span>
+                  <span class="ar-time" id="alarmActiveTime">12-25 17:25</span>
                   <div class="ar-main"><b>精密配电 2 号 · 主路 2 功率因数偏低</b><span>文案写“当前 0.95 &lt; 0.95”；原始点位 0.9513，高于 0.95 阈值</span></div>
                   <span class="ar-state">待确认</span>
                 </div>
@@ -188,21 +189,21 @@
                 <div class="scene-ex" id="sceneEx">
                   <div class="ex-card">
                     <div class="ex-icon"><i data-lucide="fish"></i></div>
-                    <div><b>前台鱼缸 · 酸碱度 8.8</b><span>偏碱，先校准探头再调整；溶氧 <em>8.76</em>、水温 <em>21.3 ℃</em>，循环泵与加热已开。</span></div>
+                    <div><b>前台鱼缸 · 酸碱度 8.8</b><span>偏碱，先校准探头再调整；溶氧 <em id="fishOxygen">8.78</em>、水温 <em id="fishTemp">21.2 ℃</em>，循环泵与加热已开。</span></div>
                   </div>
                   <div class="ex-card blue">
                     <div class="ex-icon"><i data-lucide="droplets"></i></div>
-                    <div><b>董事长办公室园林 · 液位 0.17 米</b><span>补水阀与喷淋阀都关闭；土湿 21.4%，核对低液位补水策略。</span></div>
+                    <div><b>董事长办公室园林 · 液位 0.17 米</b><span>补水阀与喷淋阀都关闭；土湿 <span id="gardenSoil">21.3</span>%，核对低液位补水策略。</span></div>
                   </div>
                 </div>
                 <div class="scene-all" id="sceneAll">
                   <div class="sa alert"><b>前台鱼缸</b><span>4/8 开 · 酸碱度 8.8</span></div>
                   <div class="sa alert"><b>董事长园林</b><span>4/6 开 · 液位 0.17 米</span></div>
                   <div class="sa ok"><b>电梯前厅</b><span>1/2 开 · 16.2 ℃</span></div>
-                  <div class="sa ok"><b>贵宾接待室</b><span>1/2 开 · 14.9 ℃</span></div>
-                  <div class="sa ok"><b>营销中心</b><span>1/2 开 · 17.0 ℃</span></div>
+                  <div class="sa ok"><b>贵宾接待室</b><span>1/2 开 · 14.7 ℃</span></div>
+                  <div class="sa ok"><b>营销中心</b><span>1/2 开 · 16.9 ℃</span></div>
                   <div class="sa ok"><b>办公室环境</b><span>0/5 开 · 24 个传感器</span></div>
-                  <div class="sa ok"><b>智慧园林</b><span>0/6 开 · 土湿 25%—41%</span></div>
+                  <div class="sa ok"><b>智慧园林</b><span>0/6 开 · 土湿 25.3%—40.5%</span></div>
                   <div class="sa ok"><b>供电与网络</b><span>串口 6/8 · 以太网 4 条</span></div>
                 </div>
               </div>
@@ -233,7 +234,7 @@
               </div>
               <div class="decide-item">
                 <span class="di-n">03</span>
-                <div><b>能流账为何差 2.58 千瓦</b><span>输出 0.8，下游合计 3.38；损耗反超输出</span></div>
+                <div><b>能流账为何差 2.54 千瓦</b><span>输出 0.9，下游合计 3.44；损耗反超输出</span></div>
                 <span class="di-tag">待核</span>
               </div>
             </div>
@@ -242,6 +243,7 @@
               <a class="btn ghost" href="#flowCard"><i data-lucide="list-filter"></i>看口径清单</a>
             </div>
             <p class="decide-note">其余观察点不用您看——它们都指向这 3 件事。</p>
+            <div class="ai-summary" id="aiSummary" style="display:none"><i data-lucide="sparkles"></i><span></span></div>
           </section>
 
           <section class="card pems-card trust-card" aria-labelledby="trustTitle">
@@ -274,8 +276,8 @@
       </div>
 
       <footer class="pems-source">
-        <span><i data-lucide="database"></i>数据来源：宇泰园区平台只读快照 · 2026-12-25 16:37—16:41</span>
-        <span><i data-lucide="eye"></i>查看方式：只读快照 · 全程未执行任何控制操作</span>
+        <span><i data-lucide="database"></i>数据来源：宇泰园区平台只读快照 · 2026-12-25 <span id="footerWindow">17:25—17:25</span></span>
+        <span><i data-lucide="eye"></i>查看方式：<span id="viewMode">只读快照</span> · 全程未执行任何控制操作</span>
         <span>宇泰高科云谷 · 07 园区实况</span>
       </footer>
     </main>
