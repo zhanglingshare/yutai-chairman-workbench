@@ -4,6 +4,7 @@
 
 ## 页面
 
+- VANO 公共产品门户（无需登录）：https://zhanglingshare.github.io/yutai-chairman-workbench/000.html （展示 VANO 理念、当下功能结构与双 01 身份关系；不提供工作台入口，不含企业数据）
 - 登录：https://zhanglingshare.github.io/yutai-chairman-workbench/login.html （全站统一登录入口，账号由管理员分配）
 - 00 指挥中心：https://zhanglingshare.github.io/yutai-chairman-workbench/
 - 01 晨报：https://zhanglingshare.github.io/yutai-chairman-workbench/brief.html
@@ -19,6 +20,7 @@
 
 - 本仓库只放前端壳与演示数据，不放核心算法、Prompt、评测集、权重、模型配置和客户身份配置。
 - 提醒与报警严格分开；本工作台不替代正式告警系统，不执行设备控制。
+- VANO 000 门户是公开产品门户，只展示公开理念与结构，不泄露宇泰真实企业数据、内部模型地址或凭据；正式工作台仍受统一登录保护。
 
 ## 运行态
 
