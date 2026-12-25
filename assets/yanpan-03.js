@@ -76,6 +76,73 @@
     } catch (e) { return false; }
   }
 
+  function relayHeaders(json) {
+    var cfg = relayCfg();
+    var h = { 'X-Relay-Client': cfg ? cfg.key : '' };
+    if (json) h['Content-Type'] = 'application/json';
+    return h;
+  }
+  function stripTags(v) {
+    return String(v == null ? '' : v).replace(/<[^>]+>/g, '').replace(/\n/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function reportTitleHtml(r) {
+    if (r && r.verdictTitleHtml) return r.verdictTitleHtml;
+    var e = esc((r && r.verdictTitle) || '');
+    e = e.replace(/&lt;em&gt;/g, '<em>').replace(/&lt;\/em&gt;/g, '</em>');
+    return e.replace(/\n/g, '<br>');
+  }
+  function reportOneThingHtml(r) {
+    var t = r && r.oneThing ? r.oneThing.title : '';
+    if (r && r.demo) return t || '';
+    var e = esc(t || '');
+    e = e.replace(/&lt;em&gt;/g, '<em>').replace(/&lt;\/em&gt;/g, '</em>');
+    return e.replace(/\n/g, '<br>');
+  }
+  function buildExpertScope(req) {
+    if (req.source === 'pems') {
+      var c = ctx();
+      var cols = {};
+      c.colEntries.slice(0, 5).forEach(function (x) { cols[x.name] = x.count; });
+      return {
+        source: 'PEMS 只读快照（本机汇总）',
+        快照时间: c.capDate || c.capLabel,
+        '8F功率_千瓦': {
+          市电进线: c.grid.power, 备用电源输出: c.ups.power, 下游配电计量: c.pdu.power, 信息设备负载: c.it.power,
+          备用电源额定容量_千伏安: c.ups.rated_kva, 备用电源负载率_百分比: c.ups.load_rate
+        },
+        PUE: { 当前快照值: c.pueNow, 后一时点值: c.pueLatest, 后一时点时间: c.pueEndLabel },
+        '1F配电房': {
+          电表在线: c.metersOnline, 电表总数: c.metersTotal, 电表离线: c.metersOffline,
+          各采集器离线: cols, 最集中离线: c.maxCol ? (c.maxCol.name + ' ' + c.maxCol.count + ' 只') : null
+        },
+        电池: { 健康度_百分比: c.soh, 单体压差_毫伏: c.delta, SOC_百分比: c.soc },
+        告警: { 总数: c.alarmTotal, 待确认: c.alarmPending },
+        关注点: req.focus || 'flow',
+        老板猜想: req.custom ? (state.customQuestion || req.question) : null
+      };
+    }
+    if (req.source === 'file' && state.analysis) {
+      var a = state.analysis;
+      var cols2 = a.columns.map(function (c) {
+        return { name: c.name, filled: c.filled, missing: c.missing, summary: String(c.summary || '').slice(0, 90) };
+      }).slice(0, 12);
+      return {
+        source: '本机 Excel/CSV 汇总（原始明细未上传）',
+        文件名: a.fileName,
+        有效记录数: a.validRows,
+        时间范围: a.dateRange,
+        每月记录数: a.monthly,
+        最集中分类: a.topSegment ? { 字段: a.topSegment.name, 最多取值: a.topSegment.value, 条数: a.topSegment.count, 不同取值数: a.topSegment.distinct, 前六项: a.topSegment.options } : null,
+        关键词: a.keyword ? { 词: a.keyword.label, 提及条数: a.keyword.count, 总条数: a.validRows } : null,
+        处理结果: a.closureCol ? { 字段: a.closureCol.name, 已填写: a.closureCol.filled, 缺失: a.closureCol.missing } : null,
+        验收或复发: a.acceptanceCol ? { 字段: a.acceptanceCol.name, 已填写: a.acceptanceCol.filled } : null,
+        缺失最多: a.missingWorst ? { 字段: a.missingWorst.name, 缺失条数: a.missingWorst.missing } : null,
+        各列概况: cols2
+      };
+    }
+    return { source: '老板猜想', summary: req.scope || '', question: req.question };
+  }
+
   /* ---------- 日期 / 文件格式化 ---------- */
   function monthKey(d) {
     var x = d ? new Date(d) : new Date();
@@ -641,29 +708,143 @@
     return p;
   }
 
-  /* ---------- 请求送达 / 演示响应 ---------- */
+  /* ---------- 请求送达 / 真实云端专家链路 ---------- */
   function dispatchRequest(req) {
     var base = apiBase();
-    if (!base) { req.transport = 'local'; return; }
-    req.transport = 'api';
-    try {
-      fetch(base + '/api/workbench/expert-request', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
-        body: JSON.stringify({ id: req.id, question: req.question, source: req.source, scope: req.scope, custom: !!req.custom, createdAt: req.createdAt })
-      }).then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        req.remoteAck = true;
-        updateRequest(req);
-        if (state.view === 'waiting' && state.currentId === req.id) render();
-      }).catch(function () {
-        req.transport = 'local';
-        req.remoteError = '本机响应接口暂不可用';
-        updateRequest(req);
-        if (state.view === 'waiting' && state.currentId === req.id) render();
-      });
-    } catch (e) {
-      req.transport = 'local';
+    var cfg = relayCfg();
+    if (!base && !cfg) { req.transport = 'local'; return; }
+    if (base && !cfg) {
+      req.transport = 'api';
+      try {
+        fetch(base + '/api/workbench/expert-request', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+          body: JSON.stringify({ id: req.id, question: req.question, source: req.source, scope: req.scope, custom: !!req.custom, createdAt: req.createdAt })
+        }).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          req.remoteAck = true;
+          updateRequest(req);
+          if (state.view === 'waiting' && state.currentId === req.id) render();
+        }).catch(function () {
+          req.transport = 'local';
+          req.remoteError = '本机响应接口暂不可用';
+          updateRequest(req);
+          if (state.view === 'waiting' && state.currentId === req.id) render();
+        });
+      } catch (e) { req.transport = 'local'; }
+      return;
     }
+    req.transport = 'relay';
+    req.remoteStatus = 'sending';
+    req.progressNote = '正在送到凌哥工作台…';
+    updateRequest(req);
+    var payload = {
+      client_id: req.id, question: req.question, source: req.source, focus: req.focus || '',
+      custom: !!req.custom, scope: buildExpertScope(req), scope_text: req.scope || '',
+      requester: '李国强', ordinal: req.ordinal || 1, billing: req.billing || 'free',
+      billingAck: !!req.billingAck, created_at: req.createdAt
+    };
+    fetch(cfg.url + '/api/relay/expert/requests', {
+      method: 'POST', headers: relayHeaders(true), body: JSON.stringify(payload)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok || !d.ok) throw new Error((d && d.error) || ('HTTP ' + r.status));
+        return d;
+      });
+    }).then(function (d) {
+      var cur = findRequest(req.id) || req;
+      cur.transport = 'relay';
+      cur.remoteId = d.request.id;
+      cur.remoteStatus = d.request.status || 'pending';
+      cur.progressNote = (d.request.progress && d.request.progress.note) || '已送到凌哥工作台，等待接单';
+      updateRequest(cur);
+      updateTopbar();
+      if (state.view === 'waiting' && state.currentId === cur.id) render();
+      ensurePolling(cur);
+    }).catch(function (err) {
+      var cur = findRequest(req.id) || req;
+      cur.transport = 'local';
+      cur.remoteError = '云端中转暂时不可用：' + ((err && err.message) || '网络错误');
+      cur.progressNote = '未送达凌哥工作台';
+      updateRequest(cur);
+      updateTopbar();
+      if (state.view === 'waiting' && state.currentId === cur.id) render();
+      toast('专家请求未送达中转服务：' + ((err && err.message) || '网络错误'));
+    });
+  }
+
+  function stopPolling() {
+    if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+    state.pollingId = null;
+  }
+  function syncExpertRequest(localId) {
+    var cfg = relayCfg();
+    var req = findRequest(localId);
+    if (!cfg || !req || req.transport !== 'relay' || !req.remoteId) return;
+    var rid = req.remoteId;
+    fetch(cfg.url + '/api/relay/expert/requests/' + encodeURIComponent(rid), { headers: { 'X-Relay-Client': cfg.key } })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok || !d.ok) throw new Error((d && d.error) || ('HTTP ' + r.status));
+          return d.request;
+        });
+      }).then(function (remote) {
+        var cur = findRequest(localId);
+        if (!cur) { stopPolling(); return; }
+        var before = cur.status + '|' + (cur.progressNote || '');
+        cur.remoteStatus = remote.status;
+        cur.progressNote = (remote.progress && remote.progress.note) || cur.progressNote || '';
+        if (remote.status === 'accepted') {
+          cur.status = 'accepted';
+          cur.acceptedAt = cur.acceptedAt || new Date().toISOString();
+          cur.demo = false; cur.real = true;
+        } else if (remote.status === 'done' && remote.result) {
+          cur.status = 'done';
+          cur.doneAt = new Date().toISOString();
+          cur.result = remote.result;
+          cur.result.demo = false; cur.result.real = true;
+          cur.demo = false;
+        } else if (remote.status === 'rejected') {
+          cur.status = 'rejected';
+          cur.rejectedAt = new Date().toISOString();
+          cur.demo = false;
+        } else if (remote.status === 'error') {
+          cur.status = 'error';
+          cur.error = remote.error || '云端专家引擎这次没跑通';
+          cur.demo = false;
+        } else if (remote.status === 'withdrawn') {
+          cur.status = 'withdrawn';
+        } else {
+          cur.status = 'pending';
+        }
+        updateRequest(cur);
+        var after = cur.status + '|' + (cur.progressNote || '');
+        if (cur.status === 'done' || cur.status === 'rejected' || cur.status === 'error' || cur.status === 'withdrawn') {
+          stopPolling();
+          updateTopbar();
+          if (state.view === 'waiting' && state.currentId === cur.id) {
+            if (cur.status === 'done') location.hash = '#/report/' + encodeURIComponent(cur.id);
+            else render();
+          }
+          return;
+        }
+        if (before !== after && state.view === 'waiting' && state.currentId === cur.id) render();
+      }).catch(function (err) {
+        var cur = findRequest(localId);
+        if (cur) {
+          cur.pollError = (err && err.message) || '轮询失败';
+          if (!cur.progressNote) cur.progressNote = '正在等待凌哥工作台响应…';
+        }
+      });
+  }
+  function ensurePolling(req) {
+    if (!req || req.transport !== 'relay' || !relayCfg()) return;
+    if (req.status !== 'pending' && req.status !== 'accepted') return;
+    if (!req.remoteId) return;
+    if (state.pollingId === req.id && state.pollTimer) return;
+    stopPolling();
+    state.pollingId = req.id;
+    syncExpertRequest(req.id);
+    state.pollTimer = setInterval(function () { syncExpertRequest(req.id); }, 2500);
   }
   function newRequestId() {
     var d = new Date();
@@ -679,6 +860,7 @@
   }
   function demoAccept(id) {
     var req = findRequest(id);
+    if (req && req.transport === 'relay') { toast('真实链路已启用，请由凌哥工作台接单。'); return; }
     if (!req || req.status !== 'pending' || !canDemoAccept(req)) { toast('当前仅支持 8F 能耗示例的演示接单。'); return; }
     req.status = 'accepted'; req.acceptedAt = new Date().toISOString(); req.demo = true; req.transport = req.transport || 'local';
     updateRequest(req);
@@ -697,6 +879,7 @@
   }
   function demoReject(id) {
     var req = findRequest(id);
+    if (req && req.transport === 'relay') { toast('真实链路已启用，请由凌哥工作台接单或暂不接。'); return; }
     if (!req || req.status !== 'pending') return;
     req.status = 'rejected'; req.rejectedAt = new Date().toISOString(); req.demo = true;
     updateRequest(req);
@@ -1161,16 +1344,17 @@
     var st = req.status || 'pending';
     var used = usedThisMonth();
     var ordinal = req.ordinal || (used + 1);
-    var demoEligible = canDemoAccept(req);
-    var backendMissing = req.transport !== 'api';
+    var relay = req.transport === 'relay';
+    var demoEligible = canDemoAccept(req) && !relay;
+    var backendMissing = !relay;
     var srcName = req.source === 'file' ? '上传文件' : 'PEMS 只读快照';
-    var step1Cls = 'done', step2Cls = (st === 'pending' || st === 'rejected') ? 'now' : 'done', step3Cls = st === 'accepted' ? 'now' : (st === 'done' ? 'done' : ''), step4Cls = st === 'done' ? 'done' : '';
+    var step1Cls = 'done', step2Cls = (st === 'pending' || st === 'rejected') ? 'now' : (st === 'error' ? 'done' : 'done'), step3Cls = (st === 'accepted' || st === 'error') ? 'now' : (st === 'done' ? 'done' : ''), step4Cls = st === 'done' ? 'done' : '';
     var step2Status = st === 'rejected' ? '凌哥暂不接单' : (st === 'pending' ? '等待凌哥点头' : '凌哥已愿意接单');
-    var step3Status = st === 'accepted' ? '分析中' : (st === 'done' ? '已完成' : '未开始');
-    var heading = st === 'rejected' ? '凌哥暂不接单，本次不扣次数' : (st === 'accepted' ? '凌哥已接单，火山引擎正在分析' : (backendMissing ? '请求已记录，等凌哥工作台点头' : '已送到凌哥工作台，等凌哥点头'));
-    var submeta = '问题：' + req.question + ' · 请求编号 ' + req.id + ' · ' + dateTimeLabel(req.createdAt) + ' · 只读';
-    var noteB = st === 'rejected' ? '本次没有消耗免费次数：改一下问题或换个时间再问即可，凌哥暂不接不会自动改派。' : (st === 'accepted' ? '凌哥已愿意接单：火山引擎正在云端分析，算法与本机隔离。完成后结果会推送到这里。' : '等待期间：不调用云端、不扣次数、数据不离开本机');
-    var noteS = st === 'rejected' ? '凌哥拒绝后不会自动改派或再次打扰；您可以撤回请求、改问题，再重新申请。' : '如果凌哥暂不接单，您可以改问题、换时间再问；本次不消耗免费次数。凌哥拒绝也不会自动改派或再次打扰。';
+    var step3Status = st === 'accepted' ? '分析中' : (st === 'done' ? '已完成' : (st === 'error' ? '分析出错' : '未开始'));
+    var heading = st === 'rejected' ? '凌哥暂不接单，本次不扣次数' : (st === 'error' ? '云端专家引擎这次没跑通，本次不扣次数' : (st === 'accepted' ? '凌哥已接单，火山引擎正在分析' : (relay ? '已送到凌哥工作台，等凌哥点头' : '请求已记录，等凌哥工作台点头')));
+    var submeta = '问题：' + req.question + ' · 请求编号 ' + req.id + ' · ' + dateTimeLabel(req.createdAt) + ' · 只读' + (req.progressNote ? ' · ' + req.progressNote : '');
+    var noteB = st === 'rejected' ? '本次没有消耗免费次数：改一下问题或换个时间再问即可，凌哥暂不接不会自动改派。' : (st === 'error' ? '云端专家引擎这次没有返回可用报告，不扣次数。' : (st === 'accepted' ? '凌哥已愿意接单：火山引擎正在云端分析，算法与本机隔离。完成后结果会推送到这里。' : '等待期间：不调用云端、不扣次数、数据不离开本机'));
+    var noteS = st === 'rejected' ? '凌哥拒绝后不会自动改派或再次打扰；您可以撤回请求、改问题，再重新申请。' : (st === 'error' ? '请改一下问题后重新申请，或稍后再试；原始文件与明细没有离开本机。' : '如果凌哥暂不接单，您可以改问题、换时间再问；本次不消耗免费次数。凌哥拒绝也不会自动改派或再次打扰。');
     var meter = '';
     var barsOn = Math.min(4, Math.max(st === 'done' || st === 'accepted' ? used : Math.max(0, used), ordinal === 1 ? 1 : used));
     for (var i = 0; i < 4; i++) meter += '<i class="' + (i < barsOn ? 'on' : '') + '"></i>';
@@ -1187,17 +1371,20 @@
     if (st === 'pending') {
       if (demoEligible && backendMissing) {
         lgActions = '<button type="button" class="btn primary" data-act="demo-accept" data-id="' + esc(req.id) + '">愿意接单（演示）</button><button type="button" class="btn ghost" data-act="demo-reject" data-id="' + esc(req.id) + '">暂不接（演示）</button>';
-        lgFoot = '演示按钮：模拟凌哥工作台响应端；接入后端后，此卡不在老板页面显示，由凌哥工作台真实点选。';
-      } else if (demoEligible && !backendMissing) {
-        lgActions = '<span class="tag gold">已通知凌哥工作台 · 等回复</span>';
-        lgFoot = '凌哥工作台响应后，这里会更新为“已接单”或“暂不接单”。';
+        lgFoot = '演示按钮：本地演示链路；正式链路请到凌哥工作台研判室接单台点选。';
+      } else if (relay) {
+        lgActions = '<span class="tag gold">真实链路 · 已送到凌哥工作台</span>';
+        lgFoot = '凌哥在「凌哥工作台 · 研判室 → 专家接单台」点“接单”后，云端专家引擎才开始工作；暂不接不扣次数。';
       } else {
         lgActions = '<span class="tag gold">已送凌哥工作台 · 等回复</span>';
-        lgFoot = '当前演示仅内置 8F 能耗示例；文件或其他问题的专家结果需接入火山引擎专家引擎后生成。';
+        lgFoot = '当前演示仅内置 8F 能耗示例；请到凌哥工作台研判室接单台响应。';
       }
     } else if (st === 'rejected') {
       lgActions = '<span class="tag plain">已暂不接单 · 不扣次数</span>';
       lgFoot = '您可以改问题后重新申请；本次不消耗免费次数。';
+    } else if (st === 'error') {
+      lgActions = '<span class="tag red">云端专家引擎报错 · 不扣次数</span>';
+      lgFoot = esc(req.error || '专家引擎返回异常') + '；请改问题或稍后重新申请。';
     } else if (st === 'accepted') {
       lgActions = '<span class="tag gold"><span class="spin" style="display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(239,191,119,.3);border-top-color:#efbf77;animation:dspin .8s linear infinite"></span> 火山引擎分析中…</span>';
       lgFoot = '完成后结果自动推回这里；老板只看人话版结果与建议。';
@@ -1205,8 +1392,11 @@
     var actions = '<button type="button" class="btn ghost" data-act="withdraw-request" data-id="' + esc(req.id) + '">先撤回请求</button><button type="button" class="btn ghost" data-act="edit-request" data-id="' + esc(req.id) + '">改一下问题</button>';
     if (st === 'rejected') actions = '<button type="button" class="btn ghost" data-act="withdraw-request" data-id="' + esc(req.id) + '">先撤回请求</button><button type="button" class="btn primary" data-act="edit-request" data-id="' + esc(req.id) + '">改一下问题，再申请</button>';
     if (st === 'accepted') actions = '<button type="button" class="btn ghost" data-act="go" data-href="#/pems">回到本机事实</button>';
+    if (st === 'error') actions = '<button type="button" class="btn ghost" data-act="withdraw-request" data-id="' + esc(req.id) + '">撤回本次</button><button type="button" class="btn primary" data-act="edit-request" data-id="' + esc(req.id) + '">改一下问题，再申请</button>';
     var demoStrip = '';
-    if (backendMissing) {
+    if (relay) {
+      demoStrip = '<div class="demo-strip" style="border-color:rgba(82,196,144,.35);background:rgba(82,196,144,.07)"><b>真实链路：</b>宇泰 03 → 火山中转 → 凌哥工作台接单 → 火山方舟云端专家引擎 → 回传 03。只送本机汇总，不送原始明细；算法只在云端。</div>';
+    } else if (backendMissing) {
       demoStrip = '<div class="demo-strip"><b>当前未接后端：</b>请求已记录在本机待办，等凌哥工作台响应端接入后由其确认；' + (demoEligible ? '本次可用下方“演示按钮”走一遍“愿意接单 → 分析 → 报告”的界面流程（示例）。' : '当前可先看专家报告示例（8F 能耗示例，界面示意）。') + '</div>';
     } else if (isDemoParam()) {
       demoStrip = '<div class="demo-strip"><b>演示模式：</b>当前为完整流程界面演示，正式报告由火山引擎专家引擎生成。</div>';
@@ -1215,11 +1405,11 @@
     return '' +
       demoStrip +
       '<button type="button" class="back" data-act="back-source" data-source="' + esc(req.source) + '">← 回到本机事实</button>' +
-      '<div class="qhead"><div><div class="eyebrow">专家分析 · 请求已送出</div><div class="h2">' + esc(heading) + '</div><div class="meta">' + esc(submeta) + '</div></div><div class="qhead-right"><span class="tag ' + (st === 'rejected' ? 'plain' : 'gold') + '">' + (st === 'rejected' ? '已暂不接单' : (st === 'accepted' ? '分析中' : '等待响应中')) + '</span>' + sourceTag + '</div></div>' +
+      '<div class="qhead"><div><div class="eyebrow">专家分析 · 请求已送出</div><div class="h2">' + esc(heading) + '</div><div class="meta">' + esc(submeta) + '</div></div><div class="qhead-right"><span class="tag ' + (st === 'rejected' ? 'plain' : (st === 'error' ? 'red' : 'gold')) + '">' + (st === 'rejected' ? '已暂不接单' : (st === 'error' ? '分析失败' : (st === 'accepted' ? '分析中' : '等待响应中'))) + '</span>' + sourceTag + '</div></div>' +
       '<div class="wait-grid">' +
         '<div class="card wait-card">' +
           '<div class="eyebrow" style="color:var(--' + (st === 'rejected' ? 'muted' : 'amber') + ')">现在走到哪一步</div>' +
-          '<h3>' + (st === 'rejected' ? '这次先不打扰凌哥，等您改好问题再来' : '凌哥愿意接单，火山引擎才开始工作') + '</h3>' +
+          '<h3>' + (st === 'rejected' ? '这次先不打扰凌哥，等您改好问题再来' : (st === 'error' ? '云端这次没跑通，可以改问题再申请' : '凌哥愿意接单，火山引擎才开始工作')) + '</h3>' +
           '<div class="stepper">' +
             '<div class="stp ' + step1Cls + '"><div class="dot2">✓</div><h4>您确认送出</h4><div class="st-status">已完成 · ' + esc(timeLabel(req.createdAt)) + '</div><p>问题、数据范围和额度已确认；没有自动发送。</p></div>' +
             '<div class="stp ' + step2Cls + '"><div class="dot2">' + (st === 'pending' || st === 'rejected' ? '2' : '✓') + '</div><h4>凌哥工作台响应</h4><div class="st-status">' + step2Status + '</div><p>凌哥看到问题、数据范围和本次额度后，决定愿不愿意接。</p></div>' +
@@ -1248,22 +1438,26 @@
 
   /* ---------- HTML：专家报告 ---------- */
   function reportSummaryHtml(r) {
-    var steps = r.steps.map(function (s) {
+    var steps = (r.steps || []).map(function (s) {
       return '<div class="pstep' + (s.active ? ' active' : '') + '"><div class="pn">' + esc(s.n) + '</div><h4>' + esc(s.title) + '</h4><div class="time">' + esc(s.time) + '</div><p>' + esc(s.desc) + '</p><div class="gate">' + esc(s.gate) + '</div></div>';
     }).join('');
-    var reasons = r.reasons.map(function (x) {
+    var reasons = (r.reasons || []).map(function (x) {
       return '<div class="why-row"><i>' + esc(x.no) + '</i><span><b>' + esc(x.label) + '</b>' + esc(x.text) + '</span></div>';
     }).join('');
-    var chips = r.chips.map(function (x) {
+    var chips = (r.chips || []).map(function (x) {
       return '<button type="button" class="chip" data-act="ask-chip" data-text="' + esc(x) + '">' + esc(x) + '</button>';
     }).join('');
-    var cards = r.footcards.map(function (x) {
+    var cards = (r.footcards || []).map(function (x) {
       return '<div class="card rfc"><span class="rfc-k">' + esc(x.k) + '</span><b>' + esc(x.b) + '</b><span>' + esc(x.s) + '</span></div>';
     }).join('');
-    return '' +
+    var isReal = r.real && !r.demo;
+    var realStrip = isReal
+      ? '<div class="real-strip"><span class="tag green">真实专家报告</span><b>火山引擎云端专家引擎已完成分析</b><span>生成于 ' + esc(String(r.generatedAt || '').replace('T', ' ').replace('Z', ' UTC')) + ' · 只回传结论、依据与建议；算法与参数只在云端，本机不留存。</span></div>'
+      : '';
+    return realStrip +
       '<div class="verdict-grid">' +
-        '<div class="card verdict"><div class="label"><span class="dot" style="background:var(--cyan)"></span>专家判断</div><h3>' + r.verdictTitleHtml + '</h3><p>' + esc(r.verdictSub) + '</p><div class="conf"><span>判断可信度</span><b>' + esc(r.confidence) + '</b><span>· 依据：' + esc(r.confidenceNote) + '</span><span>· ' + esc(r.snapshot) + '</span></div></div>' +
-        '<div class="card one-thing"><div><div class="label">如果今天只做一件事</div><div class="big">' + r.oneThing.title + '</div><div class="reason">' + esc(r.oneThing.reason) + '</div></div><button type="button" class="btn gold" data-act="to-decision">转成 06 候选 <span style="font-size:15px">→</span></button></div>' +
+        '<div class="card verdict"><div class="label"><span class="dot" style="background:var(--cyan)"></span>专家判断</div><h3>' + reportTitleHtml(r) + '</h3><p>' + esc(r.verdictSub) + '</p><div class="conf"><span>判断可信度</span><b>' + esc(r.confidence) + '</b><span>· 依据：' + esc(r.confidenceNote) + '</span>' + (r.snapshot ? '<span>· ' + esc(r.snapshot) + '</span>' : '') + '</div></div>' +
+        '<div class="card one-thing"><div><div class="label">如果今天只做一件事</div><div class="big">' + reportOneThingHtml(r) + '</div><div class="reason">' + esc((r.oneThing && r.oneThing.reason) || '') + '</div></div><button type="button" class="btn gold" data-act="to-decision">转成 06 候选 <span style="font-size:15px">→</span></button></div>' +
       '</div>' +
       '<div class="report-mid">' +
         '<div class="card path-panel"><div class="panel-h"><h3>建议先走这几步</h3><span class="note">每一步都有门槛，不是一口气全干</span></div><div class="path-steps">' + steps + '</div></div>' +
@@ -1333,7 +1527,8 @@
 
   function reportHtml(report, meta) {
     var tab = meta.tab || 'summary';
-    var tabs = [['summary', '专家结论'], ['paths', '路径与推演'], ['mechanism', '组织与人']];
+    if (!meta.demo && tab !== 'summary') tab = 'summary';
+    var tabs = meta.demo ? [['summary', '专家结论'], ['paths', '路径与推演'], ['mechanism', '组织与人']] : [['summary', '专家结论']];
     var tabBtns = tabs.map(function (t) {
       return '<button type="button" role="tab" aria-selected="' + (tab === t[0] ? 'true' : 'false') + '" class="yp-tab' + (tab === t[0] ? ' active' : '') + '" data-act="report-tab" data-tab="' + t[0] + '" data-demo="' + (meta.demo ? '1' : '0') + '" data-id="' + esc(meta.id || '') + '">' + t[1] + '</button>';
     }).join('');
@@ -1342,18 +1537,19 @@
       : '';
     var tagHtml = meta.demo
       ? '<span class="tag gold">示例报告 · 界面示意</span><span class="tag plain">只读 · 不控制设备</span>'
-      : '<span class="tag green">专家分析已完成</span><span class="tag plain">只读 · 不控制设备</span>';
+      : '<span class="tag green">真实专家报告 · 云端已回传</span><span class="tag plain">只读 · 不控制设备</span>';
     var body = tab === 'paths' ? reportPathsHtml(report) : (tab === 'mechanism' ? reportMechanismHtml(report) : reportSummaryHtml(report));
     var topQ = report.question;
     if (meta.demo) {
       if (tab === 'paths') topQ = '8F 能耗账：先走哪条路？大概能省多少？';
       else if (tab === 'mechanism') topQ = '组织与人：为什么异常，总在 SOP 上出问题？';
     }
+    var realHint = meta.demo ? '' : '<div class="real-hint">路径推演、组织机制两页为示例界面，真实报告的这两部分待下一阶段接入；当前页为云端引擎按本次数据生成的真实结论。</div>';
     return '' +
       demoStrip +
       '<div class="report-top"><div><button type="button" class="back" data-act="home">← 换一个问题</button><div class="eyebrow" style="margin-top:2px">专家研判 · 老板版</div><div class="h2">' + esc(topQ) + '</div></div><div class="right">' + tagHtml + '</div></div>' +
       '<div class="yp-tabs" role="tablist" aria-label="专家报告分区">' + tabBtns + '</div>' +
-      body;
+      body + realHint;
   }
 
   /* ---------- 顶部状态 / 渲染 / 路由 ---------- */
@@ -1395,6 +1591,7 @@
     var route = parseHash();
     var view = $('#ypView');
     if (!view) return;
+    if (route.name !== 'waiting') stopPolling();
     state.view = route.name;
     var html = '', title = '03 研判室';
     if (route.name === 'pems') {
@@ -1409,12 +1606,13 @@
       if (req.status === 'done' && req.result) { location.hash = '#/report/' + encodeURIComponent(req.id); return; }
       state.currentId = req.id;
       html = waitingHtml(req); title = '等凌哥响应';
+      ensurePolling(req);
     } else if (route.name === 'report') {
       var rq = findRequest(route.id);
       if (!rq) { location.hash = '#/home'; return; }
       if (rq.status === 'done' && rq.result) {
         state.report = rq.result;
-        state.reportMeta = { demo: !!rq.result.demo, tab: route.tab || 'summary', id: rq.id };
+        state.reportMeta = { demo: !!rq.result.demo, tab: (rq.result.demo ? (route.tab || 'summary') : 'summary'), id: rq.id };
         html = reportHtml(rq.result, state.reportMeta);
         title = '专家报告';
       } else {
@@ -1527,15 +1725,18 @@
   /* ---------- 转 06 候选（本机留痕 + 复制要点） ---------- */
   function toDecisionCandidate() {
     var r = state.report || buildDemoReport();
+    var real = !r.demo;
+    var fc0 = real && r.footcards && r.footcards[0] ? r.footcards[0] : null;
+    var st0 = real && r.steps && r.steps[0] ? r.steps[0] : null;
     var cand = {
       id: 'YP-CAND-' + Date.now(),
       createdAt: new Date().toISOString(),
-      title: r.demo ? '批准一次 7 天“可信底座”核查（来自 03 研判室 · 示例）' : '来自 03 研判室的专家建议',
-      ask: '批准信息部 + 生产工程部联合开展 7 天能流口径核查；先核账、补电表盲区，不批改造预算。',
-      owner: '信息部 + 生产工程部',
-      deadline: '7 天',
-      success: '能流误差≤5%；采集器1恢复；关键回路可视。',
-      stop: '发现电池真缺陷立即转 06 安全拍板；账没核清不进节能改造。',
+      title: (real ? stripTags(r.oneThing && r.oneThing.title) : '批准一次 7 天“可信底座”核查（来自 03 研判室 · 示例）') || '来自 03 研判室的专家建议',
+      ask: real ? (r.verdictSub || r.question) : '批准信息部 + 生产工程部联合开展 7 天能流口径核查；先核账、补电表盲区，不批改造预算。',
+      owner: (fc0 && fc0.b) || '信息部 + 生产工程部',
+      deadline: (st0 && st0.time) || '7 天',
+      success: (st0 && st0.gate) || '能流误差≤5%；采集器1恢复；关键回路可视。',
+      stop: r.stop || '发现电池真缺陷立即转 06 安全拍板；账没核清不进节能改造。',
       source: r.question,
       demo: !!r.demo
     };
@@ -1621,6 +1822,12 @@
     if (act === 'withdraw-request') {
       var id1 = t.getAttribute('data-id');
       var rq = findRequest(id1);
+      if (rq && rq.transport === 'relay' && rq.status === 'accepted') { toast('凌哥已接单、云端正在分析，暂不能撤回。'); return; }
+      if (rq && rq.transport === 'relay' && rq.remoteId && rq.status === 'pending') {
+        var cfgW = relayCfg();
+        if (cfgW) fetch(cfgW.url + '/api/relay/expert/requests/' + encodeURIComponent(rq.remoteId) + '/withdraw', { method: 'POST', headers: relayHeaders(true), body: '{}' }).catch(function () {});
+      }
+      if (state.pollingId === id1) stopPolling();
       removeRequest(id1);
       updateTopbar();
       toast('已撤回请求，未扣次数。');
@@ -1632,6 +1839,12 @@
       var id2 = t.getAttribute('data-id');
       var rq2 = findRequest(id2);
       if (!rq2) return;
+      if (rq2.transport === 'relay' && rq2.status === 'accepted') { toast('凌哥已接单、云端正在分析，暂不能改问题。'); return; }
+      if (rq2.transport === 'relay' && rq2.remoteId && rq2.status === 'pending') {
+        var cfgE = relayCfg();
+        if (cfgE) fetch(cfgE.url + '/api/relay/expert/requests/' + encodeURIComponent(rq2.remoteId) + '/withdraw', { method: 'POST', headers: relayHeaders(true), body: '{}' }).catch(function () {});
+      }
+      if (state.pollingId === id2) stopPolling();
       var src2 = rq2.source;
       removeRequest(id2);
       updateTopbar();

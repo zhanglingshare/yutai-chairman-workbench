@@ -495,6 +495,10 @@ button{cursor:pointer}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .demo-strip{display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px dashed rgba(239,191,119,.32);border-radius:9px;background:rgba(239,191,119,.06);color:#f0d1a0;font-size:11px;line-height:1.45;margin-bottom:10px}
 .demo-strip b{color:#ffe5bc;font-weight:600}
+.real-strip{display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid rgba(82,196,144,.34);border-radius:9px;background:rgba(82,196,144,.07);color:#bfe8d3;font-size:11px;line-height:1.45;margin-bottom:10px;flex-wrap:wrap}
+.real-strip b{color:#e7fff2;font-weight:600}
+.real-strip span:last-child{color:#8fb9a4}
+.real-hint{margin-top:10px;padding:8px 12px;border:1px dashed rgba(143,165,182,.28);border-radius:9px;color:#8ea7ba;font-size:11px;line-height:1.5;background:rgba(16,30,44,.5)}
 .hidden{display:none!important}
 
 /* ---------- 响应式 ---------- */
