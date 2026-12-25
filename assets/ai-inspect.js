@@ -5,7 +5,7 @@
   var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
   var state={last:null,busy:false};
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
-  var PAGE_NAMES={'00 今日结论':'00 指挥中心','00 指挥中心':'00 指挥中心','01 晨报':'01 晨报','02 观察台':'02 技术观察','03 研判室':'03 报告研判','04 AI测试':'04 AI能力验收','04 AI 测试':'04 AI能力验收','05 战略决策':'05 战略研究','06 决策建议':'06 今日拍板','07 园区实况':'07 园区证据','李国强画像':'李国强画像'};
+  var PAGE_NAMES={'00 今日结论':'00 指挥中心','00 指挥中心':'00 指挥中心','01 晨报':'01 晨报','02 观察台':'02 技术观察','03 研判室':'03 研判室','04 AI测试':'04 AI能力验收','04 AI 测试':'04 AI能力验收','05 战略决策':'05 战略研究','06 决策建议':'06 今日拍板','07 园区实况':'07 园区证据','李国强画像':'李国强画像'};
   function pageName(n){ var k=String(n==null?'':n).trim(); return PAGE_NAMES[k]||k; }
   // 火山引擎中转：GitHub Pages 无本机 apiBase 时，由云端中转把只读巡检任务下发给 HCY02 本地电脑。
   // 本机直连 apiBase 存在时始终优先本机直连，不走中转。

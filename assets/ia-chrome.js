@@ -6,7 +6,7 @@
     'index.html': { main:'00 指挥中心', tab:'00 指挥中心' },
     'brief.html': { main:'01 晨报', tab:'01 晨报' },
     'observe.html': { main:'02 技术观察', tab:'02 技术观察' },
-    'yanpan.html': { main:'03 报告研判', tab:'03 报告研判' },
+    'yanpan.html': { main:'03 研判室', tab:'03 研判室' },
     'ai-test.html': { main:'04 AI能力验收', tab:'04 AI验收' },
     'strategy.html': { main:'05 战略研究', tab:'05 战略研究' },
     'decision.html': { main:'06 今日拍板', tab:'06 今日拍板' },

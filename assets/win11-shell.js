@@ -32,7 +32,7 @@
     ['06 今日拍板','decision.html','check','main'],
     ['07 园区证据','07.html','factory','main'],
     ['02 技术观察','observe.html','observe','pro'],
-    ['03 报告研判','yanpan.html','bars','pro'],
+    ['03 研判室','yanpan.html','bars','pro'],
     ['04 AI能力验收','ai-test.html','ai','pro'],
     ['05 战略研究','strategy.html','trend','pro']
   ];
