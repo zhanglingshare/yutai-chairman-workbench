@@ -1,8 +1,8 @@
 {
   "schema": "yutai-decision-v1",
-  "generated_at": "2026-12-26T03:26:48+08:00",
-  "captured_at": "2026-12-26T03:26:34+08:00",
-  "captured_label": "03:26",
+  "generated_at": "2026-12-26T03:31:36+08:00",
+  "captured_at": "2026-12-26T03:31:23+08:00",
+  "captured_label": "03:31",
   "live": true,
   "mode": "live",
   "source": "PEMS 实时只读 + 规则引擎 + 内网多模型",
@@ -30,8 +30,8 @@
     "hold_days": 7,
     "title": "批准一次 3 天数据口径核查",
     "lede": "有 4 处数字口径还不能直接用于经营判断。先请宇泰信息部写成书面确认，再谈优化——不动设备、不停电、不影响运行。",
-    "snapshot_label": "03:26",
-    "snapshot_note": "实时快照 03:26 · 含 1 项 12-23 存档",
+    "snapshot_label": "03:31",
+    "snapshot_note": "实时快照 03:31 · 含 1 项 12-23 存档",
     "evidence": [
       {
         "key": "boundary",
@@ -39,21 +39,21 @@
         "badge": "不可相加",
         "tone": "warn",
         "kind": "bars",
-        "value_main": "4.78 vs 96.3 kW",
-        "sub": "8F 微模块 vs 1F 1P01 进线 · 差 20.1×",
+        "value_main": "5.68 vs 132.1 kW",
+        "sub": "8F 微模块 vs 1F 1P01 进线 · 差 23.3×",
         "live": true,
-        "source": "同一快照 03:26",
+        "source": "同一快照 03:31",
         "bars": [
           {
             "label": "8F",
-            "value": 4.78,
-            "display": "4.78 kW",
+            "value": 5.68,
+            "display": "5.68 kW",
             "tone": "cyan"
           },
           {
             "label": "1F",
-            "value": 96.3,
-            "display": "96.3 kW",
+            "value": 132.1,
+            "display": "132.1 kW",
             "tone": "amber"
           }
         ]
@@ -84,21 +84,21 @@
         "badge": "公式待确认",
         "tone": "warn",
         "kind": "bars",
-        "value_main": "1.53 PUE",
-        "sub": "市电 4.78 = IT 3.12 + 其余 1.66 kW",
+        "value_main": "1.87 PUE",
+        "sub": "市电 5.68 = IT 3.04 + 其余 2.64 kW",
         "live": true,
-        "source": "同一快照 03:26",
+        "source": "同一快照 03:31",
         "bars": [
           {
             "label": "IT",
-            "value": 3.12,
-            "display": "IT 3.12",
+            "value": 3.04,
+            "display": "IT 3.04",
             "tone": "cyan"
           },
           {
             "label": "其余",
-            "value": 1.66,
-            "display": "其余 1.66 kW",
+            "value": 2.64,
+            "display": "其余 2.64 kW",
             "tone": "amber"
           }
         ]
@@ -146,17 +146,17 @@
           "no": "02",
           "key": "ask2",
           "title": "确认 8F 微模块与 1F 1P01 的回路边界",
-          "ask": "确认8F微模块与1F1P01的回路边界（4.78vs96.3kW）。",
-          "ref": "4.78 vs 96.3 kW",
-          "refnote": "同一快照 03:26 · 8F 微模块 / 1F 1P01 进线",
+          "ask": "请书面说明两者是上下级还是并列关系；工作台当前按“两套口径、不可相加”展示。",
+          "ref": "5.68 vs 132.1 kW",
+          "refnote": "同一快照 03:31 · 8F 微模块 / 1F 1P01 进线",
           "live": true
         },
         {
           "no": "03",
           "key": "ask3",
           "title": "确认 1F 进线是否可提供历史曲线作基线",
-          "ask": "确认1F进线是否可提供历史曲线作基线（96.3kW·单点）。",
-          "ref": "96.3 kW · 单点",
+          "ask": "当前仅拿到 03:31 的瞬时值；单点不能用来判断“今晚比平时高/低”，请确认可提供的历史取值粒度与字段。",
+          "ref": "132.1 kW · 单点",
           "refnote": "快照仅提供瞬时值；需要历史曲线才能做基线",
           "live": true
         },
@@ -164,9 +164,9 @@
           "no": "04",
           "key": "ask4",
           "title": "确认 PUE、UPS 损耗与整流效率的公式",
-          "ask": "确认PUE、UPS损耗与整流效率的公式（PUE1.53·整流效率18.8%）？",
-          "ref": "PUE 1.53 · 整流效率 18.8%",
-          "refnote": "市电 4.78 = IT 3.12 + 其余 1.66 kW",
+          "ask": "请核对取数点与公式，解释 UPS 输出 0.8 kW、下游配电 3.41 kW、IT 3.04 kW 之间的关系。",
+          "ref": "PUE 1.87 · 整流效率 14.1%",
+          "refnote": "市电 5.68 = IT 3.04 + 其余 2.64 kW",
           "live": true
         }
       ],
@@ -175,14 +175,10 @@
     },
     "ai_status": {
       "glm": {
-        "used": true,
+        "used": false,
         "model": "glm-4.5-air",
-        "fields_used": [
-          "ask2",
-          "ask3",
-          "ask4"
-        ],
-        "elapsed": 8.56,
+        "fields_used": [],
+        "elapsed": 9.18,
         "err": null
       },
       "qwen": {
@@ -190,19 +186,22 @@
         "ok": false,
         "reject_fields": [
           "lede",
-          "ask1"
+          "ask1",
+          "ask2",
+          "ask3",
+          "ask4"
         ],
         "issues": [
-          "lede中提到办公分表为12-23存档数据，但ask1中却要求确认单位换算（12,668→12.67kW），该数值与事实中提供的corrected_kw=12.668一致，但未明确指出是基于12-23存档数据的换算，存在表述不清问题。",
-          "ask1中将12-23存档的办公分表数据（raw_sum_value=12668）直接用于单位换算，但未说明是否为实时值或是否应使用当前值，存在混淆存档与实时数据的风险。",
-          "lede中提到‘边界是不动设备不停电’，但未在ask中体现相关设备或边界定义，可能造成理解偏差。"
+          "lede中提到办公分表是12-23存档，但决策单草稿未明确说明该值为存档值而非实时值，存在误导可能。",
+          "ask1中将12,668换算为12.67kW，但实际应为12.668kW，存在数值不一致问题。",
+          "ask2中比较5.68kW与132.1kW，但未说明是否为同一设备或回路，存在逻辑不清问题。"
         ],
         "model": "qwen3-coder",
-        "elapsed": 5.04,
+        "elapsed": 4.21,
         "err": null
       },
-      "mode": "glm_qwen_partial",
-      "label": "GLM-4.5-Air 起草 · Qwen 退回 2 项已用模板"
+      "mode": "template_fallback",
+      "label": "内网 AI 已预审 · 模板兜底（退回 5 项）"
     }
   },
   "routing": {
@@ -254,7 +253,7 @@
       "id": "R03",
       "name": "8F 数据中心运行",
       "state": "需要核查",
-      "line": "冷却 0/2 在运；设备 24/24 在线；冷通道 22.7℃。"
+      "line": "冷却 0/2 在运；设备 24/24 在线；冷通道 22.8℃。"
     },
     {
       "id": "R04",
@@ -274,14 +273,10 @@
   },
   "ai": {
     "glm": {
-      "used": true,
+      "used": false,
       "model": "glm-4.5-air",
-      "fields_used": [
-        "ask2",
-        "ask3",
-        "ask4"
-      ],
-      "elapsed": 8.56,
+      "fields_used": [],
+      "elapsed": 9.18,
       "err": null
     },
     "qwen": {
@@ -289,22 +284,25 @@
       "ok": false,
       "reject_fields": [
         "lede",
-        "ask1"
+        "ask1",
+        "ask2",
+        "ask3",
+        "ask4"
       ],
       "issues": [
-        "lede中提到办公分表为12-23存档数据，但ask1中却要求确认单位换算（12,668→12.67kW），该数值与事实中提供的corrected_kw=12.668一致，但未明确指出是基于12-23存档数据的换算，存在表述不清问题。",
-        "ask1中将12-23存档的办公分表数据（raw_sum_value=12668）直接用于单位换算，但未说明是否为实时值或是否应使用当前值，存在混淆存档与实时数据的风险。",
-        "lede中提到‘边界是不动设备不停电’，但未在ask中体现相关设备或边界定义，可能造成理解偏差。"
+        "lede中提到办公分表是12-23存档，但决策单草稿未明确说明该值为存档值而非实时值，存在误导可能。",
+        "ask1中将12,668换算为12.67kW，但实际应为12.668kW，存在数值不一致问题。",
+        "ask2中比较5.68kW与132.1kW，但未说明是否为同一设备或回路，存在逻辑不清问题。"
       ],
       "model": "qwen3-coder",
-      "elapsed": 5.04,
+      "elapsed": 4.21,
       "err": null
     },
-    "mode": "glm_qwen_partial",
-    "label": "GLM-4.5-Air 起草 · Qwen 退回 2 项已用模板"
+    "mode": "template_fallback",
+    "label": "内网 AI 已预审 · 模板兜底（退回 5 项）"
   },
   "generation": {
-    "elapsed_ms": 13603,
-    "server_time": "2026-12-26T03:26:48+08:00"
+    "elapsed_ms": 13425,
+    "server_time": "2026-12-26T03:31:36+08:00"
   }
 }
