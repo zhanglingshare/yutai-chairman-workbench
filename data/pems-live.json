@@ -1,15 +1,15 @@
 {
   "schema": "yutai-pems-live-v1",
   "source": "PEMS 只读接口",
-  "captured_at": "2026-12-26T01:40:39+08:00",
-  "captured_label": "01:40",
-  "captured_window": "01:40—01:40",
-  "brief_html": "PEMS 实时只读快照：8F 24 台在线，PUE 1.87，冷通道 22.9℃；1F 81/91 只表在线，10 只离线；告警待确认 1 条；烟感 2/2 启用。",
+  "captured_at": "2026-12-26T01:42:50+08:00",
+  "captured_label": "01:42",
+  "captured_window": "01:42—01:42",
+  "brief_html": "PEMS 实时只读快照：8F 24 台在线，PUE 1.85，冷通道 22.9℃；1F 81/91 只表在线，10 只离线；告警待确认 1 条；烟感 2/2 启用。",
   "live": true,
   "flow": {
     "grid": {
-      "power": 5.7,
-      "voltage": 234.1,
+      "power": 5.67,
+      "voltage": 234.2,
       "hz": 50.0
     },
     "ups": {
@@ -20,29 +20,29 @@
       "backup_min": 999
     },
     "pdu": {
-      "power": 3.41,
+      "power": 3.39,
       "branches": "24/48",
       "pf": 0.863
     },
     "it": {
-      "power": 3.05,
+      "power": 3.07,
       "cabinet_count": 24
     },
-    "pue": 1.87,
+    "pue": 1.85,
     "ups_loss": 4.8,
-    "rectifier_efficiency": 15.8,
-    "gap": 2.51,
+    "rectifier_efficiency": 15.9,
+    "gap": 2.49,
     "cooling_running": 0,
     "cooling_total": 2,
     "cold_temp": 22.9,
     "hot_temp": 22.4,
-    "humidity": 38.0,
+    "humidity": 37.6,
     "device_online": 24,
     "device_total": 24
   },
   "power_room": {
-    "total_kw": 128.5,
-    "updated_at": "12-26 01:40:39",
+    "total_kw": 92.0,
+    "updated_at": "12-26 01:42:50",
     "meters_total": 91,
     "meters_online": 81,
     "meters_offline": 10,
@@ -74,13 +74,13 @@
     "pending": 1,
     "rows": [
       {
-        "time": "12-26 01:40:37",
+        "time": "12-26 01:42:47",
         "code": "PWR-005",
         "dev": "精密配电 2# (主路2)",
         "status": "active",
         "text": "[PWR-005] 精密配电 2# (主路2)：主路功率因数偏低（当前 0.95 < 0.95）",
         "ack": false,
-        "count": 1
+        "count": 3
       },
       {
         "time": "12-26 00:41:17",
@@ -201,23 +201,23 @@
     "sensors": 44,
     "points": 182,
     "fish": {
-      "ph": "8.2",
+      "ph": "8.3",
       "oxygen": "8.77",
       "temp": "20.48",
       "level": "0.14"
     },
     "garden": {
       "level": "0.16",
-      "soil_humi": "21.6"
+      "soil_humi": "21.7"
     },
     "items": [
       {
         "name": "前台鱼缸",
         "alert": true,
-        "detail": "3/8 开 · 酸碱度 8.2",
+        "detail": "3/8 开 · 酸碱度 8.3",
         "switches_on": 3,
         "switches_total": 8,
-        "ph": "8.2",
+        "ph": "8.3",
         "oxygen": "8.77",
         "temp": "20.48"
       },
@@ -226,7 +226,7 @@
         "alert": true,
         "detail": "3/6 开 · 液位 0.16 米",
         "level": "0.16",
-        "soil_humi": "21.6",
+        "soil_humi": "21.7",
         "switches_on": 3,
         "switches_total": 6
       },
@@ -264,7 +264,7 @@
   },
   "trust": {
     "bms_groups": [
-      545.3,
+      545.4,
       545.6
     ],
     "overview_battery_v": 27.27,
