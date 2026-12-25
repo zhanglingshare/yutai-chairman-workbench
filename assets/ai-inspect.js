@@ -78,11 +78,16 @@
 .ai-live-strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:10px 13px;border:1px solid rgba(255,193,114,.32);border-radius:11px;background:linear-gradient(180deg,rgba(255,193,114,.10),rgba(12,23,34,.68));color:#dbe9f1;font:12px/1.5 "Segoe UI","Microsoft YaHei","Noto Sans SC",sans-serif;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 .ai-live-strip i{width:7px;height:7px;border-radius:50%;background:#ffc172;box-shadow:0 0 8px rgba(255,193,114,.8);flex:none}
 .ai-live-strip b{color:#ffe2b8}.ai-live-strip .ai-live-main{flex:1;min-width:220px}
+.ai-live-strip .ai-live-headline{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .ai-live-strip .ai-schip{display:inline-block;margin:0 2px;padding:1px 6px;border-radius:6px;font-size:10px;font-weight:700}
 .ai-live-strip .ai-schip.bad{color:#ffd0d0;background:rgba(255,107,107,.18);border:1px solid rgba(255,107,107,.4)}
 .ai-live-strip .ai-schip.warn{color:#ffe2b8;background:rgba(255,193,114,.14);border:1px solid rgba(255,193,114,.35)}
 .ai-live-strip .ai-schip.good{color:#b9f4d2;background:rgba(114,211,154,.12);border:1px solid rgba(114,211,154,.32)}
-.ai-live-strip .ai-live-count{color:#a9bcc9}
+.ai-live-strip .ai-live-count{color:#a9bcc9;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai-strip-chart{display:flex;align-items:center;gap:8px;margin-top:7px}
+.ai-strip-bar{display:flex;flex:1;height:6px;min-width:100px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.ai-strip-bar i{height:100%;min-width:2px;display:block;animation:aiGrow .6s ease forwards}
+.ai-strip-note{font-size:9.5px;color:#7f94a3;white-space:nowrap}
 .ai-live-strip button{background:rgba(103,210,244,.12);border:1px solid rgba(103,210,244,.4);color:#c9f1ff;border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer;flex:none;font-weight:600}
 .ai-live-strip button:hover{background:rgba(103,210,244,.22)}
 
@@ -175,7 +180,8 @@
     var sys='你是宇泰园区工作台的只读巡检助手。只能依据给定快照作判断，禁止编造数据，禁止给出控制设备或替代正式告警的指令。只输出 JSON 数组，每条字段：level(紧急/关注/正常)、title(18字内)、detail(60字内)、evidence(40字内)、suggestion(40字内)。全部使用中文。';
     function ask(m){
       var ctl=window.AbortController?new AbortController():null; var tm=ctl?setTimeout(function(){ctl.abort();},70000):null;
-      return fetch(m.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl?ctl.signal:undefined,body:JSON.stringify({model:m.model,temperature:0.2,max_tokens:1600,messages:[{role:'system',content:sys+(m.focus||'')},{role:'user',content:'请巡检以下园区实时只读快照并输出不重复的巡检结论：\n'+JSON.stringify(d)}]})}).then(function(r){ if(tm) clearTimeout(tm); if(!r.ok) throw new Error(m.name+' '+r.status); return r.json(); }).then(function(j){
+      var payload={model:m.model,temperature:0.2,max_tokens:1400,chat_template_kwargs:{enable_thinking:false},messages:[{role:'system',content:sys+(m.focus||'')},{role:'user',content:'请巡检以下园区实时只读快照，输出3到4条不重复的巡检结论：\n'+JSON.stringify(d)}]};
+      return fetch(m.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl?ctl.signal:undefined,body:JSON.stringify(payload)}).then(function(r){ if(tm) clearTimeout(tm); if(!r.ok) throw new Error(m.name+' '+r.status); return r.json(); }).then(function(j){
         var txt=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||''; var mm=txt.match(/\[[\s\S]*\]/); if(!mm) return []; var arr=JSON.parse(mm[0]); if(!Array.isArray(arr)) return [];
         return arr.map(function(x){ var lv=x.level||x.severity||''; var level=(lv==='紧急'||lv==='bad'||lv==='high')?'bad':((lv==='正常'||lv==='ok'||lv==='good'||lv==='low')?'good':'warn'); var body=x.body||[x.detail||x.summary||'',x.evidence?('依据：'+x.evidence):'',x.suggestion?('建议：'+x.suggestion):''].filter(Boolean).join(' '); return {level:level,title:x.title||'巡检结论',body:body,by:m.name,pages:[]}; });
       }).catch(function(){ if(tm) clearTimeout(tm); return []; });
@@ -297,19 +303,27 @@
   }
   function ensureStrip(){
     if($('#aiLiveStrip')) return $('#aiLiveStrip');
-    if(window.YUTAI_APPLY_LIVE) return null;
     var main=$('main'); if(!main) return null;
     var bar=document.createElement('div'); bar.id='aiLiveStrip'; bar.className='ai-live-strip';
-    if(main.id==='top'||main.classList.contains('brief-page')||main.classList.contains('pf-main')||main.classList.contains('page')){ bar.style.maxWidth='1120px'; bar.style.margin='14px auto'; bar.style.width='calc(100% - 32px)'; }
-    if(main.firstChild) main.insertBefore(bar,main.firstChild); else main.appendChild(bar);
+    if(main.classList.contains('shell')){
+      bar.style.margin='14px 34px';
+      var h=main.querySelector(':scope > .topbar');
+      if(h&&h.nextSibling) main.insertBefore(bar,h.nextSibling); else if(h) main.appendChild(bar); else main.insertBefore(bar,main.firstChild);
+      return bar;
+    }
+    bar.style.maxWidth='1120px'; bar.style.margin='14px auto'; bar.style.width='calc(100% - 32px)';
+    var head=main.querySelector(':scope > .cc-head, :scope > .brief-hero, :scope > .pems-head, :scope > .pems-inbox, :scope > .page-head, :scope > .pf-hero');
+    if(head&&head.nextSibling) main.insertBefore(bar,head.nextSibling); else main.insertBefore(bar,main.firstChild);
     return bar;
   }
   function renderStrip(d,result){
     var bar=ensureStrip(); if(!bar) return;
-    var fs=result.findings||[]; var c=counts(fs); var top=fs.find(function(x){return x.level==='bad';})||fs[0]||{};
+    var fs=result.findings||[]; if(!fs.length) return; var c=counts(fs); var tot=fs.length||1;
+    var top=fs.find(function(x){return x.level==='bad';})||fs[0]||{};
     var lab=(result.captured||d&&d.captured_label||result.captured||'最新');
     var models=(result.models&&result.models.length)?result.models.join(' + '):(result.model||'内网AI');
-    bar.innerHTML='<i></i><div class="ai-live-main"><b>内网AI巡检</b> · 快照 '+esc(lab)+' · '+esc(models)+' <span class="ai-schip bad">紧急 '+c.bad+'</span><span class="ai-schip warn">关注 '+c.warn+'</span><span class="ai-schip good">正常 '+c.good+'</span> · <span class="ai-live-count">'+esc(top.title||'')+'</span></div><button type="button" id="aiLiveOpen">查看巡检</button>';
+    var seg=[['bad',c.bad,'#ff6b6b'],['warn',c.warn,'#ffc172'],['good',c.good,'#7bdba4']].map(function(s){ return '<i style="width:'+(s[1]/tot*100).toFixed(1)+'%;background:'+s[2]+'" title="'+({bad:'紧急',warn:'关注',good:'正常'})[s[0]]+' '+s[1]+'"></i>'; }).join('');
+    bar.innerHTML='<i></i><div class="ai-live-main"><div class="ai-live-headline"><b>内网AI巡检</b> · 快照 '+esc(lab)+' · '+esc(models)+'<span class="ai-schip bad">紧急 '+c.bad+'</span><span class="ai-schip warn">关注 '+c.warn+'</span><span class="ai-schip good">正常 '+c.good+'</span></div><div class="ai-strip-chart"><div class="ai-strip-bar">'+seg+'</div><span class="ai-strip-note">代码绘制 · 只读</span></div><div class="ai-live-count">重点：'+esc(top.title||'')+'</div></div><button type="button" id="aiLiveOpen">查看巡检</button>';
     var ob=$('#aiLiveOpen'); if(ob) ob.addEventListener('click',function(){ if(state.last){ render(state.last, state.last._d||d||{}); } else { runInspect(); } });
   }
   function persistAndApply(d,result){
