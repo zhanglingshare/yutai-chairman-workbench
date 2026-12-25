@@ -99,7 +99,7 @@
     return e.replace(/\n/g, '<br>');
   }
   function buildExpertScope(req) {
-    if (req.source === 'studio' && window.YutaiStudio) return window.YutaiStudio.scope();
+    if (req.source === 'studio' && window.YutaiStudio) return window.YutaiStudio.scope(req.fileId);
     if (req.source === 'pems') {
       var c = ctx();
       var cols = {};
@@ -936,7 +936,7 @@
   function studioBannerHtml() {
     return '<button type="button" class="st-entry-banner" data-act="go" data-href="#/studio/overview" aria-label="进入李国强工作室文件研判看板">' +
       '<span class="st-eb-ic">3</span>' +
-      '<span class="st-eb-tx"><b>李国强工作室 · 三季报 3 份材料已解析</b><em>2026Q3经营分析报告.pdf · 三季度财务明细.xlsx · 10月经营例会纪要.docx</em></span>' +
+      '<span class="st-eb-tx"><b>李国强工作室 · 3 份材料 · 逐份研判</b><em>2026Q3经营分析报告.pdf · 三季度财务明细.xlsx · 10月经营例会纪要.docx（每份单独分析）</em></span>' +
       '<span class="st-eb-tags"><i>数据可视化</i><i>描述性统计</i><i>一般量化</i><i>专家分析</i></span>' +
       '<span class="st-eb-go">进入研判看板 →</span></button>';
   }
@@ -1248,6 +1248,69 @@
     '</div>';
   }
 
+  /* ---------- 专家高级分析：只写 3 个问题 ---------- */
+  function openStudioAdvanced(fileId, prefill) {
+    if (!window.YutaiStudio) { toast('页面未加载，请刷新重试。'); return; }
+    var pending = getPending();
+    if (pending) {
+      toast('已有一个问题在等凌哥工作台回复。');
+      location.hash = '#/waiting/' + encodeURIComponent(pending.id);
+      return;
+    }
+    var fid = fileId || state.studioFile || 'pdf';
+    var info = window.YutaiStudio.fileInfo(fid);
+    var vals = (prefill || []).slice(0, 3);
+    state.studioFile = info.id;
+    state.modal = { source: 'studio', studioAsk: true, fileId: info.id };
+    var rows = [0, 1, 2].map(function (i) {
+      return '<div class="st-qrow"><span class="st-qnum">' + (i + 1) + '</span><textarea id="stAsk' + (i + 1) + '" class="st-qta" rows="2" maxlength="600" placeholder="' + esc(info.placeholders[i]) + '">' + esc(vals[i] || '') + '</textarea></div>';
+    }).join('');
+    var root = $('#ypModalRoot');
+    root.innerHTML = '<div class="yp-modal-overlay open" data-act="modal-overlay">' +
+      '<div class="yp-modal st-ask-modal" role="dialog" aria-modal="true" aria-labelledby="stAskTitle">' +
+        '<div class="st-ask-top"><div><div class="eyebrow">专家高级分析</div><h2 id="stAskTitle">写下 3 个问题</h2><div class="st-ask-file">针对 <b>' + esc(info.name) + '</b> · 只分析这一份材料</div></div>' +
+        '<button type="button" class="modal-close" data-act="modal-close" aria-label="关闭"><svg><use href="#i-x"/></svg></button></div>' +
+        '<div class="st-qlist">' + rows + '</div>' +
+        '<div class="st-ask-foot"><span class="st-ask-count" id="stAskCount">已写 0 / 3 个问题</span><div class="st-ask-actions"><button type="button" class="st-ask-cancel" data-act="modal-close">取消</button><button type="button" class="st-ask-send" data-act="expert-confirm" id="ypExpertConfirm" disabled>发给凌哥工作台 →</button></div></div>' +
+      '</div></div>';
+    document.body.style.overflow = 'hidden';
+    setTimeout(function () { updateStudioAskState(); var f = $('#stAsk1'); if (f && f.focus) f.focus(); }, 30);
+  }
+  function studioQuestions() {
+    return [1, 2, 3].map(function (i) { var e = $('#stAsk' + i); return e ? String(e.value || '').trim() : ''; }).filter(Boolean);
+  }
+  function updateStudioAskState() {
+    var n = studioQuestions().length;
+    var cnt = $('#stAskCount');
+    if (cnt) cnt.textContent = '已写 ' + n + ' / 3 个问题';
+    var btn = $('#ypExpertConfirm');
+    if (btn && state.modal && state.modal.studioAsk) btn.disabled = n === 0;
+  }
+  function studioWaitingHtml(req) {
+    var info = window.YutaiStudio ? window.YutaiStudio.fileInfo(req.fileId) : { id: 'pdf', name: '本份材料' };
+    var qs = req.questions && req.questions.length ? req.questions : [req.question];
+    var st = req.status || 'pending';
+    var title = st === 'accepted' ? '凌哥工作台已收到，正在回复' : (st === 'rejected' ? '这次暂时没有回复' : (st === 'error' ? '这次没有收到回复' : '已发给凌哥工作台，等待回复'));
+    var sub = st === 'pending' ? '收到回复后会自动显示在这里。' : (st === 'accepted' ? '回复完成后会自动显示在这里。' : '可以修改问题后再发一次。');
+    var spin = (st === 'pending' || st === 'accepted') ? '<div class="st-wait-spin"><i></i>等待凌哥工作台回复</div>' : '';
+    var qhtml = qs.map(function (q, i) { return '<div><i>' + (i + 1) + '</i><span>' + esc(q) + '</span></div>'; }).join('');
+    var actions = '';
+    if (st === 'pending' || st === 'rejected' || st === 'error') {
+      actions = '<button type="button" class="st-wait-btn" data-act="withdraw-request" data-id="' + esc(req.id) + '">撤回问题</button><button type="button" class="st-wait-btn" data-act="edit-request" data-id="' + esc(req.id) + '">改一改问题</button>';
+    } else {
+      actions = '<button type="button" class="st-wait-btn" data-act="go" data-href="#/studio/expert/' + esc(info.id) + '">回到专家分析</button>';
+    }
+    return '<div class="st-wait">' +
+      '<button type="button" class="back" data-act="back-source" data-source="studio" style="margin-bottom:10px">← 回到专家分析</button>' +
+      '<div class="st-wait-card">' +
+        '<div class="st-wait-ic">' + (st === 'pending' || st === 'accepted' ? '···' : '—') + '</div>' +
+        '<h2>' + esc(title) + '</h2><p>' + esc(sub) + '</p>' + spin +
+        '<div class="st-wait-qs">' + qhtml + '</div>' +
+        '<div class="st-wait-meta">针对《' + esc(info.name) + '》 · 提交于 ' + esc(timeLabel(req.createdAt)) + '</div>' +
+        '<div class="st-wait-actions">' + actions + '</div>' +
+      '</div></div>';
+  }
+
   /* ---------- HTML：专家确认弹窗 ---------- */
   function openExpertModal(source, overrideQuestion) {
     if (source !== 'file' && source !== 'studio') source = 'pems';
@@ -1335,6 +1398,37 @@
   function submitExpertRequest() {
     if (!state.modal) return;
     var m = state.modal;
+    if (m.studioAsk) {
+      var qs = studioQuestions();
+      if (!qs.length) { toast('先写下至少一个问题。'); return; }
+      var pendingS = getPending();
+      if (pendingS) { closeModal(); location.hash = '#/waiting/' + encodeURIComponent(pendingS.id); return; }
+      var infoS = window.YutaiStudio.fileInfo(m.fileId || state.studioFile || 'pdf');
+      var reqS = {
+        id: newRequestId(),
+        question: qs.map(function (q, i) { return (i + 1) + '. ' + q; }).join('\n'),
+        questions: qs,
+        source: 'studio',
+        fileId: infoS.id,
+        scope: '李国强工作室 · ' + infoS.name + '（示例数据，原始文件未上传）',
+        focus: 'advanced',
+        custom: true,
+        ordinal: 1,
+        billing: '',
+        billingAck: false,
+        createdAt: new Date().toISOString(),
+        status: 'pending',
+        transport: 'local'
+      };
+      var arrS = readRequests();
+      arrS.unshift(reqS);
+      writeRequests(arrS);
+      dispatchRequest(reqS);
+      closeModal();
+      updateTopbar();
+      location.hash = '#/waiting/' + encodeURIComponent(reqS.id);
+      return;
+    }
     if (m.rule.requireAck) {
       var ack = $('#ypBillAck');
       if (!ack || !ack.checked) { toast('本次按次计费，请先勾选确认后再送出。'); return; }
@@ -1370,6 +1464,7 @@
       setTimeout(function () { location.hash = '#/report/' + encodeURIComponent(req.id); }, 0);
       return '<div class="yp-loading"><div class="yp-skeleton"></div></div>';
     }
+    if (req.source === 'studio') return studioWaitingHtml(req);
     var c = ctx();
     var st = req.status || 'pending';
     var used = usedThisMonth();
@@ -1481,7 +1576,7 @@
   }
 
   /* ---------- HTML：专家报告 ---------- */
-  function reportSummaryHtml(r) {
+  function reportSummaryHtml(r, source) {
     var steps = (r.steps || []).map(function (s) {
       return '<div class="pstep' + (s.active ? ' active' : '') + '"><div class="pn">' + esc(s.n) + '</div><h4>' + esc(s.title) + '</h4><div class="time">' + esc(s.time) + '</div><p>' + esc(s.desc) + '</p><div class="gate">' + esc(s.gate) + '</div></div>';
     }).join('');
@@ -1496,7 +1591,9 @@
     }).join('');
     var isReal = r.real && !r.demo;
     var realStrip = isReal
-      ? '<div class="real-strip"><span class="tag green">真实专家报告</span><b>火山引擎云端专家引擎已完成分析</b><span>生成于 ' + esc(String(r.generatedAt || '').replace('T', ' ').replace('Z', ' UTC')) + ' · 只回传结论、依据与建议；算法与参数只在云端，本机不留存。</span></div>'
+      ? (source === 'studio'
+        ? '<div class="real-strip"><span class="tag green">凌哥工作台 · 专家回复</span><b>已收到回复</b><span>生成于 ' + esc((function (v) { var d = new Date(v); return isNaN(d.getTime()) ? String(v || '') : d.toLocaleString('zh-CN', { hour12: false }); })(r.generatedAt)) + ' · 只回传结论、依据与建议。</span></div>'
+        : '<div class="real-strip"><span class="tag green">真实专家报告</span><b>火山引擎云端专家引擎已完成分析</b><span>生成于 ' + esc(String(r.generatedAt || '').replace('T', ' ').replace('Z', ' UTC')) + ' · 只回传结论、依据与建议；算法与参数只在云端，本机不留存。</span></div>')
       : '';
     return realStrip +
       '<div class="verdict-grid">' +
@@ -1507,7 +1604,7 @@
         '<div class="card path-panel"><div class="panel-h"><h3>建议先走这几步</h3><span class="note">每一步都有门槛，不是一口气全干</span></div><div class="path-steps">' + steps + '</div></div>' +
         '<div class="right-stack"><div class="card why"><h3>为什么这么看</h3>' + reasons + '</div><div class="card stop"><h4>什么情况下要停 / 改道</h4><p>' + esc(r.stop) + '</p></div></div>' +
       '</div>' +
-      '<div class="report-bottom"><div class="ask-chips"><span class="lab">还想追问：</span>' + chips + '</div><div class="footnote">以上为专家分析结果与建议；算法与模型在火山引擎云端运行，本机不留存。<br>所有建议只读，拍板仍在 06 今日拍板。</div></div>' +
+      '<div class="report-bottom"><div class="ask-chips"><span class="lab">还想追问：</span>' + chips + '</div><div class="footnote">' + (source === 'studio' ? '以上为专家分析结果与建议；所有建议只读，拍板仍在 06 今日拍板。' : '以上为专家分析结果与建议；算法与模型在火山引擎云端运行，本机不留存。<br>所有建议只读，拍板仍在 06 今日拍板。') + '</div></div>' +
       '<div class="report-footcards">' + cards + '</div>';
   }
 
@@ -1570,6 +1667,7 @@
   }
 
   function reportHtml(report, meta) {
+    var isStudio = meta.source === 'studio';
     var tab = meta.tab || 'summary';
     if (!meta.demo && tab !== 'summary') tab = 'summary';
     var tabs = meta.demo ? [['summary', '专家结论'], ['paths', '路径与推演'], ['mechanism', '组织与人']] : [['summary', '专家结论']];
@@ -1581,17 +1679,17 @@
       : '';
     var tagHtml = meta.demo
       ? '<span class="tag gold">示例报告 · 界面示意</span><span class="tag plain">只读 · 不控制设备</span>'
-      : '<span class="tag green">真实专家报告 · 云端已回传</span><span class="tag plain">只读 · 不控制设备</span>';
-    var body = tab === 'paths' ? reportPathsHtml(report) : (tab === 'mechanism' ? reportMechanismHtml(report) : reportSummaryHtml(report));
-    var topQ = report.question;
+      : (isStudio ? '<span class="tag gold">凌哥工作台 · 专家回复</span><span class="tag plain">只读 · 不控制设备</span>' : '<span class="tag green">真实专家报告 · 云端已回传</span><span class="tag plain">只读 · 不控制设备</span>');
+    var body = tab === 'paths' ? reportPathsHtml(report) : (tab === 'mechanism' ? reportMechanismHtml(report) : reportSummaryHtml(report, meta.source));
+    var topQ = isStudio ? ('针对《' + (window.YutaiStudio ? window.YutaiStudio.fileInfo(meta.fileId).name : '本份材料') + '》的 3 个问题') : report.question;
     if (meta.demo) {
       if (tab === 'paths') topQ = '8F 能耗账：先走哪条路？大概能省多少？';
       else if (tab === 'mechanism') topQ = '组织与人：为什么异常，总在 SOP 上出问题？';
     }
-    var realHint = meta.demo ? '' : '<div class="real-hint">路径推演、组织机制两页为示例界面，真实报告的这两部分待下一阶段接入；当前页为云端引擎按本次数据生成的真实结论。</div>';
+    var realHint = (meta.demo || isStudio) ? '' : '<div class="real-hint">路径推演、组织机制两页为示例界面，真实报告的这两部分待下一阶段接入；当前页为云端引擎按本次数据生成的真实结论。</div>';
     return '' +
       demoStrip +
-      '<div class="report-top"><div><button type="button" class="back" data-act="home">← 换一个问题</button><div class="eyebrow" style="margin-top:2px">专家研判 · 老板版</div><div class="h2">' + esc(topQ) + '</div></div><div class="right">' + tagHtml + '</div></div>' +
+      '<div class="report-top"><div>' + (isStudio ? '<button type="button" class="back" data-act="go" data-href="#/studio/expert/' + esc(meta.fileId || 'pdf') + '">← 返回专家分析</button>' : '<button type="button" class="back" data-act="home">← 换一个问题</button>') + '<div class="eyebrow" style="margin-top:2px">专家研判 · 老板版</div><div class="h2">' + esc(topQ) + '</div></div><div class="right">' + tagHtml + '</div></div>' +
       '<div class="yp-tabs" role="tablist" aria-label="专家报告分区">' + tabBtns + '</div>' +
       body + realHint;
   }
@@ -1602,8 +1700,11 @@
     var snap = $('#ypSnapPill');
     if (snap) {
       if (state.view === 'studio') {
-        snap.innerHTML = '<i></i>李国强工作室 · 3 份材料已解析';
-        snap.title = '示例数据 · 待替换真实文件；原始文件不上传云端';
+        snap.innerHTML = '<i></i>李国强工作室 · 3 份材料 · 逐份研判';
+        snap.title = '示例数据 · 待替换真实文件';
+      } else if ((state.view === 'waiting' || state.view === 'report') && state.reportSource === 'studio') {
+        snap.innerHTML = '<i></i>李国强工作室 · ' + (state.view === 'report' ? '收到专家回复' : '等待凌哥工作台回复');
+        snap.title = '示例数据 · 待替换真实文件';
       } else {
         snap.innerHTML = '<i></i>PEMS 只读快照 ' + esc(c.capShort) + (state.via === 'live' ? ' · 已刷新' : '');
         snap.title = state.via === 'live' ? '已实时刷新（' + (state.viaLabel || '实时') + '）' : '当前为 PEMS 只读快照';
@@ -1611,13 +1712,17 @@
     }
     var qp = $('#ypQuotaPill');
     if (qp) {
-      qp.innerHTML = '<i></i>' + esc(quotaLabel());
-      qp.title = devFreeMode() ? '开发阶段：专家分析免费响应、不限次数；正式收费规则上线前另行确认' : '每月免费 1 次；第 3 次起按次计费，先确认再调用；凌哥不接单不扣次数';
+      var hideQuota = state.view === 'studio' || ((state.view === 'waiting' || state.view === 'report') && state.reportSource === 'studio');
+      qp.style.display = hideQuota ? 'none' : '';
+      if (!hideQuota) {
+        qp.innerHTML = '<i></i>' + esc(quotaLabel());
+        qp.title = devFreeMode() ? '开发阶段：专家分析免费响应、不限次数；正式收费规则上线前另行确认' : '每月免费 1 次；第 3 次起按次计费，先确认再调用；凌哥不接单不扣次数';
+      }
     }
     var clk = $('#clock');
     if (clk) clk.textContent = dateLabel(new Date());
     var qpInline = $('#ypQuotaPill span');
-    if (qpInline) qpInline.textContent = quotaLabel();
+    if (qpInline && qp && qp.style.display !== 'none') qpInline.textContent = quotaLabel();
   }
 
   function parseHash() {
@@ -1627,7 +1732,9 @@
     if (parts[0] === 'studio') {
       var stab = parts[1] || 'overview';
       if (['overview', 'viz', 'quant', 'expert', 'advanced'].indexOf(stab) < 0) stab = 'overview';
-      return { name: 'studio', tab: stab === 'advanced' ? 'expert' : stab, advanced: stab === 'advanced' };
+      var sfile = parts[2] || 'pdf';
+      if (['pdf', 'xlsx', 'docx'].indexOf(sfile) < 0) sfile = 'pdf';
+      return { name: 'studio', tab: stab === 'advanced' ? 'expert' : stab, file: sfile, advanced: stab === 'advanced' };
     }
     if (parts[0] === 'pems') return { name: 'pems' };
     if (parts[0] === 'file') return { name: 'file' };
@@ -1649,7 +1756,8 @@
     state.view = route.name;
     var html = '', title = '03 研判室';
     if (route.name === 'studio') {
-      html = window.YutaiStudio ? window.YutaiStudio.html(route.tab || 'overview') : '<div class="file-empty"><b>文件研判看板未加载</b><span>请刷新页面重试。</span></div>';
+      state.studioFile = route.file || 'pdf';
+      html = window.YutaiStudio ? window.YutaiStudio.html(route.tab || 'overview', state.studioFile) : '<div class="file-empty"><b>文件研判看板未加载</b><span>请刷新页面重试。</span></div>';
       title = '李国强工作室 · 文件研判';
       state.currentId = null;
     } else if (route.name === 'pems') {
@@ -1663,7 +1771,9 @@
       if (!req) { location.hash = '#/home'; return; }
       if (req.status === 'done' && req.result) { location.hash = '#/report/' + encodeURIComponent(req.id); return; }
       state.currentId = req.id;
-      html = waitingHtml(req); title = '等凌哥响应';
+      state.reportSource = req.source || 'pems';
+      if (req.source === 'studio') state.studioFile = req.fileId || state.studioFile || 'pdf';
+      html = waitingHtml(req); title = req.source === 'studio' ? '等待凌哥工作台回复' : '等凌哥响应';
       ensurePolling(req);
     } else if (route.name === 'report') {
       var rq = findRequest(route.id);
@@ -1671,7 +1781,8 @@
       if (rq.status === 'done' && rq.result) {
         state.report = rq.result;
         state.reportSource = rq.source || 'pems';
-        state.reportMeta = { demo: !!rq.result.demo, tab: (rq.result.demo ? (route.tab || 'summary') : 'summary'), id: rq.id };
+        if (rq.source === 'studio') state.studioFile = rq.fileId || state.studioFile || 'pdf';
+        state.reportMeta = { demo: !!rq.result.demo, tab: (rq.result.demo ? (route.tab || 'summary') : 'summary'), id: rq.id, source: state.reportSource, fileId: state.studioFile || 'pdf' };
         html = reportHtml(rq.result, state.reportMeta);
         title = '专家报告';
       } else {
@@ -1692,11 +1803,11 @@
     }
     view.innerHTML = html;
     var crumbB = $('.crumb b');
-    if (crumbB) crumbB.textContent = route.name === 'studio' ? '03 研判室 · 李国强工作室' : '03 研判室';
+    if (crumbB) crumbB.textContent = (route.name === 'studio' || ((route.name === 'waiting' || route.name === 'report') && state.reportSource === 'studio')) ? '03 研判室 · 李国强工作室' : '03 研判室';
     document.title = '宇泰高科云谷 · 宇泰李国强工作台 · 03 研判室' + (title && route.name !== 'home' ? ' · ' + title : '');
     updateTopbar();
     if (route.name !== 'home') window.scrollTo(0, 0);
-    if (route.name === 'studio' && route.advanced) setTimeout(function () { openExpertModal('studio'); }, 40);
+    if (route.name === 'studio' && route.advanced) setTimeout(function () { openStudioAdvanced(route.file); }, 40);
     if (state.autoOpenSource) {
       var src = state.autoOpenSource; state.autoOpenSource = null;
       setTimeout(function () { openExpertModal(src); }, 40);
@@ -1874,10 +1985,10 @@
     if (act === 'clear-file') { e.stopPropagation(); state.file = null; state.analysis = null; render(); toast('已清除本机解析结果。'); return; }
     if (act === 'pick-file') { onPickFile(); return; }
     if (act === 'open-expert') { openExpertModal(t.getAttribute('data-source') || 'pems'); return; }
-    if (act === 'studio-advanced') { openExpertModal('studio'); return; }
+    if (act === 'studio-advanced') { openStudioAdvanced(t.getAttribute('data-file') || state.studioFile || 'pdf'); return; }
     if (act === 'studio-to-decision') {
       if (!window.YutaiStudio) { toast('文件研判看板未加载。'); return; }
-      var sc = window.YutaiStudio.decisionCandidate();
+      var sc = window.YutaiStudio.decisionCandidate(t.getAttribute('data-file') || state.studioFile || 'pdf');
       var scArr = [];
       try { scArr = JSON.parse(localStorage.getItem(LS_CAND) || '[]'); } catch (e) {}
       if (!Array.isArray(scArr)) scArr = [];
@@ -1894,7 +2005,7 @@
     if (act === 'open-request') { var id0 = t.getAttribute('data-id'); if (id0) location.hash = '#/waiting/' + encodeURIComponent(id0); return; }
     if (act === 'back-source') {
       var s = t.getAttribute('data-source');
-      if (s === 'studio') { if (location.hash === '#/studio/expert') render(); else location.hash = '#/studio/expert'; }
+      if (s === 'studio') { var sb = '#/studio/expert/' + (state.studioFile || 'pdf'); if (location.hash === sb) render(); else location.hash = sb; }
       else if (s === 'file' && state.analysis) { if (location.hash === '#/file') render(); else location.hash = '#/file'; }
       else { state.focus = state.focus || 'flow'; if (location.hash === '#/pems') render(); else location.hash = '#/pems'; }
       return;
@@ -1902,7 +2013,7 @@
     if (act === 'withdraw-request') {
       var id1 = t.getAttribute('data-id');
       var rq = findRequest(id1);
-      if (rq && rq.transport === 'relay' && rq.status === 'accepted') { toast('凌哥已接单、云端正在分析，暂不能撤回。'); return; }
+      if (rq && rq.transport === 'relay' && rq.status === 'accepted') { toast(rq.source === 'studio' ? '正在回复，暂不能撤回。' : '凌哥已接单、云端正在分析，暂不能撤回。'); return; }
       if (rq && rq.transport === 'relay' && rq.remoteId && rq.status === 'pending') {
         var cfgW = relayCfg();
         if (cfgW) fetch(cfgW.url + '/api/relay/expert/requests/' + encodeURIComponent(rq.remoteId) + '/withdraw', { method: 'POST', headers: relayHeaders(true), body: '{}' }).catch(function () {});
@@ -1910,8 +2021,8 @@
       if (state.pollingId === id1) stopPolling();
       removeRequest(id1);
       updateTopbar();
-      toast('已撤回请求，未扣次数。');
-      if (rq && rq.source === 'studio') location.hash = '#/studio/expert';
+      toast(rq && rq.source === 'studio' ? '已撤回问题。' : '已撤回请求，未扣次数。');
+      if (rq && rq.source === 'studio') location.hash = '#/studio/expert/' + (rq.fileId || state.studioFile || 'pdf');
       else if (rq && rq.source === 'file' && state.analysis) location.hash = '#/file';
       else if (location.hash === '#/pems') render(); else location.hash = '#/pems';
       return;
@@ -1920,7 +2031,7 @@
       var id2 = t.getAttribute('data-id');
       var rq2 = findRequest(id2);
       if (!rq2) return;
-      if (rq2.transport === 'relay' && rq2.status === 'accepted') { toast('凌哥已接单、云端正在分析，暂不能改问题。'); return; }
+      if (rq2.transport === 'relay' && rq2.status === 'accepted') { toast(rq2.source === 'studio' ? '正在回复，暂不能修改问题。' : '凌哥已接单、云端正在分析，暂不能改问题。'); return; }
       if (rq2.transport === 'relay' && rq2.remoteId && rq2.status === 'pending') {
         var cfgE = relayCfg();
         if (cfgE) fetch(cfgE.url + '/api/relay/expert/requests/' + encodeURIComponent(rq2.remoteId) + '/withdraw', { method: 'POST', headers: relayHeaders(true), body: '{}' }).catch(function () {});
@@ -1929,6 +2040,13 @@
       var src2 = rq2.source;
       removeRequest(id2);
       updateTopbar();
+      if (src2 === 'studio') {
+        var sf2 = rq2.fileId || 'pdf';
+        var sh2 = '#/studio/expert/' + sf2;
+        if (location.hash === sh2) render(); else location.hash = sh2;
+        setTimeout(function () { openStudioAdvanced(sf2, rq2.questions || []); }, 80);
+        return;
+      }
       state.autoOpenSource = src2 === 'studio' ? 'studio' : (src2 === 'file' && state.analysis ? 'file' : 'pems');
       var target = src2 === 'studio' ? '#/studio/expert' : (src2 === 'file' && state.analysis ? '#/file' : '#/pems');
       if (location.hash === target) render(); else location.hash = target;
@@ -1948,7 +2066,7 @@
       var q = t.getAttribute('data-text') || '';
       if (!q) return;
       if (state.reportSource === 'studio') {
-        openExpertModal('studio', '关于「' + ((state.report && state.report.question) || '李国强工作室三季报') + '」的追问：' + q);
+        openStudioAdvanced((state.reportMeta && state.reportMeta.fileId) || state.studioFile || 'pdf', [q]);
       } else if (state.reportSource === 'file' && state.analysis) {
         openExpertModal('file', '关于「' + ((state.report && state.report.question) || '这份文件') + '」的追问：' + q);
       } else {
@@ -1970,6 +2088,7 @@
   });
 
   document.addEventListener('input', function (e) {
+    if (e.target && e.target.id && e.target.id.indexOf('stAsk') === 0) { updateStudioAskState(); return; }
     if (e.target && e.target.id === 'ypHunch') {
       state.hunch = e.target.value;
       try { localStorage.setItem(LS_HUNCH, state.hunch); } catch (err) {}
