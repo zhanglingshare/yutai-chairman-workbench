@@ -1612,6 +1612,7 @@
       if (!rq) { location.hash = '#/home'; return; }
       if (rq.status === 'done' && rq.result) {
         state.report = rq.result;
+        state.reportSource = rq.source || 'pems';
         state.reportMeta = { demo: !!rq.result.demo, tab: (rq.result.demo ? (route.tab || 'summary') : 'summary'), id: rq.id };
         html = reportHtml(rq.result, state.reportMeta);
         title = '专家报告';
@@ -1622,6 +1623,7 @@
     } else if (route.name === 'demo') {
       var dreport = buildDemoReport();
       state.report = dreport;
+      state.reportSource = 'pems';
       state.reportMeta = { demo: true, tab: route.tab || 'summary', id: '' };
       html = reportHtml(dreport, state.reportMeta);
       title = '专家报告示例';
@@ -1866,7 +1868,11 @@
     if (act === 'ask-chip') {
       var q = t.getAttribute('data-text') || '';
       if (!q) return;
-      openExpertModal('pems', '关于「8F 能耗账」的追问：' + q);
+      if (state.reportSource === 'file' && state.analysis) {
+        openExpertModal('file', '关于「' + ((state.report && state.report.question) || '这份文件') + '」的追问：' + q);
+      } else {
+        openExpertModal('pems', '关于「8F 能耗账」的追问：' + q);
+      }
       return;
     }
   });
