@@ -218,13 +218,6 @@
 .st-act b{display:block;font-size:9.6px;line-height:1.5;color:#e3eef5;font-weight:550}
 .st-act span{display:block;margin-top:2px;font-size:8.1px;color:#6f8597}
 .st-act span em{font-style:normal;color:#8cdcf2}
-.st-to06{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;border:1px solid rgba(98,210,240,.16);background:linear-gradient(100deg,rgba(20,40,52,.42),rgba(12,20,30,.78))}
-.st-to06 div{flex:1;min-width:0}
-.st-to06 b{display:block;font-size:9.8px;color:#dcebf4;font-weight:600}
-.st-to06 span{display:block;margin-top:2px;font-size:8.4px;color:#7f96a7;line-height:1.5}
-.st-to06-btn{flex:none;height:30px;padding:0 11px;border-radius:8px;border:1px solid rgba(98,210,240,.3);background:rgba(98,210,240,.09);color:#b7e5f3;font-size:9px;font-weight:600;font-family:inherit;white-space:nowrap}
-.st-to06-btn:hover{background:rgba(98,210,240,.14);color:#d3eff9}
-.st-to06-btn:disabled{opacity:.6;cursor:default}
 .st-evbox{padding-bottom:7px}
 .st-evi{padding:8px 10px;margin:0 8px 6px;border:1px solid rgba(139,184,216,.11);border-radius:9px;background:rgba(255,255,255,.017)}
 .st-evi:last-child{margin-bottom:0}

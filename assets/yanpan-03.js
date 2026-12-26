@@ -9,7 +9,6 @@
 
   var LS_REQ = 'yutai_yanpan_requests_v1';
   var LS_HUNCH = 'yutai_yanpan_hunch_v1';
-  var LS_CAND = 'yutai_yanpan_decision_candidates_v1';
   var RELAY_DEFAULT = { url: 'https://svbe9spn1dmdam37g1l48.apigateway-cn-beijing.volceapi.com', key: 'ytc_4hGNFuauOGdQXxedBglo8jV-' };
 
   var state = {
@@ -913,7 +912,7 @@
       oneThing: { title: '批一次 7 天<br>“可信底座”核查', reason: '不批任何改造预算；7 天后账能对上，再研究节能。' },
       steps: [
         { n: '0', title: '核清账、补盲区', time: '3–7 天 · 现在', desc: '核 4 项口径；先修采集器1；验证消防联动与电池压差。', gate: '门槛：能流误差≤5% · 关键回路可视', active: true },
-        { n: '1', title: '先保安全', time: '1–2 周', desc: '处理电表盲区、电池压差；有真缺陷立即转 06。', gate: '门槛：安全项无红线再往下走' },
+        { n: '1', title: '先保安全', time: '1–2 周', desc: '处理电表盲区、电池压差；有真缺陷先停机保安全。', gate: '门槛：安全项无红线再往下走' },
         { n: '2', title: '低成本节能', time: '2–6 周', desc: '评估备用电源轻载、空调启停、夜间待机负载。', gate: '门槛：电费/PUE 改善且安全不倒退' },
         { n: '3', title: '再谈改造', time: '1–3 个月 · 可选', desc: '前两步还不够，才评估是否买设备、换电池。', gate: '停止：账没核清，不进这一步' }
       ],
@@ -922,7 +921,7 @@
         { no: '02', label: '数在跳：', text: 'PUE 今晚从 ' + fmt(c.pueNow) + ' 跳到 ' + fmt(c.pueLatest) + '，拿任何单点算节能都不稳。' },
         { no: '03', label: '有盲区：', text: '1F ' + c.metersTotal + ' 只表 ' + c.metersOffline + ' 只离线' + (c.maxCol ? '，' + c.maxCol.count + ' 只挂在' + c.maxCol.name : '') + '；先修它收益最大。' }
       ],
-      stop: '核完表计若发现数据其实准确 → 问题变成真实损耗，改走设备排查；若发现电池真缺陷 → 立即转 06 安全拍板，先别节能。',
+      stop: '核完表计若发现数据其实准确 → 问题变成真实损耗，改走设备排查；若发现电池真缺陷 → 先停机保安全，另行处理，先别节能。',
       chips: ['最怕什么反证？', '凭什么先修采集器1？', '不做事会怎样？', '如果预算只够一件事？'],
       footcards: [
         { k: '谁牵头', b: '信息部 + 生产工程部', s: '联合核口径，不让单一部门自证' },
@@ -959,7 +958,7 @@
           '<div class="eyebrow">03 研判室 · 老板的研究桌</div>' +
           '<div class="h1">今天想弄明白<br>哪件事？</div>' +
           '<div class="sub">您不用懂模型。先看事实，再听人话结论，<br>最后自己拍板。</div>' +
-          '<div class="s1-steps"><div class="s1-step"><i>1</i>先看事实</div><div class="arr">→</div><div class="s1-step"><i>2</i>请专家研判</div><div class="arr">→</div><div class="s1-step"><i>3</i>转 06 拍板</div></div>' +
+          '<div class="s1-steps"><div class="s1-step"><i>1</i>先看事实</div><div class="arr">→</div><div class="s1-step"><i>2</i>请专家研判</div><div class="arr">→</div><div class="s1-step"><i>3</i>自己判断</div></div>' +
         '</div>' +
         (pending ? '<button type="button" class="pending-banner" data-act="open-request" data-id="' + esc(pending.id) + '"><span class="dot" style="background:var(--amber)"></span><span><b>有 1 件专家请求在等凌哥响应</b> · 点击查看进度</span><span style="margin-left:auto">→</span></button>' : '') +
         studioBannerHtml() +
@@ -1598,13 +1597,13 @@
     return realStrip +
       '<div class="verdict-grid">' +
         '<div class="card verdict"><div class="label"><span class="dot" style="background:var(--cyan)"></span>专家判断</div><h3>' + reportTitleHtml(r) + '</h3><p>' + esc(r.verdictSub) + '</p><div class="conf"><span>判断可信度</span><b>' + esc(r.confidence) + '</b><span>· 依据：' + esc(r.confidenceNote) + '</span>' + (r.snapshot ? '<span>· ' + esc(r.snapshot) + '</span>' : '') + '</div></div>' +
-        '<div class="card one-thing"><div><div class="label">如果今天只做一件事</div><div class="big">' + reportOneThingHtml(r) + '</div><div class="reason">' + esc((r.oneThing && r.oneThing.reason) || '') + '</div></div><button type="button" class="btn gold" data-act="to-decision">转成 06 候选 <span style="font-size:15px">→</span></button></div>' +
+        '<div class="card one-thing"><div><div class="label">如果今天只做一件事</div><div class="big">' + reportOneThingHtml(r) + '</div><div class="reason">' + esc((r.oneThing && r.oneThing.reason) || '') + '</div></div></div>' +
       '</div>' +
       '<div class="report-mid">' +
         '<div class="card path-panel"><div class="panel-h"><h3>建议先走这几步</h3><span class="note">每一步都有门槛，不是一口气全干</span></div><div class="path-steps">' + steps + '</div></div>' +
         '<div class="right-stack"><div class="card why"><h3>为什么这么看</h3>' + reasons + '</div><div class="card stop"><h4>什么情况下要停 / 改道</h4><p>' + esc(r.stop) + '</p></div></div>' +
       '</div>' +
-      '<div class="report-bottom"><div class="ask-chips"><span class="lab">还想追问：</span>' + chips + '</div><div class="footnote">' + (source === 'studio' ? '以上为专家分析结果与建议；所有建议只读，拍板仍在 06 今日拍板。' : '以上为专家分析结果与建议；算法与模型在火山引擎云端运行，本机不留存。<br>所有建议只读，拍板仍在 06 今日拍板。') + '</div></div>' +
+      '<div class="report-bottom"><div class="ask-chips"><span class="lab">还想追问：</span>' + chips + '</div><div class="footnote">' + (source === 'studio' ? '以上为专家分析结果与建议；所有建议只读，研判止于 03，是否拍板由老板另行决定。' : '以上为专家分析结果与建议；算法与模型在火山引擎云端运行，本机不留存。<br>所有建议只读，研判止于 03，是否拍板由老板另行决定。') + '</div></div>' +
       '<div class="report-footcards">' + cards + '</div>';
   }
 
@@ -1614,7 +1613,7 @@
       '<div class="s5-grid">' +
         '<div class="card path-panel" style="padding-bottom:13px"><div class="panel-h"><h3>三条路，先挑哪条</h3><span class="note">推荐“先核账再节能”</span></div>' +
           '<div class="path-cards">' +
-            '<div class="pcard recommend"><div class="pc-top"><h4>先核账，再节能</h4><span class="tag green">推荐</span></div><div class="row"><span>周期</span><b>先 7 天 + 2–6 周</b></div><div class="row"><span>先投入</span><b>低</b></div><div class="row"><span>大概结果</span><b>先堵漏洞，再省电费</b></div><div class="gate"><b>门槛：</b>能流误差≤5% 才进下一步；<br><b>停止：</b>发现真缺陷先转 06。</div></div>' +
+            '<div class="pcard recommend"><div class="pc-top"><h4>先核账，再节能</h4><span class="tag green">推荐</span></div><div class="row"><span>周期</span><b>先 7 天 + 2–6 周</b></div><div class="row"><span>先投入</span><b>低</b></div><div class="row"><span>大概结果</span><b>先堵漏洞，再省电费</b></div><div class="gate"><b>门槛：</b>能流误差≤5% 才进下一步；<br><b>停止：</b>发现真缺陷先停机保安全，另行处理。</div></div>' +
             '<div class="pcard"><div class="pc-top"><h4>直接上改造</h4><span class="tag red">不推荐</span></div><div class="row"><span>周期</span><b>4–12 周</b></div><div class="row"><span>先投入</span><b>高</b></div><div class="row"><span>大概结果</span><b>可能白花：账没核清</b></div><div class="gate"><b>风险：</b>节省算不准，改造后也说不清有没有效。</div></div>' +
             '<div class="pcard"><div class="pc-top"><h4>先不动</h4><span class="tag plain">备选</span></div><div class="row"><span>周期</span><b>—</b></div><div class="row"><span>先投入</span><b>0</b></div><div class="row"><span>大概结果</span><b>盲区继续在</b></div><div class="gate"><b>风险：</b>账继续对不上，后面每笔投入都缺依据。</div></div>' +
           '</div>' +
@@ -1633,8 +1632,8 @@
         '</div>' +
       '</div>' +
       '<div class="s5-bottom"><div class="plain-card"><h4>什么时候不能算</h4><p>如果历史曲线、电价、改造单价没齐，本页只显示“证据不足，先补数据”，不画概率图、不给假精确的数字。</p></div><div class="plain-card goldbox"><h4>什么会推翻这个判断</h4><p>如果核账后发现 8F 计量本来就准，那么“先核账”的价值下降，问题转向真实损耗；专家会要求改走设备排查路径。</p></div></div>' +
-      '<div class="s5-steps"><div class="card pnext"><div class="pn2">第 1 步 · 现在</div><b>7 天内：核 4 项口径</b><span>先修采集器1；交出一张能流对账表和电表离线清单。</span></div><div class="card pnext"><div class="pn2">第 2 步 · 7 天后</div><b>达标才往下走</b><span>能流误差≤5%、采集器1恢复、关键回路可视；否则先整改。</span></div><div class="card pnext gold"><div class="pn2">第 3 步 · 再回 03</div><b>带着同一口径复核</b><span>专家按新数据重算；结论站得住，再转 06 拍板花预算。</span></div></div>' +
-      '<div class="s6-bottom"><div class="footnote">示例：正式报告的区间与结论由火山引擎专家引擎按真实数据计算，本机不留算法与参数。</div><div style="display:flex;gap:8px"><button type="button" class="btn ghost" data-act="report-tab" data-tab="summary" data-demo="' + (r.demo ? '1' : '0') + '">回到结论</button><button type="button" class="btn gold" data-act="to-decision">转成 06 候选 →</button></div></div>';
+      '<div class="s5-steps"><div class="card pnext"><div class="pn2">第 1 步 · 现在</div><b>7 天内：核 4 项口径</b><span>先修采集器1；交出一张能流对账表和电表离线清单。</span></div><div class="card pnext"><div class="pn2">第 2 步 · 7 天后</div><b>达标才往下走</b><span>能流误差≤5%、采集器1恢复、关键回路可视；否则先整改。</span></div><div class="card pnext gold"><div class="pn2">第 3 步 · 再回 03</div><b>带着同一口径复核</b><span>专家按新数据重算；结论站得住，再由老板决定是否花预算。</span></div></div>' +
+      '<div class="s6-bottom"><div class="footnote">示例：正式报告的区间与结论由火山引擎专家引擎按真实数据计算，本机不留算法与参数。</div><div style="display:flex;gap:8px"><button type="button" class="btn ghost" data-act="report-tab" data-tab="summary" data-demo="' + (r.demo ? '1' : '0') + '">回到结论</button></div></div>';
   }
 
   function reportMechanismHtml(r) {
@@ -1896,39 +1895,6 @@
     });
   }
 
-  /* ---------- 转 06 候选（本机留痕 + 复制要点） ---------- */
-  function toDecisionCandidate() {
-    var r = state.report || buildDemoReport();
-    var real = !r.demo;
-    var fc0 = real && r.footcards && r.footcards[0] ? r.footcards[0] : null;
-    var st0 = real && r.steps && r.steps[0] ? r.steps[0] : null;
-    var cand = {
-      id: 'YP-CAND-' + Date.now(),
-      createdAt: new Date().toISOString(),
-      title: (real ? stripTags(r.oneThing && r.oneThing.title) : '批准一次 7 天“可信底座”核查（来自 03 研判室 · 示例）') || '来自 03 研判室的专家建议',
-      ask: real ? (r.verdictSub || r.question) : '批准信息部 + 生产工程部联合开展 7 天能流口径核查；先核账、补电表盲区，不批改造预算。',
-      owner: (fc0 && fc0.b) || '信息部 + 生产工程部',
-      deadline: (st0 && st0.time) || '7 天',
-      success: (st0 && st0.gate) || '能流误差≤5%；采集器1恢复；关键回路可视。',
-      stop: r.stop || '发现电池真缺陷立即转 06 安全拍板；账没核清不进节能改造。',
-      source: r.question,
-      demo: !!r.demo
-    };
-    var arr = [];
-    try { arr = JSON.parse(localStorage.getItem(LS_CAND) || '[]'); } catch (e) {}
-    if (!Array.isArray(arr)) arr = [];
-    arr.unshift(cand);
-    try { localStorage.setItem(LS_CAND, JSON.stringify(arr.slice(0, 20))); } catch (e) {}
-    var brief = '【06 候选草稿】' + cand.title + '\n建议：' + cand.ask + '\n牵头：' + cand.owner + '\n时限：' + cand.deadline + '\n过关：' + cand.success + '\n停止：' + cand.stop;
-    var copied = false;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      try { navigator.clipboard.writeText(brief); copied = true; } catch (e) {}
-    }
-    toast('已记为 06 候选草稿（本机留痕）' + (copied ? '并复制交办要点' : '') + '；最终以 06 今日拍板确认为准。');
-    var btns = $$('[data-act="to-decision"]');
-    btns.forEach(function (b) { if (b.textContent.indexOf('转成 06 候选') === 0) { b.disabled = true; b.textContent = '已记为 06 候选 ✓'; } });
-  }
-
   /* ---------- 事件 ---------- */
   function onPickFile() {
     var input = $('#ypFileInput');
@@ -1986,21 +1952,6 @@
     if (act === 'pick-file') { onPickFile(); return; }
     if (act === 'open-expert') { openExpertModal(t.getAttribute('data-source') || 'pems'); return; }
     if (act === 'studio-advanced') { openStudioAdvanced(t.getAttribute('data-file') || state.studioFile || 'pdf'); return; }
-    if (act === 'studio-to-decision') {
-      if (!window.YutaiStudio) { toast('文件研判看板未加载。'); return; }
-      var sc = window.YutaiStudio.decisionCandidate(t.getAttribute('data-file') || state.studioFile || 'pdf');
-      var scArr = [];
-      try { scArr = JSON.parse(localStorage.getItem(LS_CAND) || '[]'); } catch (e) {}
-      if (!Array.isArray(scArr)) scArr = [];
-      scArr.unshift(sc);
-      try { localStorage.setItem(LS_CAND, JSON.stringify(scArr.slice(0, 20))); } catch (e) {}
-      var scBrief = '【06 候选草稿】' + sc.title + '\n建议：' + sc.ask + '\n牵头：' + sc.owner + '\n时限：' + sc.deadline + '\n过关：' + sc.success + '\n停止：' + sc.stop;
-      var scCopied = false;
-      if (navigator.clipboard && navigator.clipboard.writeText) { try { navigator.clipboard.writeText(scBrief); scCopied = true; } catch (e) {} }
-      toast('已记为 06 候选草稿（本机留痕）' + (scCopied ? '并复制交办要点' : '') + '；最终以 06 今日拍板确认为准。');
-      t.disabled = true; t.textContent = '已记为 06 候选 ✓';
-      return;
-    }
     if (act === 'expert-confirm') { submitExpertRequest(); return; }
     if (act === 'open-request') { var id0 = t.getAttribute('data-id'); if (id0) location.hash = '#/waiting/' + encodeURIComponent(id0); return; }
     if (act === 'back-source') {
@@ -2061,7 +2012,6 @@
       else location.hash = '#/report/' + encodeURIComponent(t.getAttribute('data-id') || '') + '/' + tab;
       return;
     }
-    if (act === 'to-decision') { toDecisionCandidate(); return; }
     if (act === 'ask-chip') {
       var q = t.getAttribute('data-text') || '';
       if (!q) return;

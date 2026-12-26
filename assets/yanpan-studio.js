@@ -557,7 +557,6 @@
       '</div>' +
       '<div class="st-sechead c3"><span class="sn">→</span><b>建议动作</b><span>从本份材料到督办：每条都能回原文</span></div>' +
       '<div class="st-card"><div class="st-actgrid">' + acts + '</div></div>' +
-      '<div class="st-to06"><div><b>分析已完成，是否进入拍板？</b><span>以上只是基于本份材料的建议。老板确认后，才把建议转 06「今日拍板」候选；系统不自动派发、不控制设备。</span></div><button type="button" class="st-to06-btn" data-act="studio-to-decision" data-file="' + f.id + '">转为 06 拍板候选 →</button></div>' +
       '</div>' +
       '<aside class="st-col"><div class="st-lead" style="margin-bottom:6px"><h2>证据链</h2><span>每句结论可回查本份原文</span></div>' +
         '<div class="st-card st-evbox"><div style="padding:7px 0 0">' + ev + '</div><div class="st-evextra"><b>证据边界：</b>' + esc(c.boundary) + '</div></div>' +
@@ -582,7 +581,7 @@
       tabsHtml(tab, f.id) + body + '</div>';
   }
 
-  /* ---------- 单份材料的 scope / 问题 / 06 候选 ---------- */
+  /* ---------- 单份材料的 scope / 问题 ---------- */
   function scope(fileId) {
     var f = fileOf(fileId);
     if (f.id === 'pdf') {
@@ -631,42 +630,6 @@
     return '关于《' + f.name + '》，请回答以下问题：1. 最关键的问题是什么？2. 可能原因和影响是什么？3. 先做什么？';
   }
 
-  function decisionCandidate(fileId) {
-    var f = fileOf(fileId);
-    var map = {
-      pdf: {
-        title: '暂停低毛利联网硬件项目审批，成立回款专项（来自 03 研判室 · 经营分析报告）',
-        ask: '先守报价底线：暂停低毛利联网硬件项目审批并重算标准报价底线；同时成立回款专项，90 天以上账龄逐户清理、周报闭环。',
-        owner: '总经理/财务负责人 + 销售负责人',
-        success: '低毛利硬件项目暂缓；90 天以上应收清单逐户有回款计划；周报可追踪。',
-        stop: '若发现回款或毛利口径与原始报告不一致，先核账再继续；本页为示例数据，需以真实原件复算后拍板。'
-      },
-      xlsx: {
-        title: '冻结非预算费用，按回款重排现金计划（来自 03 研判室 · 财务明细）',
-        ask: '冻结非预算费用，销售费用超支 420 万逐项说明；销售费用按项目核算，未立项不报销；应收账龄周报同步压降回款周期。',
-        owner: '财务负责人 + 销售负责人',
-        success: '非预算费用暂停支出；销售费用超支逐项有说明；应收账龄周报可追踪。',
-        stop: '若费用归属或预算口径与财务明细不一致，先核账再继续；本页为示例数据，需以真实原件复算后拍板。'
-      },
-      docx: {
-        title: '4 项逾期待办本周销号，待办全部补截止日（来自 03 研判室 · 例会纪要）',
-        ask: '本周销号 4 项逾期：回款 3 项、供应链 1 项；待办台账红黄绿，周会只看逾期与本周到期；4 项未写截止日的待办全部补日期和责任人。',
-        owner: '总经理办 + 销售/交付/供应链负责人',
-        success: '4 项逾期逐项给出完成日期；18 项待办全部有责任人和截止日；周会可追踪。',
-        stop: '若待办状态或责任人以纪要原文为准不一致，先核对纪要再继续；本页为示例数据，需以真实原件确认后拍板。'
-      }
-    };
-    var m = map[f.id];
-    return {
-      id: 'YP-CAND-' + Date.now(),
-      createdAt: new Date().toISOString(),
-      title: m.title, ask: m.ask, owner: m.owner, deadline: '30 天',
-      success: m.success, stop: m.stop,
-      source: '李国强工作室 · ' + f.name + '（示例数据）',
-      demo: true
-    };
-  }
-
   function fileInfo(fileId) {
     var f = fileOf(fileId);
     return { id: f.id, name: f.name, ext: f.ext, meta: f.meta, placeholders: f.placeholder.slice() };
@@ -674,7 +637,7 @@
   function defaultFile() { return 'pdf'; }
 
   window.YutaiStudio = {
-    html: html, scope: scope, question: question, decisionCandidate: decisionCandidate,
+    html: html, scope: scope, question: question,
     fileInfo: fileInfo, defaultFile: defaultFile
   };
 })();
