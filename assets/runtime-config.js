@@ -7,5 +7,6 @@ window.YUTAI_RUNTIME = window.YUTAI_RUNTIME || {
   relayClientKey: "ytc_4hGNFuauOGdQXxedBglo8jV-", // 公开客户端标识，仅用于向中转下发只读巡检任务；不含任何内网凭据
   dataBase: "data/",            // 静态演示数据目录
   readOnly: true,
+  talentIntranet: { enabled: false, endpoint: "", allowSameOrigin: false }, // 08 页人力资源上传：仅本机/内网部署时注入；公开仓库不写内网地址与凭据
   trial: null                   // { tenantId, days, endsAt, inviteRequired, dailyCallLimit, totalBudget }
 };
