@@ -2,6 +2,14 @@
 
 只读、可演示的董事长工作台前端。客户页面只呈事实、证据、选项与回执；不展示内部方法、算法、模型路由与客户配置。
 
+## 操作演示
+
+[![李国强工作台操作演示](assets/demo/workbench-demo-poster.jpg)](https://zhanglingshare.github.io/yutai-chairman-workbench/assets/demo/workbench-demo.mp4)
+
+- [在线播放操作演示（约 77 秒，1080p 字幕版）](https://zhanglingshare.github.io/yutai-chairman-workbench/assets/demo/workbench-demo.mp4)
+- 仓库内文件：[assets/demo/workbench-demo.mp4](assets/demo/workbench-demo.mp4)
+- 演示路线：统一登录 → 00 指挥中心 → 01 晨报 → 03 研判室 → 06 今日拍板（含预览交办单）。画面全部来自本地公开演示站，使用 `DEMO · 示范数据`，不含真实 PEMS 快照、内网模型地址或客户数据。
+
 ## 页面
 
 - VANO 公共产品门户（无需登录）：https://zhanglingshare.github.io/yutai-chairman-workbench/000.html （展示 VANO 理念、当下功能结构与双 01 身份关系；不提供工作台入口，不含企业数据）
