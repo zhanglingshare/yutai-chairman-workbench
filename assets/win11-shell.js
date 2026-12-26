@@ -9,7 +9,6 @@
   else if (path.indexOf('yanpan') === 0) page = 'yanpan';
   else if (path.indexOf('ai-test') === 0) page = 'ai-test';
   else if (path.indexOf('strategy') === 0) page = 'strategy';
-  else if (path.indexOf('talent') === 0) page = 'talent';
   else if (path.indexOf('decision') === 0) page = 'decision';
   else if (path.indexOf('profile') === 0) page = 'profile';
   document.documentElement.classList.add('w11');
@@ -25,7 +24,6 @@
     ['03 研判室','yanpan.html','bars','main'],
     ['04 AI测试','ai-test.html','ai','main'],
     ['05 战略决策','strategy.html','trend','main'],
-    ['08 未来战略需要什么人','talent.html','trend','main'],
     ['06 决策建议','decision.html','check','main'],
     ['07 园区实况','07.html','factory','main']
   ] : [
@@ -36,8 +34,7 @@
     ['02 技术观察','observe.html','observe','pro'],
     ['03 研判室','yanpan.html','bars','pro'],
     ['04 AI能力验收','ai-test.html','ai','pro'],
-    ['05 战略研究','strategy.html','trend','pro'],
-    ['08 未来战略需要什么人','talent.html','trend','pro']
+    ['05 战略研究','strategy.html','trend','pro']
   ];
   var icons = {
     home:'<path d="M4 10.6 12 4l8 6.6V20H4v-9.4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 20v-6h5v6" stroke="currentColor" stroke-width="1.6"/>',
