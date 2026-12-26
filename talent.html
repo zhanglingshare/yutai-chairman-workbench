@@ -3,15 +3,36 @@
 <head>
 <script src="assets/auth-gate.js"></script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="宇泰高科云谷董事长工作台 · 08 未来战略需要什么人：从未来战略拆关键角色、岗位任务与人才供给，内网 AI 给出用人候选，老板拍板；人力资源文件仅限内网 AI 分析。">
-<title>宇泰高科云谷 · 宇泰李国强工作台 · 08 未来战略需要什么人</title>
+<meta name="theme-color" content="#050910">
+<meta name="description" content="宇泰高科云谷董事长工作台 · 08 未来人才模型：先用未来战略与行业推演定未来人才模型，再上传宇泰人力资源文件，由内网 AI 生成岗位达成度；文件只进内网 AI，原件不出内网。">
+<title>宇泰高科云谷 · 宇泰李国强工作台 · 08 未来人才模型</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="assets/talent.css?v=20261226a">
+<link rel="stylesheet" href="assets/talent.css?v=20261226b">
 <script src="assets/runtime-config.js"></script>
 </head>
-<body class="page-08">
+<body class="page-08 view-empty">
+
+<!-- 手机端独立头部与页面切换 -->
+<div class="m-top">
+  <div class="m-header">
+    <div class="mh-brand">
+      <span class="brand-mark" aria-hidden="true">宇</span>
+      <div><b>宇泰高科云谷</b><span>董事长工作台 · 李国强</span></div>
+    </div>
+    <span class="mh-pill"><i></i>只读 · 老板拍板</span>
+  </div>
+  <nav class="m-tabs" aria-label="手机页面切换">
+    <a href="index.html">00 指挥</a>
+    <a href="brief.html">01 晨报</a>
+    <a href="decision.html">06 拍板</a>
+    <a href="07.html">07 园区</a>
+    <a href="yanpan.html">03 研判</a>
+    <a class="on" href="talent.html" aria-current="page">08 人才模型</a>
+    <a href="profile.html">画像</a>
+  </nav>
+</div>
 
 <div class="app">
   <aside class="side" aria-label="工作台导航">
@@ -30,30 +51,27 @@
       <a href="yanpan.html"><i>03</i>03 研判室</a>
       <a href="ai-test.html"><i>04</i>04 AI 能力验收</a>
       <a href="strategy.html"><i>05</i>05 战略研究</a>
-      <a class="on" href="talent.html" aria-current="page"><i>08</i>08 未来战略需要什么人</a>
+      <a class="on" href="talent.html" aria-current="page"><i>08</i>08 未来人才模型</a>
       <div class="nav-label">董事长</div>
-      <a href="profile.html"><i>002</i>李国强画像</a>
+      <a href="profile.html"><i>ID</i>李国强画像</a>
     </nav>
     <div class="side-spacer"></div>
     <div class="side-note">
       <div class="sn-top"><i></i>内网 AI 已核对</div>
-      <p>GLM-4.5-Air 拆战略与任务，Embed 检索真实证据，Qwen3-Coder 核对数字与来源；上传的人力资源文件只走内网 AI，不外发云端。</p>
+      <p>GLM-4.5-Air 拆战略与岗位，Embed 检索证据，Qwen3-Coder 核对数字与来源；上传的人力资源文件只进内网 AI，不外发云端。</p>
     </div>
-    <div class="side-mini">
-      <div><b>第二层再分三入口</b>企业内训 · 人才招聘 · 跨学科人才连接<br>共用同一套「任务 × 证据 × 适配」底座</div>
-    </div>
-    <div class="side-user" style="border-top:1px solid rgba(255,255,255,.06);padding-top:10px;margin-top:8px">
-      <div style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(99,213,244,.12);border:1px solid rgba(99,213,244,.35);color:#bfeaf8;font-size:12px;font-weight:700">李</div>
+    <div class="side-user">
+      <div class="avatar">李</div>
       <div><b>李国强</b><span>董事长 · 宇泰高科</span></div>
     </div>
   </aside>
 
   <main class="main">
     <div class="topbar">
-      <div class="crumb">董事长工作台<i></i><b>08 未来战略需要什么人</b></div>
+      <div class="crumb">董事长工作台<i></i><span>08 未来人才模型</span><i></i><b id="crumbMode">未上传 · 待盘点</b></div>
       <div class="pills">
         <span class="pill"><i></i>内网 AI 已核对 · GLM-4.5-Air / Qwen3-Coder / Embed</span>
-        <span class="pill gold"><i></i>示例数据 · 待上传宇泰文件</span>
+        <span class="pill gold" id="topBadge"><i></i>待上传宇泰人力资源文件</span>
         <span class="pill">只读 · 老板拍板</span>
       </div>
     </div>
@@ -61,269 +79,293 @@
     <div class="content">
       <section class="hero">
         <div>
-          <div class="eyebrow">未来战略 · 人才需求推演</div>
-          <h1>未来战略，<em>到底需要什么人？</em></h1>
-          <p>不是先看谁优秀，而是先说清要打什么仗、要什么结果，再看谁能接住、缺什么、怎么补、怎么连接。</p>
+          <div class="eyebrow">未来人才 · 模型与岗位达成度</div>
+          <h1>未来战略，需要<em>什么样的未来人才？</em></h1>
+          <p class="empty-only">先用战略与行业推演定「未来人才模型」，再上传宇泰人力资源文件，由内网 AI 盘出「岗位达成度」——没有宇泰数据，不编造宇泰结论。</p>
+          <p class="demo-only">示例：按未来人才模型对齐宇泰人力资源文件，内网 AI 输出数量 / 能力 / 结构 / 接续四维达成度，以及缺口与补法。以下为示例数据，非宇泰真实人力。</p>
         </div>
         <div class="hero-right">
-          <b>不是简历库 · 是战略人才需求图</b>
-          <span>先定事，再看人；适配是关系，不是固定标签</span>
+          <div class="seg" role="tablist" aria-label="当前数据状态">
+            <button class="on" type="button" data-view="empty" role="tab" aria-selected="true">未上传 · 待盘点</button>
+            <button type="button" data-view="demo" role="tab" aria-selected="false">上传后 · 示例结果</button>
+          </div>
+          <span class="seg-note" id="segNote">当前：未上传 · 不编造任何宇泰人数与达成度</span>
         </div>
       </section>
 
       <section class="battle">
-        <div class="battle-label"><b>未来 3 年，您要打的战略仗</b></div>
-        <button class="chip on" data-strategy="token">工业可信 Token 卡位</button>
-        <button class="chip" data-strategy="ai">AI 进制造流程</button>
-        <button class="chip" data-strategy="data">区域产业数据变现</button>
-        <button class="chip" data-strategy="gov">政企项目落地</button>
-        <button class="chip" data-strategy="global">海外市场拓展</button>
-        <div class="battle-right">
-          <div class="battle-hint">点选战略 → 关系图收敛到人</div>
-          <button class="upload-btn" id="openUpload"><i>＋</i>上传宇泰人力资源文件</button>
+        <div class="battle-label">未来 3 年，要打的仗</div>
+        <div class="chips-scroll">
+          <button class="chip on" type="button" data-strategy="token">工业可信 Token 卡位</button>
+          <button class="chip" type="button" data-strategy="ai">AI 进制造流程</button>
+          <button class="chip" type="button" data-strategy="data">区域产业数据变现</button>
+          <button class="chip" type="button" data-strategy="gov">政企项目落地</button>
+          <button class="chip" type="button" data-strategy="global">海外市场拓展</button>
         </div>
+        <div class="battle-hint">点选战略 → 切换对应的人才模型</div>
       </section>
 
-      <div class="grid">
-        <section class="panel net-panel">
-          <div class="net-head">
-            <div class="net-title">
-              <b>战略任务 × 人才供给关系图</b>
-              <span>中心不是某个人，而是未来战略；每条线对应一项关键任务和一条证据。</span>
+      <!-- ================= STATE A : 未上传 · 待盘点 ================= -->
+      <div class="stage stage-empty">
+        <div class="grid">
+          <section class="panel model-panel">
+            <div class="panel-head">
+              <div class="ph-l"><b>未来人才模型 · 关系视图</b><span>战略 → 关键岗位 → 能力 / 经验 / 红线 · 点选岗位切换模型卡</span></div>
+              <span class="badge gold"><i></i>行业与战略推演草案 · 待老板确认</span>
             </div>
-            <div class="net-tools">
-              <div class="legend">
-                <span><i class="gold"></i>关键角色 / 缺口</span>
-                <span><i></i>已有证据</span>
-                <span><i class="dash"></i>待验证</span>
+            <div class="model-body">
+              <div class="model-topline">
+                <div class="mt-left">
+                  <span class="ss-tag">战略目标</span>
+                  <span class="ss-name" id="strategyName">工业可信 Token 卡位</span>
+                  <span class="mt-meta" id="strategyMeta">4 类关键岗位 · 目标 9 人 · 补齐窗口 3 年</span>
+                </div>
+                <span class="mt-right">模型结构仅来自战略与行业推演 · 不含宇泰内部人员信息</span>
               </div>
-              <span class="tag-ai"><i></i>动态关系 · 实时收敛</span>
+
+              <div class="model-viz">
+                <!-- 桌面端：战略—岗位—能力关系图谱 -->
+                <div class="rel-wrap">
+                  <div class="graph-caption">战略 → 关键岗位 → 能力项 · 点岗位高亮能力，点能力看跨岗位复用</div>
+                  <svg class="rel-svg" id="modelGraph" viewBox="0 0 640 560" preserveAspectRatio="xMidYMid meet" aria-label="未来人才模型关系图"></svg>
+                  <div class="rel-legend">
+                    <span><i></i>当前岗位能力</span><span><i class="c"></i>共享能力（多岗位复用）</span><span><i class="d"></i>其他岗位关系</span>
+                  </div>
+                </div>
+
+                <!-- 手机端：独立重排的人才模型（非缩放桌面图） -->
+                <div class="m-graph" id="mGraph">
+                  <div class="mg-core">
+                    <span class="mg-tag">未来战略 · 3 年</span>
+                    <b id="mStrategyName">工业可信 Token 卡位</b>
+                    <span class="mg-sub" id="mStrategyMeta">4 类关键岗位 · 目标 9 人 · 补齐窗口 3 年</span>
+                  </div>
+                  <div class="mg-link" aria-hidden="true"><i></i><i></i><i></i></div>
+                  <div class="mg-sec"><b>关键岗位</b><span>点选岗位，切换下方能力与画像</span></div>
+                  <div class="m-roles" id="mRoles"></div>
+                  <div class="mg-sec"><b>能力项 · 共享能力</b><span>金色 = 当前岗位能力 · ×N = 多岗位共用</span></div>
+                  <div class="m-caps" id="mCaps"></div>
+                  <div class="mg-note">点共享能力看跨岗位复用 · 模型不含宇泰内部人员信息</div>
+                </div>
+
+                <div class="inspector" id="roleDetail"></div>
+              </div>
+
+              <div class="rd-note">
+                <div class="chain"><b>战略目标</b><em>→</em><b>关键任务</b><em>→</em><b>岗位任务画像</b><em>→</em><b>能力 / 经验 / 红线</b><em>→</em><b>老板确认</b></div>
+                <span class="confirm">草案：待老板确认后作为盘点尺子</span>
+              </div>
             </div>
-          </div>
+          </section>
 
-          <div class="graph-wrap">
-            <svg id="net" viewBox="0 0 960 620" preserveAspectRatio="xMidYMid meet" aria-label="战略任务与人才供给关系图">
-              <defs>
-                <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
-                  <feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-                </filter>
-                <filter id="cyanGlow" x="-40%" y="-80%" width="180%" height="260%">
-                  <feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-                </filter>
-                <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#ffe4b2"/><stop offset=".5" stop-color="#d59d59"/><stop offset="1" stop-color="#62d1ef"/>
-                </linearGradient>
-              </defs>
-
-              <circle class="ring" cx="480" cy="330" r="112"/>
-              <circle class="ring dash" cx="480" cy="330" r="196"/>
-              <circle class="ring" cx="480" cy="330" r="292"/>
-              <circle class="ring dash" cx="480" cy="330" r="338"/>
-
-              <!-- strategy to hub -->
-              <path class="edge gold" d="M480 80 L480 266"/>
-              <!-- hub to roles -->
-              <path class="edge gold" d="M430 304 L300 185"/>
-              <path class="edge gold" d="M530 304 L660 185"/>
-              <path class="edge cyan" d="M430 356 L300 405"/>
-              <path class="edge cyan" d="M530 356 L660 405"/>
-              <!-- roles to supply -->
-              <path class="edge gold" d="M110 165 C92 195 82 220 76 244"/>
-              <path class="edge dash" d="M850 165 C872 195 882 220 888 244"/>
-              <path class="edge cyan" d="M150 452 C130 480 112 502 96 519"/>
-              <path class="edge gold" d="M810 452 C832 480 854 502 874 519"/>
-
-              <!-- animated flow dots -->
-              <circle class="flow-dot" r="3"><animateMotion dur="2.2s" repeatCount="indefinite" path="M480 80 L480 266"/></circle>
-              <circle class="flow-dot" r="3"><animateMotion dur="2.2s" begin="-0.7s" repeatCount="indefinite" path="M430 304 L300 185"/></circle>
-              <circle class="flow-dot" r="3"><animateMotion dur="2.2s" begin="-1.2s" repeatCount="indefinite" path="M530 304 L660 185"/></circle>
-              <circle class="flow-dot" r="2.8"><animateMotion dur="2.6s" begin="-0.4s" repeatCount="indefinite" path="M150 452 C130 480 112 502 96 519"/></circle>
-
-              <!-- labels -->
-              <g><rect class="edge-label-bg" x="426" y="152" width="108" height="20" rx="10"/><text class="edge-label gold" x="480" y="166">战略拆解：关键角色</text></g>
-
-              <!-- strategy node -->
-              <g class="node scenario">
-                <rect class="scenario-box" x="320" y="24" width="320" height="56" rx="28"/>
-                <circle cx="348" cy="52" r="7" fill="#63d5f4"/>
-                <text class="scenario-k" x="364" y="46">未来战略 · 2027—2029</text>
-                <text class="scenario-v" id="strategyLabel" x="364" y="64">工业可信 Token 卡位</text>
-              </g>
-
-              <!-- center hub -->
-              <g class="center-node">
-                <circle class="center-halo pulse" cx="480" cy="330" r="76"/>
-                <circle class="center-ring" cx="480" cy="330" r="62"/>
-                <text class="center-glyph" x="480" y="345">略</text>
-                <rect class="center-plate" x="388" y="388" width="184" height="44" rx="15"/>
-                <text class="center-name" x="480" y="407">战略人才需求</text>
-                <text class="center-sub" x="480" y="423">先看任务，不看头衔</text>
-              </g>
-
-              <!-- role nodes -->
-              <g class="node cap gold active" data-role="r1">
-                <rect class="nbox" x="110" y="123" width="200" height="64" rx="14"/>
-                <circle class="nic" cx="137" cy="155" r="15"/><text class="nicon" x="137" y="159">流</text>
-                <text class="nt" x="161" y="149">工业 AI 流程专家</text>
-                <text class="ns" x="161" y="165">流程诊断 · 场景排序 · 验收</text>
-                <text class="ntag gold" x="161" y="180">关键角色 · 缺口 2 人</text>
-              </g>
-              <g class="node cap gold" data-role="r2">
-                <rect class="nbox" x="650" y="123" width="200" height="64" rx="14"/>
-                <circle class="nic" cx="677" cy="155" r="15"/><text class="nicon" x="677" y="159">数</text>
-                <text class="nt" x="701" y="149">可信数据架构师</text>
-                <text class="ns" x="701" y="165">数据治理 · 权限 · 接口</text>
-                <text class="ntag gold" x="701" y="180">关键角色 · 待验证</text>
-              </g>
-              <g class="node cap" data-role="r3">
-                <rect class="nbox" x="110" y="388" width="200" height="64" rx="14"/>
-                <circle class="nic" cx="137" cy="420" r="15"/><text class="nicon" x="137" y="424">案</text>
-                <text class="nt" x="161" y="414">行业解决方案</text>
-                <text class="ns" x="161" y="430">行业知识 · 方案 · 客户</text>
-                <text class="ntag" x="161" y="445">可内部培养</text>
-              </g>
-              <g class="node cap" data-role="r4">
-                <rect class="nbox" x="650" y="388" width="200" height="64" rx="14"/>
-                <circle class="nic" cx="677" cy="420" r="15"/><text class="nicon" x="677" y="424">交</text>
-                <text class="nt" x="701" y="414">交付项目经理</text>
-                <text class="ns" x="701" y="430">节点 · 现场 · 多方协同</text>
-                <text class="ntag" x="701" y="445">可外部连接</text>
-              </g>
-
-              <!-- supply nodes -->
-              <g class="node outer" data-node="s1">
-                <rect class="nbox" x="4" y="244" width="128" height="50" rx="13"/>
-                <circle class="nic" cx="26" cy="269" r="11"/><text class="nicon" x="26" y="272">外</text>
-                <text class="nlabel" x="82" y="264">外部人才 B</text>
-                <text class="ntag gold" x="82" y="279" text-anchor="middle">搭配可用</text>
-              </g>
-              <g class="node outer gap" data-node="s2">
-                <rect class="nbox" x="836" y="244" width="120" height="50" rx="13"/>
-                <circle class="nic" cx="858" cy="269" r="11"/><text class="nicon" x="858" y="272">缺</text>
-                <text class="nlabel gap" x="878" y="264" style="text-anchor:start">数据搭子</text>
-                <text class="ntag gap" x="878" y="279" style="text-anchor:start">缺口 · 待连接</text>
-              </g>
-              <g class="node outer" data-node="s3">
-                <rect class="nbox" x="4" y="519" width="128" height="50" rx="13"/>
-                <circle class="nic" cx="26" cy="544" r="11"/><text class="nicon" x="26" y="547">内</text>
-                <text class="nlabel" x="82" y="539">内部候选 A</text>
-                <text class="ntag violet" x="82" y="554" text-anchor="middle">培养可用</text>
-              </g>
-              <g class="node outer" data-node="s4">
-                <rect class="nbox" x="832" y="519" width="124" height="50" rx="13"/>
-                <circle class="nic" cx="854" cy="544" r="11"/><text class="nicon" x="854" y="547">军</text>
-                <text class="nlabel" x="906" y="539">外部军师</text>
-                <text class="ntag gold" x="906" y="554" text-anchor="middle">项目制</text>
-              </g>
-            </svg>
-          </div>
-
-          <div class="graph-foot">
-            <div class="ev-chips">
-              <span class="ev-lab">证据链</span>
-              <span class="ev-chip gold"><i></i>战略拆解 · 关键战役</span>
-              <span class="ev-chip"><i></i>岗位任务 · 产出与红线</span>
-              <span class="ev-chip"><i></i>人选证据 · 授权记录</span>
-              <span class="ev-chip"><i></i>缺口 · 驻厂 / 数据搭子</span>
+          <section class="panel ach-panel">
+            <div class="panel-head">
+              <div class="ph-l"><b>宇泰岗位达成度</b><span>四维盘点 · 上传后由内网 AI 生成</span></div>
+              <span class="badge"><i></i>待盘点</span>
             </div>
-            <div class="graph-note"><b>示例数据</b> · 无证据标待验证 · 点角色看用人结论</div>
-          </div>
-        </section>
-
-        <aside class="panel advice">
-          <div class="advice-head">
-            <div class="eyebrow">用人结论 · 老板视角</div>
-            <span class="tag-ai"><i></i>内网 AI 已核对</span>
-          </div>
-          <div class="role-box">
-            <label>当前关键角色</label>
-            <b id="roleTitle">工业 AI 流程专家</b>
-            <small id="roleGap">关键缺口 2 人 · 先补 1 人做样板</small>
-          </div>
-
-          <div class="adv-block">
-            <label>岗位任务画像（不是职位名称，是一组任务）</label>
-            <div class="profile-grid" id="profileGrid">
-              <div class="profile-item"><label>关键产出</label><b>2 条核心流程跑通并验收</b></div>
-              <div class="profile-item"><label>问题复杂度</label><b>高 · 跨工艺 / IT / 班组</b></div>
-              <div class="profile-item"><label>从 0 到 1</label><b>是 · 先做试点再复制</b></div>
-              <div class="profile-item"><label>协作密度</label><b>高 · 3 个部门协同</b></div>
-              <div class="profile-item"><label>容错 / 合规</label><b>高 · 数据不出内网</b></div>
-              <div class="profile-item"><label>和老板的接口</label><b>直报 · 90 天验收</b></div>
+            <div class="ach-body">
+              <div class="empty-call">
+                <div class="empty-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/></svg></div>
+                <div>
+                  <b>还没有宇泰人力资源数据</b>
+                  <p>这页不会预填宇泰的人数、能力和达成度。上传宇泰人力资源文件后，由<em>内网 AI</em> 按左侧人才模型生成岗位达成度。</p>
+                </div>
+              </div>
+              <div class="dims">
+                <div class="dim"><div class="dt"><b>数量达成</b><span>待盘点</span></div><p>现有可独立接住人数 ÷ 目标人数</p></div>
+                <div class="dim"><div class="dt"><b>能力达成</b><span>待盘点</span></div><p>关键能力项有证据覆盖的比例</p></div>
+                <div class="dim"><div class="dt"><b>结构达成</b><span>待盘点</span></div><p>专业 / 层级 / 项目经历是否支撑战略</p></div>
+                <div class="dim"><div class="dt"><b>接续达成</b><span>待盘点</span></div><p>关键岗位是否有继任梯队与补位窗口</p></div>
+              </div>
+              <div class="files">
+                <div class="ft">建议上传这些宇泰文件 <span>越全越准 · 缺失项标“待验证”</span></div>
+                <div class="file-pills">
+                  <span>组织架构</span><span>岗位说明书</span><span>员工花名册</span><span>绩效 / 项目记录</span><span>培训 / 证书</span><span>继任 / 梯队名单</span>
+                </div>
+              </div>
+              <div class="privacy">
+                <div class="pt"><i></i>只进内网 AI · 原件不出内网 · 不上传公网云端</div>
+                <p><b>GLM-4.5-Air</b> 解析岗位与能力，<b>Embed</b> 检索证据，<b>Qwen3-Coder</b> 核对人数与来源；敏感信息先脱敏。AI 只给候选判断，用人、培养、授权由老板拍板。</p>
+              </div>
+              <div class="flow3">
+                <div class="step"><div class="fi"><i>1</i>上传宇泰文件</div><span>组织 / 岗位 / 人员 / 绩效</span></div>
+                <em>→</em>
+                <div class="step"><div class="fi"><i>2</i>内网 AI 对齐模型</div><span>四维达成度 + 证据</span></div>
+                <em>→</em>
+                <div class="step"><div class="fi"><i>3</i>老板拍板补法</div><span>招 / 育 / 借 / 配</span></div>
+              </div>
+              <div class="cta-stack">
+                <button class="btn-gold" type="button" data-open-upload>＋ 上传宇泰人力资源文件</button>
+                <button class="btn-ghost" type="button" id="toDemo" data-view="demo">查看上传后示例结果（非宇泰数据）→</button>
+                <div class="cta-note">当前未上传 · 未生成任何宇泰达成度 · 公开页不保存员工数据</div>
+              </div>
             </div>
-          </div>
+          </section>
+        </div>
+      </div>
 
-          <div class="adv-block">
-            <label>适配结论（适配是关系，不是固定标签）</label>
-            <div class="fit-list" id="fitList">
-              <div class="fit-row"><span class="fit-badge muted">即插即用</span><div class="fit-copy"><b>暂无足够证据</b><span>先做 2 周诊断，不硬下结论</span></div></div>
-              <div class="fit-row"><span class="fit-badge cyan">搭配可用</span><div class="fit-copy"><b>外部人才 B · 核心能力够，缺现场落地拼图</b><span>处理方式：<em>配驻厂交付搭子 + 项目制授权</em></span></div></div>
-              <div class="fit-row"><span class="fit-badge violet">培养可用</span><div class="fit-copy"><b>内部候选 A · 底子好，暂接不住完整结果</b><span>处理方式：<em>给 30 / 60 / 90 天任务梯度</em></span></div></div>
-              <div class="fit-row"><span class="fit-badge muted">暂不适配</span><div class="fit-copy"><b>纯执行型 · 只按工时、没有决策边界</b><span>处理方式：<em>不硬放，避免组织损耗</em></span></div></div>
+      <!-- ================= STATE B : 上传后 · 示例 ================= -->
+      <div class="stage stage-demo">
+        <div class="demo-banner">
+          <span class="db-dot"></span>
+          <span><b>示例数据 · 非宇泰真实人力</b>　以下演示上传宇泰人力资源文件后，由内网 AI 生成的页面形态；所有人数、达成度与候选人画像均为示例。</span>
+          <div class="db-right">
+            <button class="db-btn" type="button" data-view="empty">← 返回未上传态</button>
+          </div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="kl">战略关键岗位 <i></i></div>
+            <div class="kv">4 <small>类 / 目标 9 人</small></div>
+            <div class="ks">按未来人才模型口径 · 示例</div>
+          </div>
+          <div class="kpi">
+            <div class="kl">现有可独立接住 <i></i></div>
+            <div class="kv">5 <small>/ 9 人</small></div>
+            <div class="ks">数量达成 56% · 有证据</div>
+          </div>
+          <div class="kpi gold">
+            <div class="kl">总体岗位达成度 <i></i></div>
+            <div class="kv">58<small>%</small></div>
+            <div class="bar"><i style="width:58%"></i></div>
+            <div class="ks" style="margin-top:2px">四维综合 · 距“基本接住”差 2 个点</div>
+          </div>
+          <div class="kpi rose">
+            <div class="kl">最大缺口 <i></i></div>
+            <div class="kv text">工业 AI 流程专家</div>
+            <div class="ks">缺 2 人 · 缺车间落地经验</div>
+          </div>
+          <div class="kpi">
+            <div class="kl">补位窗口 <i></i></div>
+            <div class="kv">90 <small>天</small></div>
+            <div class="ks">2 条核心流程试点前必须补齐</div>
+          </div>
+        </div>
+
+        <div class="grid demo-grid">
+          <section class="panel viz-panel">
+            <div class="panel-head">
+              <div class="ph-l"><b>战略人才态势报告</b><span>缺口矩阵 × 人才供给漏斗 × 岗位能力热力图 · 点选联动右侧岗位</span></div>
+              <span class="badge gold"><i></i>示例数据 · 非宇泰</span>
             </div>
-          </div>
-
-          <div class="adv-block">
-            <label>下一步动作卡</label>
-            <div class="next-grid" id="nextGrid">
-              <div class="next-item"><label>怎么用</label><b>项目制授权，给 90 天试点目标</b></div>
-              <div class="next-item"><label>怎么配</label><b>驻厂交付搭子 + 数据工程搭子</b></div>
-              <div class="next-item"><label>怎么育</label><b>30 天跟岗 → 60 天独立带一条流程 → 90 天验收</b></div>
-              <div class="next-item"><label>怎么验</label><b>2 周流程诊断 + 90 天试点</b></div>
+            <div class="viz-body">
+              <div class="matrix-wrap">
+                <div class="matrix-head"><b>战略人才缺口矩阵</b><span class="wide-only">气泡大小 = 缺口人数 · 虚线 = 接住阈值</span><span class="m-only">柱长 = 达成度 · 虚线 = 60 / 85% 接住线</span></div>
+                <svg id="matrixSvg" viewBox="0 0 560 300" preserveAspectRatio="xMidYMid meet" aria-label="岗位达成度矩阵"></svg>
+                <div class="m-matrix" id="mMatrix"></div>
+                <div class="mm-legend m-only"><span><i></i>60% 基本接住</span><span><i class="g"></i>85% 已接住</span><span>点岗位查看详情</span></div>
+              </div>
+              <div class="funnel-wrap">
+                <div class="matrix-head"><b>人才供给漏斗</b><span>内部可接住 5 / 9</span></div>
+                <div class="funnel">
+                  <div class="funnel-row"><span class="fl">目标编制</span><div class="fb"><i style="width:100%;--c1:#63d5f4;--c2:#2d7f9f"></i></div><b class="fv">9 人</b></div>
+                  <div class="funnel-row"><span class="fl">现有在岗</span><div class="fb"><i style="width:89%;--c1:#7cc9de;--c2:#2f657a"></i></div><b class="fv">8 人</b></div>
+                  <div class="funnel-row"><span class="fl">可独立接住</span><div class="fb"><i style="width:56%;--c1:#f1c27d;--c2:#9a6b35"></i></div><b class="fv">5 人</b></div>
+                  <div class="funnel-row"><span class="fl">有继任证据</span><div class="fb"><i style="width:22%;--c1:#ff8b82;--c2:#a44b46"></i></div><b class="fv">2 人</b></div>
+                </div>
+                <div class="funnel-note"><b>缺口 4 人</b> = 外招 2 + 内培 2；另借外部顾问补 1 个架构位 · 示例</div>
+              </div>
             </div>
-          </div>
+            <div class="heat-wrap">
+              <div class="matrix-head"><b>岗位 × 能力项覆盖热力图</b><span>越红越缺 · 点岗位行切换右侧详情 · 示例</span></div>
+              <div class="heat-scroll">
+                <div class="heat-grid" id="heatmap"></div>
+              </div>
+              <div class="m-swipe-hint">左右滑动查看 6 项能力 →</div>
+              <div class="heat-insights">
+                <span class="hi"><b>最缺能力：</b>分类分级，4 类岗位均 &lt;60%</span>
+                <span class="hi gold"><b>共享能力缺口：</b>数据合规，流程专家仅 45% → 共建内训</span>
+                <span class="hi good"><b>最强能力：</b>项目交付，项目经理 90%</span>
+              </div>
+            </div>
+            <div class="action-strip">
+              <div class="as-grid">
+                <div class="as-item zhao"><i>招</i><div><b>外招 2 人</b>流程专家 1 · 数据架构 1</div></div>
+                <div class="as-item yu"><i>育</i><div><b>内培 2 人</b>工艺骨干 · 交付经理</div></div>
+                <div class="as-item jie"><i>借</i><div><b>借顾问 1 人</b>数据合规架构 · 90 天</div></div>
+                <div class="as-item pei"><i>配</i><div><b>配搭子 2 组</b>流程+数据 · 项目+方案</div></div>
+              </div>
+              <div class="as-timeline"><b>90 天补位路线</b><span>0—30 天 定人与授权</span><em>→</em><span>31—60 天 跑通试点</span><em>→</em><span>61—90 天 验收与复制</span><i>AI 只给候选判断与补法；招谁、用谁、授权谁由老板拍板</i></div>
+            </div>
+          </section>
 
-          <div class="boundary">
-            <span><b>边界与红线</b>　<span id="boundaryText">不替老板拍经营决策 · 不碰客户敏感原件</span></span>
-          </div>
-          <div class="layer-row">
-            <span class="layer-lab">第二屏再展开</span>
-            <button class="layer-btn">企业内训</button>
-            <button class="layer-btn">人才招聘</button>
-            <button class="layer-btn">跨学科连接</button>
-          </div>
-          <div class="advice-spacer"></div>
-          <div class="cta-row">
-            <button class="btn gold">生成岗位任务书 →</button>
-            <button class="btn ghost">先问三个问题</button>
-          </div>
-          <div class="advice-foot">内网 AI 只给候选判断 · 用谁、怎么育、授权到哪一步，由老板拍板</div>
-        </aside>
+          <section class="panel detail-panel" id="detailPanel">
+            <div class="panel-head">
+              <div class="ph-l"><b>岗位详情</b><span id="detailSub">示例 · 工业 AI 流程专家</span></div>
+              <span class="badge cyan"><i></i>示例 · 非宇泰</span>
+            </div>
+            <div class="d-body">
+              <div class="detail-hero">
+                <div class="radar" id="radarWrap"></div>
+                <div class="dh-meta">
+                  <div class="sm-top"><b id="detailName">工业 AI 流程专家</b><span class="st rose" id="detailStatus">未接住</span></div>
+                  <div class="dh-score"><b id="ringScore">39%</b><span>岗位达成度</span></div>
+                  <p id="detailHint">核心缺口岗位 · 目标 3 人，现有 1 人能独立接住，无合格继任。</p>
+                  <div class="formula">雷达虚线 = 85% 接住线 · 四维综合等权示例</div>
+                </div>
+              </div>
+              <div class="d-sec">
+                <div class="sec-head"><b>主要缺口</b><span>证据不足的项标“待验证”</span></div>
+                <div class="gap-list" id="gapList"></div>
+              </div>
+              <div class="d-sec">
+                <div class="sec-head"><b>用人结论 · 四档</b><span>即插即用 / 搭配可用 / 培养可用 / 暂不适配</span></div>
+                <div class="fit-list" id="fitList"></div>
+              </div>
+              <div class="d-sec">
+                <div class="sec-head"><b>证据状态</b><span>示例 · 来自上传文件的字段</span></div>
+                <div class="evi-row"><span>组织架构 / 岗位说明书</span><b class="ok">已解析 · 示例</b></div>
+                <div class="evi-row"><span>员工花名册 / 绩效记录</span><b class="ok">已解析 · 示例</b></div>
+                <div class="evi-row"><span>继任梯队名单</span><b class="warn">缺失 · 待验证</b></div>
+              </div>
+              <div class="next-box">
+                <p id="nextText">90 天补位：外招 1 名 + 内培 1 名；先跑 2 条核心流程试点；老板拍板预算与授权。</p>
+                <div class="nb-btns">
+                  <button class="nb-main" type="button" data-toast="示例动作：接入内网 AI 并生成真实岗位达成度后，可导出岗位任务书">生成岗位任务书 →</button>
+                  <button class="nb-ghost" type="button" data-toast="示例动作：接入内网 AI 后，可就该岗位模型追问三个问题">先问三个问题</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   </main>
 </div>
 
-<div class="modal" id="uploadModal" role="dialog" aria-modal="true" aria-label="上传宇泰人力资源文件">
+<!-- 手机端底部主动作 -->
+<div class="m-sticky" id="mSticky">
+  <button class="ms-upload" type="button" data-open-upload>＋ 上传宇泰人力资源文件</button>
+  <button class="ms-demo" type="button" id="mToDemo" data-view="demo">看示例</button>
+</div>
+
+<!-- ================= 上传弹层 ================= -->
+<div class="modal" id="uploadModal" role="dialog" aria-modal="true" aria-label="上传宇泰人力资源文件" aria-hidden="true">
   <div class="modal-card">
-    <div class="modal-head">
-      <div>
-        <b>上传宇泰人力资源文件</b>
-        <span>文件只进入宇泰内网 AI 分析链路 · 原件不出内网</span>
-      </div>
-      <button class="modal-close" id="closeUpload" aria-label="关闭">×</button>
+    <div class="mc-head">
+      <div><b>上传宇泰人力资源文件</b><span>文件只进入内网 AI 分析链路 · 原件不出内网</span></div>
+      <button class="mc-close" id="closeUpload" type="button" aria-label="关闭">×</button>
     </div>
-    <div class="dropzone" id="dropzone">
-      <div class="dz-icon">↑</div>
+    <div class="drop" id="dropzone" role="button" tabindex="0" aria-label="选择或拖入宇泰人力资源文件">
+      <div class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 16V5m0 0-4 4m4-4 4 4M5 19h14"/></svg></div>
       <b>拖入文件，或点击选择</b>
-      <span>支持 xlsx / csv / docx / pdf · 可多选</span>
-      <button class="dz-btn" id="chooseFiles" type="button">选择文件</button>
+      <span>支持 xlsx / csv / docx / pdf · 可多选 · 不上传公网</span>
+      <button id="chooseFiles" type="button">选择文件</button>
       <input type="file" id="hrFiles" multiple accept=".xlsx,.xls,.csv,.docx,.doc,.pdf" hidden>
     </div>
     <div class="file-list" id="fileList"><div class="file-empty">尚未选择文件</div></div>
-    <div class="rule-box">
+    <div class="rule">
       <b>内网分析规则</b>
-      <span>仅内网 AI 可读：GLM-4.5-Air 解析、Embed 检索证据、Qwen3-Coder 核对数字与来源；不调用公网模型、不上传云端。人员敏感信息先脱敏，AI 只给岗位任务与用人候选，是否录用/培养/授权由老板拍板。</span>
+      <p>仅内网 AI 可读：GLM-4.5-Air 解析岗位与能力，Embed 检索证据，Qwen3-Coder 核对人数与来源；不调用公网模型、不上传云端。人员敏感信息先脱敏，AI 只给岗位达成度与用人候选，录用 / 培养 / 授权由老板拍板。</p>
     </div>
-    <div class="modal-actions">
-      <span class="state" id="uploadState">当前未连接内网 AI · 文件不会上传</span>
-      <button class="btn ghost" id="cancelUpload" type="button">取消</button>
-      <button class="btn gold" id="sendUpload" type="button">送内网 AI 分析</button>
+    <div class="mc-foot">
+      <span class="ms" id="uploadState">当前未连接内网 AI · 文件不会上传</span>
+      <div class="mb"><button class="cancel" id="cancelUpload" type="button">取消</button><button class="send" id="sendUpload" type="button">送内网 AI 分析</button></div>
     </div>
   </div>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-
-<script src="assets/talent.js?v=20261226a"></script>
+<script src="assets/talent.js?v=20261226b"></script>
 </body>
 </html>
