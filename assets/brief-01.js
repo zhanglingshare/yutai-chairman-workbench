@@ -1,6 +1,6 @@
 /* 01 晨报 · 三条简报，每条三句话
    数据：data/live-brief.json（由 HCY02 本地 brief_live.py 生成；本页只读）
-   实时刷新：本机直连 /api/workbench/live-brief?fresh=1，或经火山引擎中转（kind=brief）指挥 HCY02。 */
+   实时刷新：仅走本机内网直连 /api/workbench/live-brief?fresh=1。 */
 (function(){
   'use strict';
 
@@ -945,11 +945,11 @@
           });
         });
     } else if(window.YUTAI_RELAY_RUN){
-      setProgressNote('经火山引擎中转下发只读任务，等待 HCY02 本地电脑接单…');
+      setProgressNote('请通过宇泰内网工作台打开本页，才能实时生成晨报…');
       promise = window.YUTAI_RELAY_RUN('brief', onRelayProgress).then(function(out){
         var res = (out && out.result) || {};
         var brief = res.brief || res;
-        if(!brief || brief.live === false || !brief.stories || !brief.stories.length) throw new Error((res && res.error) || '中转未返回晨报结果');
+        if(!brief || brief.live === false || !brief.stories || !brief.stories.length) throw new Error((res && res.error) || '本机未返回晨报结果');
         return { brief: brief, voices: res.voices_b64 || {}, via: 'relay' };
       });
     } else {
@@ -960,7 +960,7 @@
       state.voiceMap = res.voices || {};
       state.freshThisSession = true;
       renderBrief(res.brief, true);
-      toast('实时晨报已更新 · 快照 ' + (res.brief.captured_label || '') + ' · ' + (res.via === 'relay' ? '经火山引擎中转指挥 HCY02' : '本机直连 HCY02'));
+      toast('实时晨报已更新 · 快照 ' + (res.brief.captured_label || '') + ' · ' + (res.via === 'relay' ? '本机内网直连 HCY02' : '本机直连 HCY02'));
     }).catch(function(err){
       var m = (err && err.message) ? err.message : '请稍后再试';
       if(err && err.name === 'AbortError') m = '请求超时';
