@@ -1,7 +1,7 @@
 /* 03 研判室 · 生产交互
  * 数据：data/pems-live.json + data/live-decision.json（PEMS 只读快照）
  * 本机：Excel/CSV 在浏览器本地解析，只保留汇总统计，不上传原始明细
- * 专家：发送请求 → 凌哥工作台响应 → 凌哥愿意接单 → 火山引擎分析 → 结果推送
+ * 专家：发送请求 → 凌哥工作台响应 → 凌哥愿意接单 → 宇泰内网 AI分析 → 结果推送
  * 边界：只读观察；本机留痕仅写 localStorage；不自动控制设备、不替代正式告警
  */
 (function () {
@@ -9,7 +9,7 @@
 
   var LS_REQ = 'yutai_yanpan_requests_v1';
   var LS_HUNCH = 'yutai_yanpan_hunch_v1';
-  var RELAY_DEFAULT = { url: 'https://svbe9spn1dmdam37g1l48.apigateway-cn-beijing.volceapi.com', key: 'ytc_4hGNFuauOGdQXxedBglo8jV-' };
+  var RELAY_DEFAULT = { url: '', key: '' };
 
   var state = {
     pems: null,
@@ -63,11 +63,7 @@
     return String(cfg.apiBase || '').replace(/\/$/, '');
   }
   function relayCfg() {
-    var cfg = window.YUTAI_RUNTIME || {};
-    var url = String(cfg.relayUrl || RELAY_DEFAULT.url || '').replace(/\/$/, '');
-    var key = cfg.relayClientKey || RELAY_DEFAULT.key || '';
-    if (!url || !key) return null;
-    return { url: url, key: key };
+    return null; // 已切换为宇泰内网直连，不再使用外链中转
   }
   function isDemoParam() {
     try {
@@ -76,10 +72,7 @@
   }
 
   function relayHeaders(json) {
-    var cfg = relayCfg();
-    var h = { 'X-Relay-Client': cfg ? cfg.key : '' };
-    if (json) h['Content-Type'] = 'application/json';
-    return h;
+    return json ? { 'Content-Type': 'application/json' } : {};
   }
   function stripTags(v) {
     return String(v == null ? '' : v).replace(/<[^>]+>/g, '').replace(/\n/g, ' ').replace(/\s+/g, ' ').trim();
@@ -716,67 +709,60 @@
     return p;
   }
 
-  /* ---------- 请求送达 / 真实云端专家链路 ---------- */
+  /* ---------- 请求送达 / 宇泰内网专家分析 ---------- */
   function dispatchRequest(req) {
     var base = apiBase();
-    var cfg = relayCfg();
-    if (!base && !cfg) { req.transport = 'local'; return; }
-    if (base && !cfg) {
-      req.transport = 'api';
-      try {
-        fetch(base + '/api/workbench/expert-request', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
-          body: JSON.stringify({ id: req.id, question: req.question, source: req.source, scope: req.scope, custom: !!req.custom, createdAt: req.createdAt })
-        }).then(function (r) {
-          if (!r.ok) throw new Error('HTTP ' + r.status);
-          req.remoteAck = true;
-          updateRequest(req);
-          if (state.view === 'waiting' && state.currentId === req.id) render();
-        }).catch(function () {
-          req.transport = 'local';
-          req.remoteError = '本机响应接口暂不可用';
-          updateRequest(req);
-          if (state.view === 'waiting' && state.currentId === req.id) render();
-        });
-      } catch (e) { req.transport = 'local'; }
+    if (!base) {
+      req.transport = 'local';
+      req.remoteError = '未连接本机接口';
+      req.progressNote = '请通过宇泰内网工作台打开本页';
+      updateRequest(req);
+      if (state.view === 'waiting' && state.currentId === req.id) render();
       return;
     }
-    req.transport = 'relay';
-    req.remoteStatus = 'sending';
-    req.progressNote = '正在送到凌哥工作台…';
+    req.transport = 'api';
+    req.remoteStatus = 'accepted';
+    req.progressNote = '已送到宇泰内网 AI，马上开始分析…';
     updateRequest(req);
+    if (state.view === 'waiting' && state.currentId === req.id) render();
     var payload = {
-      client_id: req.id, question: req.question, source: req.source, focus: req.focus || '',
-      custom: !!req.custom, scope: buildExpertScope(req), scope_text: req.scope || '',
-      requester: '李国强', ordinal: req.ordinal || 1, billing: req.billing || 'free',
-      billingAck: !!req.billingAck, created_at: req.createdAt
+      id: req.id, question: req.question, source: req.source, fileId: req.fileId || '',
+      focus: req.focus || '', custom: !!req.custom, scope: buildExpertScope(req),
+      scope_text: req.scope || '', questions: req.questions || [],
+      created_at: req.createdAt
     };
-    fetch(cfg.url + '/api/relay/expert/requests', {
-      method: 'POST', headers: relayHeaders(true), body: JSON.stringify(payload)
+    fetch(base + '/api/workbench/expert-request', {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
         if (!r.ok || !d.ok) throw new Error((d && d.error) || ('HTTP ' + r.status));
-        return d;
+        return d.request;
       });
-    }).then(function (d) {
+    }).then(function (remote) {
       var cur = findRequest(req.id) || req;
-      cur.transport = 'relay';
-      cur.remoteId = d.request.id;
-      cur.remoteStatus = d.request.status || 'pending';
-      cur.progressNote = (d.request.progress && d.request.progress.note) || '已送到凌哥工作台，等待接单';
+      cur.transport = 'api';
+      cur.remoteId = remote.id || req.id;
+      cur.remoteStatus = remote.status || 'accepted';
+      cur.status = cur.remoteStatus === 'done' ? 'done' : (cur.remoteStatus === 'error' ? 'error' : 'accepted');
+      cur.acceptedAt = cur.acceptedAt || new Date().toISOString();
+      if (remote.result) { cur.result = remote.result; cur.demo = false; }
+      if (remote.error) cur.error = remote.error;
+      cur.progressNote = (remote.progress && remote.progress.note) || cur.progressNote || '';
       updateRequest(cur);
       updateTopbar();
+      if (cur.status === 'done') { location.hash = '#/report/' + encodeURIComponent(cur.id); return; }
       if (state.view === 'waiting' && state.currentId === cur.id) render();
       ensurePolling(cur);
     }).catch(function (err) {
       var cur = findRequest(req.id) || req;
       cur.transport = 'local';
-      cur.remoteError = '云端中转暂时不可用：' + ((err && err.message) || '网络错误');
-      cur.progressNote = '未送达凌哥工作台';
+      cur.remoteError = '本机专家接口暂不可用：' + ((err && err.message) || '网络错误');
+      cur.progressNote = '未送达本机专家接口';
       updateRequest(cur);
       updateTopbar();
       if (state.view === 'waiting' && state.currentId === cur.id) render();
-      toast('专家请求未送达中转服务：' + ((err && err.message) || '网络错误'));
+      toast('专家分析未启动：' + ((err && err.message) || '网络错误'));
     });
   }
 
@@ -785,11 +771,11 @@
     state.pollingId = null;
   }
   function syncExpertRequest(localId) {
-    var cfg = relayCfg();
+    var base = apiBase();
     var req = findRequest(localId);
-    if (!cfg || !req || req.transport !== 'relay' || !req.remoteId) return;
-    var rid = req.remoteId;
-    fetch(cfg.url + '/api/relay/expert/requests/' + encodeURIComponent(rid), { headers: { 'X-Relay-Client': cfg.key } })
+    if (!base || !req || req.transport !== 'api') return;
+    var rid = req.remoteId || req.id;
+    fetch(base + '/api/workbench/expert-status?id=' + encodeURIComponent(rid), { cache: 'no-store', credentials: 'same-origin' })
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (d) {
           if (!r.ok || !d.ok) throw new Error((d && d.error) || ('HTTP ' + r.status));
@@ -801,7 +787,7 @@
         var before = cur.status + '|' + (cur.progressNote || '');
         cur.remoteStatus = remote.status;
         cur.progressNote = (remote.progress && remote.progress.note) || cur.progressNote || '';
-        if (remote.status === 'accepted') {
+        if (remote.status === 'accepted' || remote.status === 'queued') {
           cur.status = 'accepted';
           cur.acceptedAt = cur.acceptedAt || new Date().toISOString();
           cur.demo = false; cur.real = true;
@@ -811,13 +797,9 @@
           cur.result = remote.result;
           cur.result.demo = false; cur.result.real = true;
           cur.demo = false;
-        } else if (remote.status === 'rejected') {
-          cur.status = 'rejected';
-          cur.rejectedAt = new Date().toISOString();
-          cur.demo = false;
         } else if (remote.status === 'error') {
           cur.status = 'error';
-          cur.error = remote.error || '云端专家引擎这次没跑通';
+          cur.error = remote.error || '内网专家引擎这次没跑通';
           cur.demo = false;
         } else if (remote.status === 'withdrawn') {
           cur.status = 'withdrawn';
@@ -826,7 +808,7 @@
         }
         updateRequest(cur);
         var after = cur.status + '|' + (cur.progressNote || '');
-        if (cur.status === 'done' || cur.status === 'rejected' || cur.status === 'error' || cur.status === 'withdrawn') {
+        if (cur.status === 'done' || cur.status === 'error' || cur.status === 'withdrawn') {
           stopPolling();
           updateTopbar();
           if (state.view === 'waiting' && state.currentId === cur.id) {
@@ -840,19 +822,18 @@
         var cur = findRequest(localId);
         if (cur) {
           cur.pollError = (err && err.message) || '轮询失败';
-          if (!cur.progressNote) cur.progressNote = '正在等待凌哥工作台响应…';
+          if (!cur.progressNote) cur.progressNote = '正在等待内网专家分析…';
         }
       });
   }
   function ensurePolling(req) {
-    if (!req || req.transport !== 'relay' || !relayCfg()) return;
+    if (!req || req.transport !== 'api' || !apiBase()) return;
     if (req.status !== 'pending' && req.status !== 'accepted') return;
-    if (!req.remoteId) return;
     if (state.pollingId === req.id && state.pollTimer) return;
     stopPolling();
     state.pollingId = req.id;
     syncExpertRequest(req.id);
-    state.pollTimer = setInterval(function () { syncExpertRequest(req.id); }, 2500);
+    state.pollTimer = setInterval(function () { syncExpertRequest(req.id); }, 1500);
   }
   function newRequestId() {
     var d = new Date();
@@ -1056,7 +1037,7 @@
         '<div class="card human"><div class="who"><span class="dot" style="background:var(--cyan)"></span>本机统计用大白话说 <span class="tag plain" style="margin-left:6px">只描述 · 不诊断</span></div><p>“8 楼机房今晚的账对不上，1 楼还有 ' + c.metersOffline + ' 只电表失联。<b>在这些数核清之前，不建议拿它们算节能收益，更不建议急着批改造预算。</b>”</p></div>' +
         '<div class="card cant"><h4>现在还不能下什么结论</h4><ul><li>不能直接说“整流效率 ' + fmt(c.flow.rectifier_efficiency) + '% 是设备坏了”——也可能是口径问题</li><li>不能拿 ' + fmt(c.pueNow) + ' 说机房很省电——PUE 今晚跳到过 ' + fmt(c.pueLatest) + '</li><li>不能凭一次快照算一年省多少钱——缺连续历史；告警 ' + (c.alarmTotal || '--') + ' 条里还有 ' + c.alarmPending + ' 条待确认</li></ul></div>' +
       '</div>' +
-      '<div class="s2-cta"><div class="footnote">下一步：请专家回答“' + esc(fm.expertQ) + '” · 专家分析在火山引擎云端运行，本机不留算法</div><button type="button" class="btn gold" data-act="open-expert" data-source="pems">请专家回答：先做什么？ <span style="font-size:15px">→</span></button></div>';
+      '<div class="s2-cta"><div class="footnote">下一步：请专家回答“' + esc(fm.expertQ) + '” · 专家分析在宇泰内网 AI运行，本机不留算法</div><button type="button" class="btn gold" data-act="open-expert" data-source="pems">请专家回答：先做什么？ <span style="font-size:15px">→</span></button></div>';
   }
 
   /* ---------- HTML：文件基础研判 ---------- */
@@ -1215,12 +1196,12 @@
     var helpItems = [
       ['拆开反复出现的原因', '从流程、责任与协作找机制，不怪某个人'],
       ['给出先做什么、谁牵头', '多久交什么、什么条件下停，都能照着做'],
-      ['证据不够就直说不能算', '不编概率、不编节省金额，算法留在云端']
+      ['证据不够就直说不能算', '不编概率、不编节省金额，算法留在宇泰内网']
     ].map(function (x) { return '<div class="help-item"><i></i><div><b>' + x[0] + '</b><span>' + x[1] + '</span></div></div>'; }).join('');
     return '<div class="file-page">' +
       '<button type="button" class="back" data-act="home">← 换个问题</button>' +
       '<div class="file-top">' +
-        '<div><div class="eyebrow">本机先看清事实 · 不传云端</div><div class="h2" style="margin-top:5px">这份文件，先看出什么？</div><div class="meta" style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5">本机浏览器解析 · 原始明细未上传 · 只留汇总统计 · ' + esc(dateTimeLabel(new Date())) + '</div></div>' +
+        '<div><div class="eyebrow">本机先看清事实 · 不出本机</div><div class="h2" style="margin-top:5px">这份文件，先看出什么？</div><div class="meta" style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5">本机浏览器解析 · 原始明细未上传 · 只留汇总统计 · ' + esc(dateTimeLabel(new Date())) + '</div></div>' +
         '<div class="file-actions"><div class="file-badge compact"><div class="fic">' + esc(ext.slice(0, 4)) + '</div><div style="min-width:0"><b title="' + esc(f.name) + '">' + esc(f.name) + '</b><span>' + fileSizeLabel(f.size) + (f.size ? ' · ' : '') + a.validRows + ' 条有效记录 · 本机读取</span></div></div><button type="button" class="btn gold" data-act="open-expert" data-source="file">请专家分析这份数据 <span style="font-size:15px">→</span></button></div>' +
       '</div>' +
       '<div class="file-kpis">' +
@@ -1234,7 +1215,7 @@
         '<div class="card panel viz-panel vz-donut"><div class="panel-h"><h3>' + (seg ? esc(seg.name) + '构成' : '分类构成') + '</h3><span class="note">按记录数</span></div>' + donutBlock + '<div class="file-note">' + (seg ? '「' + esc(seg.name) + '」共 ' + seg.distinct + ' 类，' + esc(seg.value) + '占 ' + segPct + '%。只描述分布，不评价好坏。' : '换个带工段、类别或部门的字段，就能画构成。') + '</div></div>' +
         '<div class="card panel viz-panel vz-funnel"><div class="panel-h"><h3>从记录到闭环，漏在哪</h3><span class="note">漏斗</span></div>' + vizFunnelSvg(a) + '<div class="file-note">' + funnelNote + '</div></div>' +
         '<div class="card panel viz-panel vz-fields"><div class="panel-h"><h3>字段填写体检</h3><span class="viz-legend"><span><i class="lg-ok"></i>已填</span><span><i class="lg-miss"></i>缺失</span></span></div>' + fieldBarsHtml(a) + '<div class="file-note">' + fieldsNote + '</div><details class="field-details"><summary>展开 ' + a.columns.filter(function (c) { return !c.isSequence; }).length + ' 列明细表</summary><div class="fd-table"><table class="file-cols"><thead><tr><th>字段</th><th>已填</th><th>缺失</th><th>主要看点</th></tr></thead><tbody>' + colRows + '</tbody></table></div></details></div>' +
-        '<div class="card panel viz-panel vz-help"><div class="panel-h"><h3>接下来，专家能帮什么</h3><span class="note">老板版结果</span></div><div class="help-list">' + helpItems + '</div><div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn ghost sm" data-act="go" data-href="#/demo/mechanism">看组织与人示例 →</button><button type="button" class="btn gold sm" data-act="open-expert" data-source="file">请专家分析 →</button></div><div class="file-note" style="margin-top:7px">算法与模型只在火山引擎云端运行；本机不保留算法。</div></div>' +
+        '<div class="card panel viz-panel vz-help"><div class="panel-h"><h3>接下来，专家能帮什么</h3><span class="note">老板版结果</span></div><div class="help-list">' + helpItems + '</div><div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn ghost sm" data-act="go" data-href="#/demo/mechanism">看组织与人示例 →</button><button type="button" class="btn gold sm" data-act="open-expert" data-source="file">请专家分析 →</button></div><div class="file-note" style="margin-top:7px">算法与模型只在宇泰内网 AI运行；本机不保留算法。</div></div>' +
       '</div>' +
       '<div class="s2-bottom file-bottom">' +
         '<div class="card human"><div class="who"><span class="dot" style="background:var(--cyan)"></span>本机统计用大白话说 <span class="tag plain" style="margin-left:6px">只描述 · 不诊断</span></div><p>' + esc(fileSummaryText(a)) + '</p></div>' +
@@ -1371,14 +1352,14 @@
         '<div class="modal-top"><div><div class="eyebrow">' + modalEyebrow + '</div><h2 id="ypModalTitle">' + modalTitle + '</h2></div><button type="button" class="modal-close" data-act="modal-close" aria-label="关闭"><svg><use href="#i-x"/></svg></button></div>' +
         '<div class="modal-q"><span>要回答的问题</span>“' + esc(question) + '”</div>' +
         '<div class="quota-row' + rowCls + '"><span><b>' + esc(rule.tag) + '</b> · ' + esc(rule.sub) + '</span><span class="qr-right">' + esc(rule.note) + '</span></div>' +
-        '<div class="flowline"><span class="fl"><i>1</i>您确认送出</span><span class="arr">→</span><span class="fl hot"><i>2</i>凌哥工作台响应</span><span class="arr">→</span><span class="fl"><i>3</i>凌哥愿意接单</span><span class="arr">→</span><span class="fl"><i>4</i>火山引擎开始分析</span><span class="arr">→</span><span class="fl"><i>5</i>结果推送到这里</span></div>' +
+        '<div class="flowline"><span class="fl"><i>1</i>您确认送出</span><span class="arr">→</span><span class="fl hot"><i>2</i>凌哥工作台响应</span><span class="arr">→</span><span class="fl"><i>3</i>凌哥愿意接单</span><span class="arr">→</span><span class="fl"><i>4</i>宇泰内网 AI开始分析</span><span class="arr">→</span><span class="fl"><i>5</i>结果推送到这里</span></div>' +
         '<div class="modal-cols">' +
           '<div class="modal-box"><h4>会送出什么</h4><ul>' + scopeBullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul><div class="scope-chips">' + scopeChips.map(function (cchip) { return '<span class="chip">' + esc(cchip) + '</span>'; }).join('') + '</div></div>' +
           '<div class="modal-box neg"><h4>不会送出什么</h4><ul><li>内网地址和账号</li><li>设备控制权限——这里永远只读</li><li>与本问题无关的文件或明细' + ((source === 'file' || source === 'studio') ? '；不送原始 PDF / Excel / Word 正文' : '') + '</li></ul><div style="font-size:10.5px;color:var(--dim);line-height:1.5;margin-top:10px">只用于本次研判，不自动转发，不自动派单。</div></div>' +
         '</div>' +
         '<div class="expert-does"><div class="ed"><b>1 · 找原因</b><span>分清是口径问题、流程问题，还是设备问题</span></div><div class="ed"><b>2 · 排先后</b><span>告诉您先做什么、后做什么、什么情况停</span></div><div class="ed"><b>3 · 把各种可能算一遍</b><span>数据够才算；不够就直说，不编数字</span></div></div>' +
         ackHtml +
-        '<div class="modal-foot"><div class="note">' + (source === 'studio' ? '四层分析已在本页直接呈现；点确认只发起「高级推演」，先送到凌哥工作台决定接不接，不立刻调用火山引擎；<br>' : '点确认后先送到凌哥工作台，不立刻调用火山引擎；<br>') + (devFreeMode() ? '开发阶段免费响应、不限次数；' : '不扣次数；') + '只有凌哥愿意接单，火山引擎才开始分析，算法与模型都在云端运行。</div><div class="modal-actions"><button type="button" class="btn ghost" data-act="modal-close">先不请</button><button type="button" class="btn gold" data-act="expert-confirm" id="ypExpertConfirm"' + (rule.requireAck ? ' disabled' : '') + '>确认，送到凌哥工作台 →</button></div></div>' +
+        '<div class="modal-foot"><div class="note">' + (source === 'studio' ? '四层分析已在本页直接呈现；点确认只发起「高级推演」，先送到凌哥工作台决定接不接，不立刻调用宇泰内网 AI；<br>' : '点确认后先送到凌哥工作台，不立刻调用宇泰内网 AI；<br>') + (devFreeMode() ? '开发阶段免费响应、不限次数；' : '不扣次数；') + '只有凌哥愿意接单，宇泰内网 AI才开始分析，算法与模型都在宇泰内网运行。</div><div class="modal-actions"><button type="button" class="btn ghost" data-act="modal-close">先不请</button><button type="button" class="btn gold" data-act="expert-confirm" id="ypExpertConfirm"' + (rule.requireAck ? ' disabled' : '') + '>确认，送到凌哥工作台 →</button></div></div>' +
       '</div>';
     var root = $('#ypModalRoot');
     root.innerHTML = '<div class="yp-modal-overlay open" data-act="modal-overlay">' + modal + '</div>';
@@ -1468,23 +1449,24 @@
     var st = req.status || 'pending';
     var used = usedThisMonth();
     var ordinal = req.ordinal || (used + 1);
-    var relay = req.transport === 'relay';
-    var demoEligible = canDemoAccept(req) && !relay;
-    var backendMissing = !relay;
+    var relay = false;
+    var apiRoute = req.transport === 'api';
+    var demoEligible = canDemoAccept(req) && !apiRoute;
+    var backendMissing = !apiRoute;
     var srcName = req.source === 'studio' ? '李国强工作室 · 3 份材料' : (req.source === 'file' ? '上传文件' : 'PEMS 只读快照');
     var step1Cls = 'done', step2Cls = (st === 'pending' || st === 'rejected') ? 'now' : (st === 'error' ? 'done' : 'done'), step3Cls = (st === 'accepted' || st === 'error') ? 'now' : (st === 'done' ? 'done' : ''), step4Cls = st === 'done' ? 'done' : '';
     var step2Status = st === 'rejected' ? '凌哥暂不接单' : (st === 'pending' ? '等待凌哥点头' : '凌哥已愿意接单');
     var step3Status = st === 'accepted' ? '分析中' : (st === 'done' ? '已完成' : (st === 'error' ? '分析出错' : '未开始'));
-    var heading = st === 'rejected' ? '凌哥暂不接单，本次不扣次数' : (st === 'error' ? '云端专家引擎这次没跑通，本次不扣次数' : (st === 'accepted' ? '凌哥已接单，火山引擎正在分析' : (relay ? '已送到凌哥工作台，等凌哥点头' : '请求已记录，等凌哥工作台点头')));
+    var heading = st === 'rejected' ? '凌哥暂不接单，本次不扣次数' : (st === 'error' ? '内网专家引擎这次没跑通，本次不扣次数' : (st === 'accepted' ? '凌哥已接单，宇泰内网 AI正在分析' : (relay ? '已送到凌哥工作台，等凌哥点头' : '请求已记录，已送到宇泰内网 AI')));
     var submeta = '问题：' + req.question + ' · 请求编号 ' + req.id + ' · ' + dateTimeLabel(req.createdAt) + ' · 只读' + (req.progressNote ? ' · ' + req.progressNote : '');
-    var noteB = st === 'rejected' ? '本次没有消耗免费次数：改一下问题或换个时间再问即可，凌哥暂不接不会自动改派。' : (st === 'error' ? '云端专家引擎这次没有返回可用报告，不扣次数。' : (st === 'accepted' ? '凌哥已愿意接单：火山引擎正在云端分析，算法与本机隔离。完成后结果会推送到这里。' : '等待期间：不调用云端、不扣次数、数据不离开本机'));
+    var noteB = st === 'rejected' ? '本次没有消耗免费次数：改一下问题或换个时间再问即可，凌哥暂不接不会自动改派。' : (st === 'error' ? '内网专家引擎这次没有返回可用报告，不扣次数。' : (st === 'accepted' ? '凌哥已愿意接单：宇泰内网 AI正在内网分析，算法与本机隔离。完成后结果会推送到这里。' : '等待期间：不调用外网、不扣次数、数据不离开本机'));
     var noteS = st === 'rejected' ? '凌哥拒绝后不会自动改派或再次打扰；您可以撤回请求、改问题，再重新申请。' : (st === 'error' ? '请改一下问题后重新申请，或稍后再试；原始文件与明细没有离开本机。' : '如果凌哥暂不接单，您可以改问题、换时间再问；本次不消耗免费次数。凌哥拒绝也不会自动改派或再次打扰。');
     var meter = '';
     var quotaBig, quotaSpan, quotaRows, quotaNote;
     if (devFreeMode()) {
       for (var di2 = 0; di2 < 4; di2++) meter += '<i class="on"></i>';
       quotaBig = '免费';
-      quotaSpan = '开发阶段 · 不限次数 · 凌哥接单后云端才启动';
+      quotaSpan = '开发阶段 · 不限次数 · 提交后宇泰内网 AI 启动';
       quotaRows = '<div class="qrow now"><span>本次（第 ' + ordinal + ' 次）</span><b>开发阶段免费响应</b></div>' +
         '<div class="qrow"><span>计费规则</span><b>开发阶段不收费、不扣额度</b></div>' +
         '<div class="qrow"><span>正式收费</span><b>上线前另行确认，不默默扣费</b></div>';
@@ -1510,7 +1492,7 @@
         lgFoot = '演示按钮：本地演示链路；正式链路请到凌哥工作台研判室接单台点选。';
       } else if (relay) {
         lgActions = '<span class="tag gold">真实链路 · 已送到凌哥工作台</span>';
-        lgFoot = '凌哥在「凌哥工作台 · 研判室 → 专家接单台」点“接单”后，云端专家引擎才开始工作；暂不接不扣次数。';
+        lgFoot = '凌哥在「凌哥工作台 · 研判室 → 专家接单台」点“接单”后，内网专家引擎才开始工作；暂不接不扣次数。';
       } else {
         lgActions = '<span class="tag gold">已送凌哥工作台 · 等回复</span>';
         lgFoot = '当前演示仅内置 8F 能耗示例；请到凌哥工作台研判室接单台响应。';
@@ -1519,10 +1501,10 @@
       lgActions = '<span class="tag plain">已暂不接单 · 不扣次数</span>';
       lgFoot = '您可以改问题后重新申请；本次不消耗免费次数。';
     } else if (st === 'error') {
-      lgActions = '<span class="tag red">云端专家引擎报错 · 不扣次数</span>';
+      lgActions = '<span class="tag red">内网专家引擎报错 · 不扣次数</span>';
       lgFoot = esc(req.error || '专家引擎返回异常') + '；请改问题或稍后重新申请。';
     } else if (st === 'accepted') {
-      lgActions = '<span class="tag gold"><span class="spin" style="display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(239,191,119,.3);border-top-color:#efbf77;animation:dspin .8s linear infinite"></span> 火山引擎分析中…</span>';
+      lgActions = '<span class="tag gold"><span class="spin" style="display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(239,191,119,.3);border-top-color:#efbf77;animation:dspin .8s linear infinite"></span> 宇泰内网 AI分析中…</span>';
       lgFoot = '完成后结果自动推回这里；老板只看人话版结果与建议。';
     }
     var actions = '<button type="button" class="btn ghost" data-act="withdraw-request" data-id="' + esc(req.id) + '">先撤回请求</button><button type="button" class="btn ghost" data-act="edit-request" data-id="' + esc(req.id) + '">改一下问题</button>';
@@ -1531,11 +1513,11 @@
     if (st === 'error') actions = '<button type="button" class="btn ghost" data-act="withdraw-request" data-id="' + esc(req.id) + '">撤回本次</button><button type="button" class="btn primary" data-act="edit-request" data-id="' + esc(req.id) + '">改一下问题，再申请</button>';
     var demoStrip = '';
     if (relay) {
-      demoStrip = '<div class="demo-strip" style="border-color:rgba(82,196,144,.35);background:rgba(82,196,144,.07)"><b>真实链路：</b>宇泰 03 → 火山中转 → 凌哥工作台接单 → 火山方舟云端专家引擎 → 回传 03。只送本机汇总，不送原始明细；算法只在云端。</div>';
+      demoStrip = '<div class="demo-strip" style="border-color:rgba(82,196,144,.35);background:rgba(82,196,144,.07)"><b>内网专家链路：</b>宇泰 03 → 宇泰内网 AI（GLM-4.5-Air）→ 回传 03。只送本机汇总，不送原始明细；分析只在本机与内网运行。</div>';
     } else if (backendMissing) {
       demoStrip = '<div class="demo-strip"><b>当前未接后端：</b>请求已记录在本机待办，等凌哥工作台响应端接入后由其确认；' + (demoEligible ? '本次可用下方“演示按钮”走一遍“愿意接单 → 分析 → 报告”的界面流程（示例）。' : '当前可先看专家报告示例（8F 能耗示例，界面示意）。') + '</div>';
     } else if (isDemoParam()) {
-      demoStrip = '<div class="demo-strip"><b>演示模式：</b>当前为完整流程界面演示，正式报告由火山引擎专家引擎生成。</div>';
+      demoStrip = '<div class="demo-strip"><b>演示模式：</b>当前为完整流程界面演示，正式报告由宇泰内网 AI生成。</div>';
     }
     var sourceTag = req.source === 'studio' ? '<span class="tag green">李国强工作室 · 3 份材料汇总</span>' : (req.source === 'file' ? '<span class="tag green">本机文件 · 只送汇总</span>' : '<span class="tag plain">PEMS 只读快照 ' + esc(c.capShort) + '</span>');
     return '' +
@@ -1545,11 +1527,11 @@
       '<div class="wait-grid">' +
         '<div class="card wait-card">' +
           '<div class="eyebrow" style="color:var(--' + (st === 'rejected' ? 'muted' : 'amber') + ')">现在走到哪一步</div>' +
-          '<h3>' + (st === 'rejected' ? '这次先不打扰凌哥，等您改好问题再来' : (st === 'error' ? '云端这次没跑通，可以改问题再申请' : '凌哥愿意接单，火山引擎才开始工作')) + '</h3>' +
+          '<h3>' + (st === 'rejected' ? '这次先不打扰凌哥，等您改好问题再来' : (st === 'error' ? '内网分析这次没跑通，可以改问题再申请' : '宇泰内网 AI 已开始分析')) + '</h3>' +
           '<div class="stepper">' +
             '<div class="stp ' + step1Cls + '"><div class="dot2">✓</div><h4>您确认送出</h4><div class="st-status">已完成 · ' + esc(timeLabel(req.createdAt)) + '</div><p>问题、数据范围和额度已确认；没有自动发送。</p></div>' +
             '<div class="stp ' + step2Cls + '"><div class="dot2">' + (st === 'pending' || st === 'rejected' ? '2' : '✓') + '</div><h4>凌哥工作台响应</h4><div class="st-status">' + step2Status + '</div><p>凌哥看到问题、数据范围和本次额度后，决定愿不愿意接。</p></div>' +
-            '<div class="stp ' + step3Cls + '"><div class="dot2">' + (st === 'accepted' ? '3' : (st === 'done' ? '✓' : '3')) + '</div><h4>火山引擎分析</h4><div class="st-status">' + step3Status + '</div><p>只有凌哥愿意接单，云端专家引擎才启动；算法只在火山引擎运行。</p></div>' +
+            '<div class="stp ' + step3Cls + '"><div class="dot2">' + (st === 'accepted' ? '3' : (st === 'done' ? '✓' : '3')) + '</div><h4>宇泰内网 AI分析</h4><div class="st-status">' + step3Status + '</div><p>只有凌哥愿意接单，内网专家引擎才启动；算法只在宇泰内网 AI运行。</p></div>' +
             '<div class="stp ' + step4Cls + '"><div class="dot2">' + (st === 'done' ? '✓' : '4') + '</div><h4>结果推送到这里</h4><div class="st-status">' + (st === 'done' ? '已推送' : '完成后提醒您') + '</div><p>只推送人话版结果、依据和建议；本机不留算法。</p></div>' +
           '</div>' +
           '<div class="wait-note"><div class="wn-ic">!</div><div><b>' + esc(noteB) + '</b><span>' + esc(noteS) + '</span></div></div>' +
@@ -1566,8 +1548,8 @@
         '</div>' +
       '</div>' +
       '<div class="s5-steps" style="margin-top:14px">' +
-        '<div class="card pnext"><div class="pn2">如果凌哥愿意接单</div><b>火山引擎才开始分析</b><span>预计 30–90 秒出结果；完成后在这里提醒您，只推人话版结果、依据和建议。</span></div>' +
-        '<div class="card pnext"><div class="pn2">如果凌哥暂不接单</div><b>云端不启动、不扣次数</b><span>数据不离开本机；您可以改问题、换时间再问，不会自动改派或反复打扰。</span></div>' +
+        '<div class="card pnext"><div class="pn2">如果凌哥愿意接单</div><b>宇泰内网 AI才开始分析</b><span>预计 30–90 秒出结果；完成后在这里提醒您，只推人话版结果、依据和建议。</span></div>' +
+        '<div class="card pnext"><div class="pn2">如果凌哥暂不接单</div><b>内网不启动、不扣次数</b><span>数据不离开本机；您可以改问题、换时间再问，不会自动改派或反复打扰。</span></div>' +
         (devFreeMode()
           ? '<div class="card pnext gold"><div class="pn2">开发阶段 · 免费响应</div><b>不限次数，不扣额度</b><span>由凌哥免费响应；正式收费规则上线前会另行确认，绝不默默扣费。</span></div>'
           : '<div class="card pnext gold"><div class="pn2">需要计费时</div><b>先确认，再调用</b><span>每月免费 1 次；第 3 次起按次计费，调用前明示金额并等您确认，绝不默默扣费。</span></div>') +
@@ -1592,7 +1574,7 @@
     var realStrip = isReal
       ? (source === 'studio'
         ? '<div class="real-strip"><span class="tag green">凌哥工作台 · 专家回复</span><b>已收到回复</b><span>生成于 ' + esc((function (v) { var d = new Date(v); return isNaN(d.getTime()) ? String(v || '') : d.toLocaleString('zh-CN', { hour12: false }); })(r.generatedAt)) + ' · 只回传结论、依据与建议。</span></div>'
-        : '<div class="real-strip"><span class="tag green">真实专家报告</span><b>火山引擎云端专家引擎已完成分析</b><span>生成于 ' + esc(String(r.generatedAt || '').replace('T', ' ').replace('Z', ' UTC')) + ' · 只回传结论、依据与建议；算法与参数只在云端，本机不留存。</span></div>')
+        : '<div class="real-strip"><span class="tag green">真实专家报告</span><b>宇泰内网 AI 已完成分析</b><span>生成于 ' + esc(String(r.generatedAt || '').replace('T', ' ').replace('Z', ' UTC')) + ' · 只回传结论、依据与建议；分析与参数只在宇泰内网运行，不出宇泰内网。</span></div>')
       : '';
     return realStrip +
       '<div class="verdict-grid">' +
@@ -1603,13 +1585,13 @@
         '<div class="card path-panel"><div class="panel-h"><h3>建议先走这几步</h3><span class="note">每一步都有门槛，不是一口气全干</span></div><div class="path-steps">' + steps + '</div></div>' +
         '<div class="right-stack"><div class="card why"><h3>为什么这么看</h3>' + reasons + '</div><div class="card stop"><h4>什么情况下要停 / 改道</h4><p>' + esc(r.stop) + '</p></div></div>' +
       '</div>' +
-      '<div class="report-bottom"><div class="ask-chips"><span class="lab">还想追问：</span>' + chips + '</div><div class="footnote">' + (source === 'studio' ? '以上为专家分析结果与建议；所有建议只读，研判止于 03，是否拍板由老板另行决定。' : '以上为专家分析结果与建议；算法与模型在火山引擎云端运行，本机不留存。<br>所有建议只读，研判止于 03，是否拍板由老板另行决定。') + '</div></div>' +
+      '<div class="report-bottom"><div class="ask-chips"><span class="lab">还想追问：</span>' + chips + '</div><div class="footnote">' + (source === 'studio' ? '以上为专家分析结果与建议；所有建议只读，研判止于 03，是否拍板由老板另行决定。' : '以上为专家分析结果与建议；算法与模型在宇泰内网 AI运行，本机不留存。<br>所有建议只读，研判止于 03，是否拍板由老板另行决定。') + '</div></div>' +
       '<div class="report-footcards">' + cards + '</div>';
   }
 
   function reportPathsHtml(r) {
     return '' +
-      '<div class="yp-subhead"><div><div class="eyebrow">路径对比 + 多种情形推演 · 老板版</div><div class="meta">看三件事就够：先做什么、大概什么结果、什么情况下停。专家给结果，算法留在火山引擎云端。</div></div><div class="qhead-right"><span class="tag gold">区间判断 · 不是承诺</span><span class="tag plain">示例推演 · 正式报告按真实历史实算</span></div></div>' +
+      '<div class="yp-subhead"><div><div class="eyebrow">路径对比 + 多种情形推演 · 老板版</div><div class="meta">看三件事就够：先做什么、大概什么结果、什么情况下停。专家给结果，算法留在宇泰内网 AI。</div></div><div class="qhead-right"><span class="tag gold">区间判断 · 不是承诺</span><span class="tag plain">示例推演 · 正式报告按真实历史实算</span></div></div>' +
       '<div class="s5-grid">' +
         '<div class="card path-panel" style="padding-bottom:13px"><div class="panel-h"><h3>三条路，先挑哪条</h3><span class="note">推荐“先核账再节能”</span></div>' +
           '<div class="path-cards">' +
@@ -1633,7 +1615,7 @@
       '</div>' +
       '<div class="s5-bottom"><div class="plain-card"><h4>什么时候不能算</h4><p>如果历史曲线、电价、改造单价没齐，本页只显示“证据不足，先补数据”，不画概率图、不给假精确的数字。</p></div><div class="plain-card goldbox"><h4>什么会推翻这个判断</h4><p>如果核账后发现 8F 计量本来就准，那么“先核账”的价值下降，问题转向真实损耗；专家会要求改走设备排查路径。</p></div></div>' +
       '<div class="s5-steps"><div class="card pnext"><div class="pn2">第 1 步 · 现在</div><b>7 天内：核 4 项口径</b><span>先修采集器1；交出一张能流对账表和电表离线清单。</span></div><div class="card pnext"><div class="pn2">第 2 步 · 7 天后</div><b>达标才往下走</b><span>能流误差≤5%、采集器1恢复、关键回路可视；否则先整改。</span></div><div class="card pnext gold"><div class="pn2">第 3 步 · 再回 03</div><b>带着同一口径复核</b><span>专家按新数据重算；结论站得住，再由老板决定是否花预算。</span></div></div>' +
-      '<div class="s6-bottom"><div class="footnote">示例：正式报告的区间与结论由火山引擎专家引擎按真实数据计算，本机不留算法与参数。</div><div style="display:flex;gap:8px"><button type="button" class="btn ghost" data-act="report-tab" data-tab="summary" data-demo="' + (r.demo ? '1' : '0') + '">回到结论</button></div></div>';
+      '<div class="s6-bottom"><div class="footnote">示例：正式报告的区间与结论由宇泰内网 AI按真实数据计算，本机不留算法与参数。</div><div style="display:flex;gap:8px"><button type="button" class="btn ghost" data-act="report-tab" data-tab="summary" data-demo="' + (r.demo ? '1' : '0') + '">回到结论</button></div></div>';
   }
 
   function reportMechanismHtml(r) {
@@ -1661,7 +1643,7 @@
       '</div>' +
       '<div class="mech-bottom"><div class="card do-one"><div class="label">如果只做一件事</div><h3>先把“无 SOP 不得开线”做成硬卡点；同时安排 4 周班组访谈，验证员工到底是不敢报，还是报了没人管。</h3><div class="metrics"><div><b>看什么</b>无 SOP 开线是否归零</div><div><b>再看</b>异常 7 天内闭环率是否上升</div><div><b>停止条件</b>2 周后仍出现无 SOP 开线 → 升级到生产负责人</div></div></div>' +
         '<div class="card limits"><h4>把话说清楚：这份判断的边界</h4><p>它来自异常记录与调研，能说明“有关系”，还不能证明“改了它一定好”。先做 4 周试点，再决定要不要全员推广。不评价个人，也不拿它处罚谁。</p><div class="trust-row"><span class="tag green">已交叉复核</span><span class="tag gold">需试点验证</span><span class="tag plain">样本：34 条记录</span></div></div></div>' +
-      '<div class="s6-bottom"><div class="ask-chips"><span class="lab">还想追问：</span><button type="button" class="chip" data-act="ask-chip" data-text="凭什么说员工不敢报？">凭什么说员工不敢报？</button><button type="button" class="chip" data-act="ask-chip" data-text="哪条证据最弱？">哪条证据最弱？</button><button type="button" class="chip" data-act="ask-chip" data-text="最怕什么反证？">最怕什么反证？</button></div><div class="footnote">以上为专家分析结果与建议；算法与模型在火山引擎云端运行，本机不留存。</div></div>' +
+      '<div class="s6-bottom"><div class="ask-chips"><span class="lab">还想追问：</span><button type="button" class="chip" data-act="ask-chip" data-text="凭什么说员工不敢报？">凭什么说员工不敢报？</button><button type="button" class="chip" data-act="ask-chip" data-text="哪条证据最弱？">哪条证据最弱？</button><button type="button" class="chip" data-act="ask-chip" data-text="最怕什么反证？">最怕什么反证？</button></div><div class="footnote">以上为专家分析结果与建议；算法与模型在宇泰内网 AI运行，本机不留存。</div></div>' +
       '<div class="report-footcards"><div class="card rfc"><span class="rfc-k">第 1 周 · 看基线</span><b>先记下现状</b><span>无 SOP 开线次数、异常上报数、7 天内闭环率。</span></div><div class="card rfc"><span class="rfc-k">第 2–3 周 · 做试点</span><b>上硬卡点 + 班组访谈</b><span>选一个组装班组，不改考核，只看能不能报、有人接。</span></div><div class="card rfc"><span class="rfc-k">第 4 周 · 回 03 复盘</span><b>看数据决定要不要推广</b><span>指标真的变好才扩面；没变好，改的是流程，不是骂人。</span></div></div>';
   }
 
@@ -1674,18 +1656,18 @@
       return '<button type="button" role="tab" aria-selected="' + (tab === t[0] ? 'true' : 'false') + '" class="yp-tab' + (tab === t[0] ? ' active' : '') + '" data-act="report-tab" data-tab="' + t[0] + '" data-demo="' + (meta.demo ? '1' : '0') + '" data-id="' + esc(meta.id || '') + '">' + t[1] + '</button>';
     }).join('');
     var demoStrip = meta.demo
-      ? '<div class="demo-strip"><b>专家报告示例（界面示意）：</b>用 PEMS 只读快照演示“老板怎么看专家结果”；算法与模型在火山引擎云端运行、本机不留存。正式报告只在凌哥接单、云端分析完成后生成。</div>'
+      ? '<div class="demo-strip"><b>专家报告示例（界面示意）：</b>用 PEMS 只读快照演示“老板怎么看专家结果”；算法与模型在宇泰内网 AI运行、本机不留存。正式报告只在凌哥接单、内网分析完成后生成。</div>'
       : '';
     var tagHtml = meta.demo
       ? '<span class="tag gold">示例报告 · 界面示意</span><span class="tag plain">只读 · 不控制设备</span>'
-      : (isStudio ? '<span class="tag gold">凌哥工作台 · 专家回复</span><span class="tag plain">只读 · 不控制设备</span>' : '<span class="tag green">真实专家报告 · 云端已回传</span><span class="tag plain">只读 · 不控制设备</span>');
+      : (isStudio ? '<span class="tag gold">凌哥工作台 · 专家回复</span><span class="tag plain">只读 · 不控制设备</span>' : '<span class="tag green">真实专家报告 · 内网已回传</span><span class="tag plain">只读 · 不控制设备</span>');
     var body = tab === 'paths' ? reportPathsHtml(report) : (tab === 'mechanism' ? reportMechanismHtml(report) : reportSummaryHtml(report, meta.source));
     var topQ = isStudio ? ('针对《' + (window.YutaiStudio ? window.YutaiStudio.fileInfo(meta.fileId).name : '本份材料') + '》的 3 个问题') : report.question;
     if (meta.demo) {
       if (tab === 'paths') topQ = '8F 能耗账：先走哪条路？大概能省多少？';
       else if (tab === 'mechanism') topQ = '组织与人：为什么异常，总在 SOP 上出问题？';
     }
-    var realHint = (meta.demo || isStudio) ? '' : '<div class="real-hint">路径推演、组织机制两页为示例界面，真实报告的这两部分待下一阶段接入；当前页为云端引擎按本次数据生成的真实结论。</div>';
+    var realHint = (meta.demo || isStudio) ? '' : '<div class="real-hint">路径推演、组织机制两页为示例界面，真实报告的这两部分待下一阶段接入；当前页为内网引擎按本次数据生成的真实结论。</div>';
     return '' +
       demoStrip +
       '<div class="report-top"><div>' + (isStudio ? '<button type="button" class="back" data-act="go" data-href="#/studio/expert/' + esc(meta.fileId || 'pdf') + '">← 返回专家分析</button>' : '<button type="button" class="back" data-act="home">← 换一个问题</button>') + '<div class="eyebrow" style="margin-top:2px">专家研判 · 老板版</div><div class="h2">' + esc(topQ) + '</div></div><div class="right">' + tagHtml + '</div></div>' +
@@ -1813,39 +1795,9 @@
     }
   }
 
-  /* ---------- 刷新 PEMS（本机直连 / 火山中转） ---------- */
+  /* ---------- 刷新 PEMS（本机内网直连） ---------- */
   function relayJob(kind, onProgress) {
-    var rc = relayCfg();
-    if (!rc) return Promise.reject(new Error('中转配置缺失'));
-    var ctl = window.AbortController ? new AbortController() : null;
-    var tm = ctl ? setTimeout(function () { ctl.abort(); }, 195000) : null;
-    function finish() { if (tm) { clearTimeout(tm); tm = null; } }
-    var headers = { 'Content-Type': 'application/json', 'X-Relay-Client': rc.key };
-    return fetch(rc.url + '/api/relay/jobs', { method: 'POST', headers: headers, signal: ctl ? ctl.signal : undefined, body: JSON.stringify({ kind: kind }) })
-      .then(function (r) {
-        return r.text().then(function (t) {
-          var j = null; try { j = JSON.parse(t); } catch (e) {}
-          if (!r.ok || !j || !j.ok || !j.job_id) throw new Error((j && j.error) || ('中转返回 HTTP ' + r.status));
-          return j.job_id;
-        });
-      })
-      .then(function (jid) {
-        var started = Date.now();
-        function poll() {
-          if (Date.now() - started > 190000) { finish(); throw new Error('本地电脑未在 190 秒内完成（可能离线或繁忙）'); }
-          return fetch(rc.url + '/api/relay/jobs/' + encodeURIComponent(jid), { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
-            .then(function (r) { if (!r.ok) throw new Error('中转轮询 HTTP ' + r.status); return r.json(); })
-            .then(function (o) {
-              var job = (o && o.job) || {};
-              if (onProgress) { try { onProgress(job); } catch (e) {} }
-              if (job.status === 'done') { finish(); return { job_id: jid, job: job, result: job.result || {} }; }
-              if (job.status === 'error') { finish(); throw new Error(job.error || 'HCY02 实时刷新失败'); }
-              return new Promise(function (res) { setTimeout(res, 1200); }).then(poll);
-            });
-        }
-        return poll();
-      })
-      .catch(function (e) { finish(); if (e && e.name === 'AbortError') throw new Error('中转超时：HCY02 可能离线'); throw e; });
+    return Promise.reject(new Error('请通过宇泰内网工作台直接连接本机服务'));
   }
 
   function refreshPems() {
@@ -1871,19 +1823,12 @@
         .then(function (raw) { if (tm) clearTimeout(tm); var pems = raw && raw.pems ? raw.pems : raw; if (!pems || !pems.flow) throw new Error('返回格式不完整'); return { pems: pems, via: 'direct' }; })
         .catch(function (e) { if (tm) clearTimeout(tm); throw e; });
     } else {
-      p = relayJob('pems', function (job) {
-        var note = (job && job.progress && job.progress.note) || '';
-        if (label) label.textContent = note ? '刷新中…' : '中转中…';
-      }).then(function (out) {
-        var pems = out && out.result && out.result.pems;
-        if (!pems || !pems.flow) throw new Error('中转回传缺少 PEMS 数据');
-        return { pems: pems, via: 'relay' };
-      });
+      p = Promise.reject(new Error('请通过宇泰内网工作台打开本页，才能实时刷新 PEMS'));
     }
     p.then(function (res) {
       state.pems = res.pems;
       state.via = 'live';
-      state.viaLabel = res.via === 'relay' ? '经火山中转由 HCY02 实跑' : '本机实跑';
+      state.viaLabel = '本机内网直连';
       state.pemsError = '';
       finish();
       render();
@@ -1964,10 +1909,8 @@
     if (act === 'withdraw-request') {
       var id1 = t.getAttribute('data-id');
       var rq = findRequest(id1);
-      if (rq && rq.transport === 'relay' && rq.status === 'accepted') { toast(rq.source === 'studio' ? '正在回复，暂不能撤回。' : '凌哥已接单、云端正在分析，暂不能撤回。'); return; }
-      if (rq && rq.transport === 'relay' && rq.remoteId && rq.status === 'pending') {
-        var cfgW = relayCfg();
-        if (cfgW) fetch(cfgW.url + '/api/relay/expert/requests/' + encodeURIComponent(rq.remoteId) + '/withdraw', { method: 'POST', headers: relayHeaders(true), body: '{}' }).catch(function () {});
+      if (rq && rq.transport === 'api' && apiBase()) {
+        fetch(apiBase() + '/api/workbench/expert-withdraw', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: rq.remoteId || rq.id }) }).catch(function () {});
       }
       if (state.pollingId === id1) stopPolling();
       removeRequest(id1);
@@ -1982,10 +1925,8 @@
       var id2 = t.getAttribute('data-id');
       var rq2 = findRequest(id2);
       if (!rq2) return;
-      if (rq2.transport === 'relay' && rq2.status === 'accepted') { toast(rq2.source === 'studio' ? '正在回复，暂不能修改问题。' : '凌哥已接单、云端正在分析，暂不能改问题。'); return; }
-      if (rq2.transport === 'relay' && rq2.remoteId && rq2.status === 'pending') {
-        var cfgE = relayCfg();
-        if (cfgE) fetch(cfgE.url + '/api/relay/expert/requests/' + encodeURIComponent(rq2.remoteId) + '/withdraw', { method: 'POST', headers: relayHeaders(true), body: '{}' }).catch(function () {});
+      if (rq2.transport === 'api' && apiBase()) {
+        fetch(apiBase() + '/api/workbench/expert-withdraw', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: rq2.remoteId || rq2.id }) }).catch(function () {});
       }
       if (state.pollingId === id2) stopPolling();
       var src2 = rq2.source;
