@@ -7,45 +7,10 @@
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   var PAGE_NAMES={'00 今日结论':'00 指挥中心','00 指挥中心':'00 指挥中心','01 晨报':'01 晨报','02 观察台':'02 技术观察','03 研判室':'03 研判室','04 AI测试':'04 AI能力验收','04 AI 测试':'04 AI能力验收','05 战略决策':'05 战略研究','06 决策建议':'06 今日拍板','07 园区实况':'07 园区证据','李国强画像':'李国强画像'};
   function pageName(n){ var k=String(n==null?'':n).trim(); return PAGE_NAMES[k]||k; }
-  // 火山引擎中转：GitHub Pages 无本机 apiBase 时，由云端中转把只读巡检任务下发给 HCY02 本地电脑。
-  // 本机直连 apiBase 存在时始终优先本机直连，不走中转。
-  // 公开中转配置兜底：即使 runtime-config.js 偶发加载失败，实时中转仍可用（不含任何内网凭据）。
-  window.YUTAI_RELAY_DEFAULT=window.YUTAI_RELAY_DEFAULT||{url:'https://svbe9spn1dmdam37g1l48.apigateway-cn-beijing.volceapi.com',key:'ytc_4hGNFuauOGdQXxedBglo8jV-'};
-  function relayCfg(){
-    var cfg=window.YUTAI_RUNTIME||{}; var d=window.YUTAI_RELAY_DEFAULT||{};
-    var url=String(cfg.relayUrl||d.url||'').replace(/\/$/,''); var key=cfg.relayClientKey||d.key||'';
-    if(!url||!key) return null;
-    return {url:url,key:key,direct:!!cfg.apiBase};
-  }
-  function relayActive(){ var rc=relayCfg(); return !!(rc && !rc.direct); }
-  function relayJob(kind,onProgress){
-    var rc=relayCfg(); if(!rc||rc.direct) return Promise.reject(new Error('中转未启用（本机直连优先）'));
-    var ctl=window.AbortController?new AbortController():null; var tm=ctl?setTimeout(function(){ctl.abort();},210000):null;
-    function finish(){ if(tm){ clearTimeout(tm); tm=null; } }
-    var headers={'Content-Type':'application/json','X-Relay-Client':rc.key};
-    return fetch(rc.url+'/api/relay/jobs',{method:'POST',headers:headers,signal:ctl?ctl.signal:undefined,body:JSON.stringify({kind:kind})}).then(function(r){
-      return r.text().then(function(t){ var j=null; try{j=JSON.parse(t);}catch(e){} if(!r.ok||!j||!j.ok||!j.job_id){ throw new Error((j&&j.error)||('中转返回 HTTP '+r.status)); } return j.job_id; });
-    }).then(function(jid){
-      var started=Date.now();
-      function poll(){
-        if(Date.now()-started>200000){ finish(); throw new Error('本地电脑未在 200 秒内完成巡检（可能离线或内网模型繁忙）'); }
-        return fetch(rc.url+'/api/relay/jobs/'+encodeURIComponent(jid),{cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){
-          if(!r.ok) throw new Error('中转轮询 HTTP '+r.status);
-          return r.json();
-        }).then(function(o){
-          var job=(o&&o.job)||{}; if(onProgress){ try{ onProgress(job); }catch(e){} }
-          if(job.status==='done'){ finish(); return {job_id:jid,job:job,result:job.result||{}}; }
-          if(job.status==='error'){ finish(); var er=new Error(job.error||'本地电脑巡检失败'); er.job=job; throw er; }
-          return new Promise(function(res){ setTimeout(res,1200); }).then(poll);
-        });
-      }
-      return poll();
-    }).catch(function(e){
-      finish(); if(e&&e.name==='AbortError') throw new Error('中转超时：本地电脑可能离线，请检查 HCY02 本地服务与连接器');
-      throw e;
-    });
-  }
-  window.YUTAI_RELAY_RUN=relayJob;
+  // 已切换为宇泰内网直连：不再加载任何外链中转或客户端密钥。
+  function relayActive(){ return false; }
+  function relayJob(){ return Promise.reject(new Error('已切换为宇泰内网直连，不再使用外链中转')); }
+  window.YUTAI_RELAY_RUN=null;  window.YUTAI_RELAY_RUN=null;
   function slimResult(result){
     try{
       return JSON.parse(JSON.stringify(result,function(k,v){
@@ -193,7 +158,7 @@
     var acts=$('.top-actions'); if(!acts) return null;
     if($('#aiInspectBtn')) return $('#aiInspectBtn');
     var btn=document.createElement('button'); btn.type='button'; btn.id='aiInspectBtn'; btn.className='live-btn ai-inspect-btn';
-    btn.title=relayActive()?'通过火山引擎中转指挥本地 HCY02：实时读取 PEMS，调用内网 GLM-4.5-Air / Qwen3-Coder / Embed / TTS':'用最新只读快照做一次内网多模型巡检';
+    btn.title=relayActive()?'通过本机直连指挥本地 HCY02：实时读取 PEMS，调用内网 GLM-4.5-Air / Qwen3-Coder / Embed / TTS':'用最新只读快照做一次内网多模型巡检';
     btn.innerHTML='<i data-lucide="scan-search"></i><span>内网AI巡检</span>';
     var anchor=$('#liveBtn',acts)||$('.clock',acts); if(anchor) acts.insertBefore(btn,anchor); else acts.appendChild(btn);
     if(window.lucide&&window.lucide.createIcons) window.lucide.createIcons();
@@ -436,7 +401,7 @@
   }
   function runViaRelay(){
     ensureModal();
-    $('#aiInspectMeta').innerHTML='<span class="ai-inspect-chip ok">火山引擎中转 → 本地 HCY02</span><span class="ai-inspect-chip info" id="aiRelayProg">已下发，等待本地电脑接单…</span>';
+    $('#aiInspectMeta').innerHTML='<span class="ai-inspect-chip ok">宇泰内网直连</span><span class="ai-inspect-chip info" id="aiRelayProg">已下发，等待本地电脑接单…</span>';
     $('#aiInspectHero').innerHTML=''; var vz=$('#aiInspectViz'); if(vz) vz.innerHTML=''; $('#aiInspectRoles').style.display='none';
     $('#aiInspectList').innerHTML='<div class="ai-skel"><div></div><div></div><div></div></div>'; $('#aiInspectMask').classList.add('open');
     function onProgress(job){
@@ -448,7 +413,7 @@
       var r=out.result||{}; var pems=r.pems||null; var ai=r.ai||null;
       if(!ai||!Array.isArray(ai.findings)||!ai.findings.length) throw new Error('本地电脑回传缺少巡检结论');
       var result=normalizeAI(ai,ai.model); if(!result) throw new Error('本地电脑回传巡检结论为空');
-      result._relay=true; result._live=true; result.live=true; result.source='本地 HCY02 实时巡检（火山引擎中转）';
+      result._relay=true; result._live=true; result.live=true; result.source='本地 HCY02 实时巡检（内网直连）';
       if(r.voice_b64){ result.voice=result.voice||{}; result.voice.src='data:audio/wav;base64,'+r.voice_b64; result.voice.engine=result.voice.engine||'内网 TTS'; }
       state.last=result; result._d=pems||{};
       if(pems){
