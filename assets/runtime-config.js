@@ -1,11 +1,9 @@
-/* 运行态配置：GitHub Pages 默认 Demo；Trial / Live 部署时替换本文件，不改页面代码 */
+/* 运行态配置：只走宇泰内网 AI 本机服务；不再配置任何外链中转 */
 window.YUTAI_RUNTIME = window.YUTAI_RUNTIME || {
-  mode: "live",                 // demo | trial | live
+  mode: "live",
   label: "只读 · 园区快照",
-  apiBase: "",                  // 本机实时服务地址（仅本地版由 runtime-local.js 注入；GitHub Pages 为空）
-  relayUrl: "https://svbe9spn1dmdam37g1l48.apigateway-cn-beijing.volceapi.com", // 火山引擎中转：GitHub Pages 可指挥本地 HCY02 做只读巡检
-  relayClientKey: "ytc_4hGNFuauOGdQXxedBglo8jV-", // 公开客户端标识，仅用于向中转下发只读巡检任务；不含任何内网凭据
-  dataBase: "data/",            // 静态演示数据目录
+  apiBase: "",
+  dataBase: "data/",
   readOnly: true,
-  trial: null                   // { tenantId, days, endsAt, inviteRequired, dailyCallLimit, totalBudget }
+  trial: null
 };
