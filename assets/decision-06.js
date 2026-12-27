@@ -1,6 +1,6 @@
 /* 06 今日拍板 · 生产交互
  * 数据：data/live-decision.json（yutai-decision-v1）
- * 刷新：本机 apiBase 直连 / 静态站经火山中转 YUTAI_RELAY_RUN('decide')
+ * 刷新：仅走本机内网直连 apiBase
  * 边界：只读观察；本机留痕仅写 localStorage；不自动发送、不控制设备。
  */
 (function () {
@@ -889,14 +889,14 @@
     });
   }
   function fetchViaRelay() {
-    if (typeof window.YUTAI_RELAY_RUN !== 'function') return Promise.reject(new Error('中转脚本未加载'));
+    if (typeof window.YUTAI_RELAY_RUN !== 'function') return Promise.reject(new Error('请通过宇泰内网工作台打开本页'));
     return window.YUTAI_RELAY_RUN('decide', function (job) {
       var p = (job && job.progress) || {};
       setProgressNote(p.note || '本地 HCY02 执行中…');
     }).then(function (out) {
       var raw = out && out.result && out.result.decision;
       var pkg = normalizePackage(raw);
-      if (!pkg) throw new Error('中转返回缺少决策数据');
+      if (!pkg) throw new Error('本机未返回决策数据');
       return pkg;
     });
   }
@@ -913,7 +913,7 @@
       stopProgress();
       setRefreshBusy(false);
       var label = decLabel(res.pkg);
-      showToast('已实时刷新至快照 ' + label + ' · ' + (res.via === 'relay' ? '经火山中转由 HCY02 实跑' : '本机实跑'));
+      showToast('已实时刷新至快照 ' + label + ' · ' + (res.via === 'relay' ? '本机内网直连 HCY02' : '本机实跑'));
     }).catch(function (err) {
       stopProgress();
       setRefreshBusy(false);
