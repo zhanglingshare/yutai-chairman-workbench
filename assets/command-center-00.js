@@ -14,11 +14,8 @@
   function fetchJSON(url){
     return fetch(url,{cache:'no-store'}).then(function(r){if(!r.ok) throw new Error('HTTP '+r.status); return r.json();});
   }
-  function relayDefaults(){ var d=window.YUTAI_RELAY_DEFAULT||{}; return {url:d.url||'',key:d.key||''}; }
-  function relayRuntimeOn(cfg){
-    cfg=cfg||window.YUTAI_RUNTIME||{}; var d=relayDefaults();
-    return !!((cfg.relayUrl||d.url) && (cfg.relayClientKey||d.key));
-  }
+  function relayDefaults(){ return {url:'',key:''}; }
+  function relayRuntimeOn(cfg){ return false; }
 
   function renderMatrix(room){
     var grid=$('#cmdMatrix'); if(!grid) return;
@@ -280,18 +277,6 @@
           if(label) label.textContent=ok?'已刷新':'刷新失败';
           setTimeout(function(){ if(label) label.textContent='刷新'; },1500);
         }
-        var cfg=window.YUTAI_RUNTIME||{}; var rd=relayDefaults(); var relayReady=!cfg.apiBase && (cfg.relayUrl||rd.url) && (cfg.relayClientKey||rd.key) && typeof window.YUTAI_RELAY_RUN==='function';
-        if(relayReady){
-          if(label) label.textContent='刷新中…';
-          window.YUTAI_RELAY_RUN('pems').then(function(out){
-            var pems=out && out.result && out.result.pems;
-            if(!pems||!pems.flow) throw new Error('本地电脑回传缺少 PEMS 数据');
-            renderPems(pems);
-            if(state.snapshot) renderTrust(state.snapshot);
-            finish(true);
-          }).catch(function(err){ console.warn('relay pems refresh failed',err); finish(false); });
-          return;
-        }
         loadAll().then(function(r){
           if(r.pems) renderPems(r.pems);
           if(r.ai) renderAI(r.ai);
@@ -300,7 +285,7 @@
         }).catch(function(err){ console.warn('snapshot refresh failed',err); finish(false); });
       });
     }
-    // 交互：点击 AI 巡检 → 本地直连（优先）或火山引擎中转指挥 HCY02 实时巡检
+    // 交互：点击 AI 巡检 → 本地直连（优先）或本机内网直连指挥 HCY02 实时巡检
     var cfgRun=window.YUTAI_RUNTIME||{}; var relayRuntime=relayRuntimeOn(cfgRun);
     var isLiveRuntime=!!(cfgRun.apiBase || relayRuntime);
     var btnIdleLabel=isLiveRuntime?'实时 AI 巡检':'AI 巡检（快照）';
@@ -308,7 +293,7 @@
     var aiBtn=$('#cmdAiBtn');
     if(aiBtn){
       if(!isLiveRuntime){ var l0=$('#cmdAiBtnLabel')||aiBtn.querySelector('span'); if(l0) l0.textContent=btnIdleLabel; aiBtn.title='GitHub Pages 静态站：读取最新只读快照，非实时内网巡检'; }
-      else if(!cfgRun.apiBase && relayRuntime){ var l1=$('#cmdAiBtnLabel')||aiBtn.querySelector('span'); if(l1) l1.textContent=btnIdleLabel; aiBtn.title='通过火山引擎中转指挥本地 HCY02：实时读取 PEMS 并调用内网 GLM-4.5-Air / Qwen3-Coder / Embed / TTS（只读巡检）'; }
+      else if(!cfgRun.apiBase && relayRuntime){ var l1=$('#cmdAiBtnLabel')||aiBtn.querySelector('span'); if(l1) l1.textContent=btnIdleLabel; aiBtn.title='通过本机 HCY02 内网直连：实时读取 PEMS 并调用内网 GLM-4.5-Air / Qwen3-Coder / Embed / TTS（只读巡检）'; }
       aiBtn.addEventListener('click',function(){
       if(aiBtn.disabled) return;
       var label=$('#cmdAiBtnLabel')||aiBtn.querySelector('span');
