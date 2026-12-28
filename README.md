@@ -8,17 +8,17 @@
 
 ![李国强工作台操作演示](assets/demo/workbench-demo-poster.jpg)
 
-**完整操作演示（约 77 秒）：** [▶ 在线播放](assets/demo/workbench-demo.mp4)
+**完整操作演示（约 77 秒）：** [▶ 在线播放](https://zhanglingshare.github.io/yutai-chairman-workbench/assets/demo/workbench-demo.mp4)
 
 ## 操作录屏
 
 | 00 指挥中心 · 今天只有 1 件事 | 01 晨报 · 先看三条简报 |
 |---|---|
-| [![00 指挥中心](docs/showcase/00-command.jpg)](docs/showcase/00-command.mp4) | [![01 晨报](docs/showcase/01-brief.jpg)](docs/showcase/01-brief.mp4) |
-| [▶ 播放「00 指挥中心」](docs/showcase/00-command.mp4) | [▶ 播放「01 晨报」](docs/showcase/01-brief.mp4) |
+| [![00 指挥中心](docs/showcase/00-command.jpg)](https://zhanglingshare.github.io/yutai-chairman-workbench/docs/showcase/00-command.mp4) | [![01 晨报](docs/showcase/01-brief.jpg)](https://zhanglingshare.github.io/yutai-chairman-workbench/docs/showcase/01-brief.mp4) |
+| [▶ 播放「00 指挥中心」](https://zhanglingshare.github.io/yutai-chairman-workbench/docs/showcase/00-command.mp4) | [▶ 播放「01 晨报」](https://zhanglingshare.github.io/yutai-chairman-workbench/docs/showcase/01-brief.mp4) |
 | **03 研判室 · 先把事实与账差讲清** | **06 今日拍板 · 只回一次话** |
-| [![03 研判室](docs/showcase/03-yanpan.jpg)](docs/showcase/03-yanpan.mp4) | [![06 今日拍板](docs/showcase/06-decision.jpg)](docs/showcase/06-decision.mp4) |
-| [▶ 播放「03 研判室」](docs/showcase/03-yanpan.mp4) | [▶ 播放「06 今日拍板」](docs/showcase/06-decision.mp4) |
+| [![03 研判室](docs/showcase/03-yanpan.jpg)](https://zhanglingshare.github.io/yutai-chairman-workbench/docs/showcase/03-yanpan.mp4) | [![06 今日拍板](docs/showcase/06-decision.jpg)](https://zhanglingshare.github.io/yutai-chairman-workbench/docs/showcase/06-decision.mp4) |
+| [▶ 播放「03 研判室」](https://zhanglingshare.github.io/yutai-chairman-workbench/docs/showcase/03-yanpan.mp4) | [▶ 播放「06 今日拍板」](https://zhanglingshare.github.io/yutai-chairman-workbench/docs/showcase/06-decision.mp4) |
 
 ## 关键页面截图
 
